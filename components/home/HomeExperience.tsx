@@ -316,7 +316,7 @@ const LAW_LINKS = [
   { href: "/solutions/legal/practice/family-lawyer-website", ar: "أحوال شخصية", en: "Family law" },
 ];
 
-const SECONDARY = ["store-seo", "ai-product-photography", "landing-page-funnel", "custom-app-development", "automation-workflows", "social-media-management"];
+const SECONDARY = ["product-import", "store-seo", "ai-product-photography", "landing-page-funnel", "custom-app-development", "automation-workflows", "social-media-management"];
 
 const WORK = ["oud1scent", "tafasil", "rikaz", "jogh", "essence", "lelast", "haraer", "jilanoud", "tooz"]
   .map((key) => PROJECTS.find((p) => p.key === key))

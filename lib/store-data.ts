@@ -280,6 +280,76 @@ You get: a full technical audit (speed, indexing, crawl errors, broken links), S
     order: 3,
   },
 
+  /* ═══ سحب ونقل المنتجات — 100 منتج بـ 49 ر.س (السوق: ~15$ لكل 50 منتج) ═══ */
+  {
+    id: "product-import",
+    slug: "product-import",
+    category: "store",
+    nameAr: "سحب منتجات أي متجر ونقلها إلى سلة أو زد",
+    nameEn: "Product Import from Any Store to Salla or Zid",
+    shortDescAr: "100 منتج بالصور والأسعار والخيارات جاهزة في متجرك خلال 24 ساعة — بـ 49 ر.س فقط",
+    shortDescEn: "100 products with images, prices and options in your store within 24 hours — 49 SAR",
+    descriptionAr: `بدل ما تقضي أسابيع ترفع المنتجات واحدًا واحدًا، نسحبها لك من أي متجر أو مورّد — سلة، زد، شوبيفاي، ووكومرس، أمازون، نون، علي إكسبريس، ترينديول أو أي موقع — ونرفعها لمتجرك جاهزة للبيع.
+
+ماذا يشمل السحب؟
+1. اسم المنتج، الوصف، السعر، السعر قبل الخصم، والكمية.
+2. كل الصور بأعلى دقة متاحة، مضغوطة لتسريع المتجر.
+3. الخيارات والمتغيرات: المقاسات، الألوان، الأوزان، وSKU لكل خيار.
+4. التصنيفات كما هي أو حسب تقسيم متجرك.
+5. ملف Excel/CSV مطابق لقالب سلة أو زد، أو رفع مباشر لمتجرك.
+6. تعديل الأسعار بالجملة: هامش ربح ثابت أو نسبة، وتحويل العملة.
+7. فحص بعد الرفع: صور مكسورة، أسعار صفرية، منتجات مكررة.
+
+الباقات: 100 منتج بـ 49 ر.س، 500 منتج بـ 149 ر.س، 2,000 منتج بـ 399 ر.س، وكل 100 منتج إضافية بـ 15 ر.س.
+
+إضافة اختيارية: إعادة كتابة العناوين والأوصاف بكلمات مفتاحية لتتصدر جوجل بدل المحتوى المكرر.`,
+    descriptionEn: `Instead of uploading products one by one for weeks, we pull them from any store or supplier — Salla, Zid, Shopify, WooCommerce, Amazon, Noon, AliExpress, Trendyol or any site — and upload them ready to sell.
+
+Included: names, descriptions, prices, compare-at prices and stock; every image at the best available resolution, compressed; options and variants with SKUs; categories; a Salla/Zid-ready Excel/CSV or direct upload; bulk price rules (margin, currency conversion); and a post-upload check for broken images, zero prices and duplicates.
+
+Packages: 100 products 49 SAR, 500 products 149 SAR, 2,000 products 399 SAR, then 15 SAR per extra 100. Optional SEO rewrite of titles and descriptions.`,
+    keywordsAr: [
+      "سحب منتجات",
+      "سحب منتجات من متجر",
+      "سحب منتجات سلة",
+      "سحب منتجات زد",
+      "نقل منتجات من متجر لمتجر",
+      "نقل المنتجات من زد إلى سلة",
+      "نقل المنتجات من سلة إلى زد",
+      "سحب منتجات علي اكسبريس",
+      "سحب منتجات امازون",
+      "سحب منتجات شوبيفاي",
+      "رفع منتجات سلة",
+      "إدخال منتجات متجر",
+      "استيراد منتجات بالجملة",
+      "ملف اكسل منتجات سلة",
+      "نسخ متجر",
+    ],
+    keywordsEn: ["product scraping", "import products to Salla", "Zid product import", "copy store products", "bulk product upload", "AliExpress to Salla"],
+    price: 49,
+    originalPrice: 120,
+    currency: "SAR",
+    badge: "new",
+    badgeLabelAr: "الأرخص في السوق",
+    badgeLabelEn: "Lowest price",
+    features: [
+      { ar: "100 منتج بالصور والأسعار والخيارات", en: "100 products with images, prices and options" },
+      { ar: "من أي متجر أو مورّد أو منصة", en: "From any store, supplier or platform" },
+      { ar: "المتغيرات وSKU لكل خيار", en: "Variants with an SKU per option" },
+      { ar: "ضغط الصور لتسريع المتجر", en: "Images compressed for speed" },
+      { ar: "ملف جاهز لقالب سلة أو زد أو رفع مباشر", en: "Salla/Zid-ready file or direct upload" },
+      { ar: "تعديل الأسعار بالجملة بهامش ربحك", en: "Bulk pricing with your margin" },
+      { ar: "فحص بعد الرفع للأخطاء والتكرار", en: "Post-upload check for errors and duplicates" },
+      { ar: "التسليم خلال 24 ساعة", en: "Delivered within 24 hours" },
+    ],
+    deliveryDays: 1,
+    monthlyOrders: 0,
+    views: 0,
+    popular: true,
+    inStock: true,
+    order: 2,
+  },
+
   /* ═══ 4 — تصوير منتجات AI ═══ */
   {
     id: "ai-product-photography",

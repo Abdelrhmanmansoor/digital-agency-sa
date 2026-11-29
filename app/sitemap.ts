@@ -15,6 +15,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/solutions/legal", priority: 0.9, changeFrequency: "monthly" },
   { path: "/sidra-theme", priority: 0.9, changeFrequency: "monthly" },
   { path: "/salla-theme-coupons", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/product-import", priority: 0.9, changeFrequency: "weekly" },
   { path: "/blog", priority: 0.8, changeFrequency: "weekly" },
   ...PRACTICE_LANDINGS.map((p) => ({ path: `/solutions/legal/practice/${p.slug}`, priority: 0.85, changeFrequency: "monthly" as const })),
   ...CITY_LANDINGS.map((c) => ({ path: `/solutions/legal/city/${c.slug}`, priority: 0.85, changeFrequency: "monthly" as const })),

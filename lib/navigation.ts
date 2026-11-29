@@ -39,6 +39,12 @@ export function pick(v: L3, locale: string) {
 /* ─── Services: the eight tracks the site actually delivers ─── */
 export const SERVICE_LINKS: NavLeaf[] = [
   {
+    href: "/product-import",
+    label: { ar: "سحب ونقل المنتجات", en: "Product import", fr: "Import de produits" },
+    hint: { ar: "100 منتج من أي متجر بـ 49 ر.س خلال 24 ساعة", en: "100 products from any store, 49 SAR in 24h", fr: "100 produits, 49 SAR en 24 h" },
+    badge: { ar: "جديد", en: "New", fr: "Nouveau" },
+  },
+  {
     href: "/store/salla-store-setup",
     label: { ar: "تجهيز متجر سلة", en: "Salla store setup", fr: "Boutique Salla" },
     hint: { ar: "متجر كامل جاهز للبيع من الصفر", en: "A complete store, ready to sell", fr: "Boutique complète, prête à vendre" },

@@ -1,0 +1,49 @@
+.chips { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 13px; font-weight: 500; }
+
+.sources {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  padding: 22px var(--gutter);
+  border-block: 1px solid var(--border);
+}
+.sources > span { flex-shrink: 0; font-size: 13px; font-weight: 600; color: var(--yellow-deep); }
+.sourceTrack {
+  display: flex;
+  width: max-content;
+  animation: slide 35s linear infinite;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+[dir="rtl"] .sourceTrack { animation-name: slideRtl; }
+.sourceTrack > div { display: flex; gap: 12px; padding-inline-end: 12px; }
+.sourceTrack b {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@keyframes slide { to { transform: translateX(-50%); } }
+@keyframes slideRtl { to { transform: translateX(50%); } }
+@media (prefers-reduced-motion: reduce) { .sourceTrack { animation: none; } }
+
+.count { font-size: 15px; color: var(--muted); }
+.count b { font-size: 22px; color: var(--yellow-deep); }
+[data-best="true"] .count b { color: var(--yellow); }
+[data-best="true"] .count { color: rgba(255, 255, 255, 0.7); }
+
+.extra { margin-top: 20px; font-size: 14px; color: var(--charcoal); text-align: center; }
+
+.tableWrap { margin-top: 24px; overflow-x: auto; border-radius: 20px; border: 1px solid var(--border); background: #fff; }
+.table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 520px; }
+.table th, .table td { padding: 16px 20px; text-align: start; border-bottom: 1px solid var(--border); }
+.table th { font-size: 13px; font-weight: 600; color: var(--muted); background: var(--bg-card2); }
+.table tr:last-child td { border-bottom: 0; }
+.table td:nth-child(2) { color: var(--muted); }
+.table td:nth-child(3), .table th:nth-child(3) { background: rgba(242, 183, 5, 0.1); font-weight: 700; color: var(--ink); }
+.note { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
