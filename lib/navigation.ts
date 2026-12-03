@@ -108,10 +108,11 @@ export const SOLUTION_LINKS: NavLeaf[] = [
 export const PRIMARY_NAV: NavGroup[] = [
   {
     label: { ar: "الخدمات", en: "Services", fr: "Services" },
-    href: "/#services",
+    href: "/services",
     children: SERVICE_LINKS,
   },
   { label: { ar: "أعمالنا", en: "Work", fr: "Réalisations" }, href: "/#work" },
+  { label: { ar: "تواصل", en: "Contact", fr: "Contact" }, href: "/contact" },
   { label: { ar: "للمحامين", en: "Law firms", fr: "Avocats" }, href: "/solutions/legal" },
   { label: { ar: "المنتجات", en: "Products", fr: "Produits" }, href: "/store" },
   { label: { ar: "المدونة", en: "Journal", fr: "Journal" }, href: "/blog" },
@@ -123,7 +124,7 @@ export const COMPANY_LINKS: NavLeaf[] = [
   { href: "/#process", label: { ar: "طريقة العمل", en: "How we work", fr: "Notre méthode" } },
   { href: "/#work", label: { ar: "نماذج أعمال", en: "Selected work", fr: "Réalisations" } },
   { href: "/#faq", label: { ar: "الأسئلة الشائعة", en: "FAQ", fr: "FAQ" } },
-  { href: "/#contact", label: { ar: "تواصل معنا", en: "Contact", fr: "Contact" } },
+  { href: "/contact", label: { ar: "تواصل معنا", en: "Contact", fr: "Contact" } },
 ];
 
 export const ACCOUNT_LINKS: NavLeaf[] = [
