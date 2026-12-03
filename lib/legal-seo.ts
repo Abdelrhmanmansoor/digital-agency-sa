@@ -29,10 +29,10 @@ export function legalMetadata(opts: {
       title,
       description,
       url: canonical,
-      siteName: "AM Design",
+      siteName: "Solimanx",
       type: "website",
       locale: lang === "ar" ? "ar_SA" : "en_US",
-      images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "AM Design" }],
+      images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "Solimanx" }],
     },
     twitter: { card: "summary_large_image", title, description, images: [`${SITE_URL}/og.png`] },
   };
@@ -85,7 +85,7 @@ export function legalJsonLd(opts: {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "AM Design", item: `${SITE_URL}/${locale}` },
+          { "@type": "ListItem", position: 1, name: "Solimanx", item: `${SITE_URL}/${locale}` },
           { "@type": "ListItem", position: 2, name: lang === "ar" ? "مواقع المحامين" : "Law firm websites", item: `${SITE_URL}/${locale}/solutions/legal` },
           { "@type": "ListItem", position: 3, name: opts.crumb, item: url },
         ],

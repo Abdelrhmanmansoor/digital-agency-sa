@@ -5,8 +5,8 @@ import type { MetadataRoute } from "next";
    the browser's default chrome colour rather than the brand's. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AM Design — تصميم وتطوير المتاجر الإلكترونية",
-    short_name: "AM Design",
+    name: "Solimanx — تصميم وتطوير المتاجر الإلكترونية",
+    short_name: "Solimanx",
     description:
       "تصميم وتطوير متاجر سلة وزد، تحسين التحويل وSEO، الهوية البصرية والتسويق الرقمي.",
     start_url: "/ar",

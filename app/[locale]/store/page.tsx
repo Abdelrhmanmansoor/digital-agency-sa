@@ -14,7 +14,7 @@ import { SITE_URL, hreflangMap, OG_IMAGE } from "@/lib/site";
    price anchor and the phased-payment promise are real and stay. */
 const seo = {
   ar: {
-    title: "منتجات AM Design | تصميم متاجر سلة وزد بأسعار معلنة",
+    title: "منتجات سليمان | تصميم متاجر سلة وزد بأسعار معلنة",
     description:
       "خدمات المتاجر الإلكترونية بسعر ومدة معلنين: ثيم سلة مخصص من 399 ر.س، تجهيز متجر كامل من 1,099 ر.س، هوية بصرية، سيو، تصوير منتجات وتسويق.",
     listName: "متجر الخدمات الرقمية",
@@ -76,7 +76,7 @@ export async function generateMetadata({
       description: data.description,
       url: canonical,
       /* Was a keyword phrase rather than the publisher's name. */
-      siteName: "AM Design",
+      siteName: "Solimanx",
       locale: lang === "ar" ? "ar_SA" : lang === "fr" ? "fr_FR" : "en_US",
       type: "website",
       images: [OG_IMAGE],
@@ -111,7 +111,7 @@ function buildJsonLd(lang: keyof typeof seo, locale: string) {
             name: isAr ? product.nameAr : product.nameEn,
             description: isAr ? product.shortDescAr : product.shortDescEn,
             url: `${SITE_URL}/${locale}/store/${product.slug}`,
-            provider: { "@type": "Organization", name: "AM Design", url: SITE_URL },
+            provider: { "@type": "Organization", name: "Solimanx", url: SITE_URL },
             offers: {
               "@type": "Offer",
               price: String(product.price),

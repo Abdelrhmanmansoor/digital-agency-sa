@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = isAr ? product.shortDescAr : product.shortDescEn;
   /* The suffix was a hard-coded Arabic string appended to English and French
      titles too, and the page carried neither canonical nor hreflang. */
-  const suffix = isAr ? "منتجات AM Design" : "AM Design";
+  const suffix = isAr ? "منتجات سليمان" : "Solimanx";
   const canonical = `${SITE_URL}/${locale}/store/${product.slug}`;
 
   return {
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: canonical,
-      siteName: "AM Design",
+      siteName: "Solimanx",
       type: "website",
       locale: isAr ? "ar_SA" : locale === "fr" ? "fr_FR" : "en_US",
       images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: title }],
@@ -80,7 +80,7 @@ export default async function ProductPage({ params }: Props) {
            snippets; the store has no per-product photography yet, so the
            brand card stands in until it does. */
         image: [product.image ? `${SITE_URL}${product.image}` : `${SITE_URL}/og.png`],
-        brand: { "@type": "Brand", name: "AM Design" },
+        brand: { "@type": "Brand", name: "Solimanx" },
         /* No aggregateRating. It used to be emitted from two hard-coded
            numbers in store-data.ts with no review system anywhere behind
            them. Google requires ratings in Product markup to come from
@@ -95,7 +95,7 @@ export default async function ProductPage({ params }: Props) {
             ? "https://schema.org/InStock"
             : "https://schema.org/OutOfStock",
           url: `${SITE_URL}/${locale}/store/${product.slug}`,
-          seller: { "@type": "Organization", name: "AM Design", url: SITE_URL },
+          seller: { "@type": "Organization", name: "Solimanx", url: SITE_URL },
         },
       },
       {

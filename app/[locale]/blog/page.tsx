@@ -59,7 +59,7 @@ export async function generateMetadata({
       title: data.title,
       description: data.description,
       url: canonical,
-      siteName: "AM Design",
+      siteName: "Solimanx",
       images: [OG_IMAGE],
     },
     twitter: { card: "summary_large_image", title: data.title, description: data.description, images: [OG_IMAGE.url] },
@@ -85,7 +85,7 @@ export default async function BlogPage({
         name: data.title,
         description: data.description,
         inLanguage: locale,
-        publisher: { "@type": "Organization", name: "AM Design", url: SITE_URL },
+        publisher: { "@type": "Organization", name: "Solimanx", url: SITE_URL },
         /* Articles carry no hero image — the index is typographic — so no
            `image` is declared rather than declaring one that does not exist. */
         blogPost: ARTICLES.map((a) => ({

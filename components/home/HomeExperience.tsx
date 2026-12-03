@@ -363,7 +363,7 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
             src="/hero/hero-desktop.webp"
             width={1672}
             height={941}
-            alt={lang === "ar" ? "متجر إلكتروني بهوية سليمان على هاتف" : "A store built by AM Design on a phone"}
+            alt={lang === "ar" ? "متجر إلكتروني بهوية سليمان على هاتف" : "A store built by Solimanx on a phone"}
             fetchPriority="high"
             decoding="async"
           />

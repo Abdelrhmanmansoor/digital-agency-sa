@@ -8,15 +8,15 @@ import { SITE_URL, hreflangMap } from "@/lib/site";
 const seo = {
   ar: {
     title: "سياسة الخصوصية والدفع والاسترجاع",
-    description: "سياسة الخصوصية، شروط الدفع، وسياسة الاسترجاع والاستبدال الخاصة بخدمات AM Design للمتاجر الإلكترونية في السعودية.",
+    description: "سياسة الخصوصية، شروط الدفع، وسياسة الاسترجاع والاستبدال الخاصة بخدمات سليمان للمتاجر الإلكترونية في السعودية.",
   },
   en: {
     title: "Privacy, Payment & Return Policy",
-    description: "Privacy policy, payment terms and the refund and return policy covering AM Design e-commerce services in Saudi Arabia.",
+    description: "Privacy policy, payment terms and the refund and return policy covering Solimanx e-commerce services in Saudi Arabia.",
   },
   fr: {
     title: "Confidentialité, paiement et retours",
-    description: "Politique de confidentialité, conditions de paiement et politique de remboursement des services e-commerce AM Design.",
+    description: "Politique de confidentialité, conditions de paiement et politique de remboursement des services e-commerce Solimanx.",
   },
 } as const;
 

@@ -8,7 +8,7 @@ import Link from "next/link";
    next-intl provider exists here and nothing may call `useLocale()`.
    Arabic is the site's x-default, with the other two locales offered as
    plain links. */
-export const metadata = { title: "404 — AM Design", robots: { index: false, follow: false } };
+export const metadata = { title: "404 — Solimanx", robots: { index: false, follow: false } };
 
 const LOCALES: [string, string][] = [
   ["ar", "العربية"],
