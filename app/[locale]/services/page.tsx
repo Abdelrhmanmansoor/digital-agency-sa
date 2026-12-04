@@ -3,6 +3,7 @@ import Link from "next/link";
 import SiteShell from "@/components/layout/SiteShell";
 import { PageShell, PageHero, Section } from "@/components/layout/PageShell";
 import { PRODUCTS } from "@/lib/store-data";
+import { CATALOG, CATALOG_CATEGORIES } from "@/lib/services-catalog";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 
 const seo = {
@@ -15,6 +16,9 @@ const seo = {
     cta: "لم تجد ما تبحث عنه؟ أرسل لنا طلبك",
     crumbs: ["الرئيسية", "الخدمات"],
     cost: "كم تكلفة تصميم متجر سلة؟ اقرأ الدليل",
+    catalogTitle: "دليل الخدمات الكامل",
+    catalogLead: "٥٦ خدمة مرتبة كما يبحث عنها التاجر. الخدمات ذات السعر المعلن في القائمة أعلاه، وهذه تُسعَّر بعرض مكتوب بعد معرفة النطاق.",
+    quote: "اطلب عرض سعر",
   },
   en: {
     title: "Salla & Zid Store Design and SEO Services | Solimanx",
@@ -25,6 +29,9 @@ const seo = {
     cta: "Can't find what you need? Send us your request",
     crumbs: ["Home", "Services"],
     cost: "How much does a Salla store cost? Read the guide",
+    catalogTitle: "The full service catalogue",
+    catalogLead: "Fifty-six services, grouped the way merchants look for them. The services with a listed price are above; these are quoted in writing once the scope is known.",
+    quote: "Request a quote",
   },
 } as const;
 
@@ -83,6 +90,31 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
           </p>
         </Section>
       </PageShell>
+
+      <Section>
+        <h2 style={{ fontSize: 28, marginTop: 0 }}>{d.catalogTitle}</h2>
+        <p style={{ maxWidth: 720, lineHeight: 1.85, color: "#4a463f" }}>{d.catalogLead}</p>
+        {CATALOG_CATEGORIES.map((cat) => {
+          const catItems = CATALOG.filter((x) => x.cat === cat.id);
+          if (!catItems.length) return null;
+          return (
+            <div key={cat.id} style={{ marginTop: 40 }}>
+              <h3 style={{ fontSize: 20, margin: "0 0 6px" }}>{ar ? cat.ar : cat.en}</h3>
+              <p style={{ margin: "0 0 16px", fontSize: 14, lineHeight: 1.7, color: "#6e6a61" }}>{ar ? cat.blurbAr : cat.blurbEn}</p>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
+                {catItems.map((x) => (
+                  <li key={x.slug} style={{ border: "1px solid #e6e2d8", background: "#fff", padding: 18 }}>
+                    <h4 style={{ fontSize: 16, margin: "0 0 6px" }}>
+                      <Link href={`/${locale}/services/${x.slug}`}>{ar ? x.ar : x.en}</Link>
+                    </h4>
+                    <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, color: "#6e6a61" }}>{ar ? x.promiseAr : x.promiseEn}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </Section>
     </SiteShell>
   );
 }
