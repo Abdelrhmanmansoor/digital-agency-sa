@@ -12,6 +12,7 @@ import {
   type Lang,
 } from "@/components/store/product-copy";
 import { ProductsGrid } from "@/components/store/ProductsCatalog";
+import type { QA } from "@/lib/service-faq";
 import styles from "@/components/store/Products.module.css";
 
 /* Server-rendered product page. The old one was a 26 KB client component
@@ -45,6 +46,8 @@ const copy = {
     note: "الرسالة مكتوبة مسبقًا باسم المنتج وسعره — نرد خلال أقل من ساعة في أوقات العمل.",
     related: "منتجات قريبة",
     from: "يبدأ من",
+    faq: "أسئلة قبل الطلب",
+    reading: "اقرأ قبل أن تطلب",
   },
   en: {
     home: "Home",
@@ -71,6 +74,8 @@ const copy = {
     note: "The message is pre-written with the product and price — we reply within the hour during working hours.",
     related: "Related products",
     from: "From",
+    faq: "Questions before you order",
+    reading: "Worth reading first",
   },
   fr: {
     home: "Accueil",
@@ -97,10 +102,22 @@ const copy = {
     note: "Le message est pré-rempli avec le produit et le prix — réponse en moins d’une heure aux heures ouvrées.",
     related: "Produits proches",
     from: "Dès",
+    faq: "Questions avant de commander",
+    reading: "À lire avant de commander",
   },
 } as const;
 
-export default function ProductDetail({ product: p, lang }: { product: Product; lang: Lang }) {
+export default function ProductDetail({
+  product: p,
+  lang,
+  faq,
+  reading,
+}: {
+  product: Product;
+  lang: Lang;
+  faq: QA[];
+  reading: { id: string; title: string }[];
+}) {
   const t = copy[lang];
   const category = CATEGORIES.find((c) => c.key === p.category);
   const categoryLabel = category ? (lang === "ar" ? category.labelAr : category.labelEn) : "";
@@ -165,6 +182,18 @@ export default function ProductDetail({ product: p, lang }: { product: Product; 
                 ))}
               </ol>
             </div>
+
+            <div className={styles.block}>
+              <h2>{t.faq}</h2>
+              <div className={styles.faq}>
+                {faq.map(([question, answer]) => (
+                  <div key={question}>
+                    <h3>{question}</h3>
+                    <p>{answer}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           <aside className={styles.aside}>
@@ -208,6 +237,19 @@ export default function ProductDetail({ product: p, lang }: { product: Product; 
           <div className={`${styles.shell} ${styles.related}`}>
             <h2>{t.related}</h2>
             <ProductsGrid products={related} lang={lang} />
+          </div>
+        )}
+
+        {reading.length > 0 && (
+          <div className={`${styles.shell} ${styles.reading}`}>
+            <h2>{t.reading}</h2>
+            <ul className={styles.readingList}>
+              {reading.map((a) => (
+                <li key={a.id}>
+                  <Link href={`/${lang}/blog/${a.id}`}>{a.title}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </section>

@@ -6,6 +6,7 @@ import SiteShell from "@/components/layout/SiteShell";
 import ProductDetail from "./ProductDetail";
 import { toLang } from "@/components/store/product-copy";
 import { getProductBySlug, PRODUCTS } from "@/lib/store-data";
+import { relatedArticles, serviceFaq } from "@/lib/service-faq";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 
 interface Props {
@@ -69,6 +70,12 @@ export default async function ProductPage({ params }: Props) {
   }
 
   const isAr = locale === "ar";
+  const lang = toLang(locale);
+  const faq = serviceFaq(product, lang);
+  const reading = relatedArticles(product).map((a) => ({
+    id: a.id,
+    title: isAr ? a.titleAr : a.titleEn,
+  }));
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -100,6 +107,19 @@ export default async function ProductPage({ params }: Props) {
           seller: { "@type": "Organization", name: "Solimanx", url: SITE_URL },
         },
       },
+      /* The questions are rendered on the page as well as described here;
+         Google requires the two to match, and they are built from the same
+         array so they cannot drift. */
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE_URL}/${locale}/store/${product.slug}#faq`,
+        inLanguage: locale,
+        mainEntity: faq.map(([question, answer]) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
+      },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -118,7 +138,7 @@ export default async function ProductPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <SiteShell>
-        <ProductDetail product={product} lang={toLang(locale)} />
+        <ProductDetail product={product} lang={lang} faq={faq} reading={reading} />
         <section aria-labelledby="product-lead" style={{ maxWidth: 960, margin: "0 auto", padding: "48px 20px 72px" }}>
           <h2 id="product-lead" style={{ fontSize: 24, margin: "0 0 8px" }}>
             {isAr ? "عندك سؤال عن هذه الخدمة؟" : "Questions about this service?"}
