@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { getWhatsAppLink, AGENCY_INFO } from "@/lib/utils";
 import { SIDRA_INFO, SIDRA_MESSAGES, SIDRA_FAQ } from "@/lib/sidra-data";
 import DocsShell from "@/components/sidra/DocsShell";
@@ -39,7 +40,7 @@ type PageProps = {
   params: Promise<{ locale: string }>;
 };
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://tf1one.com";
+const siteUrl = SITE_URL;
 const pageTitle = "ثيم سِدرة | SIDRA — مركز التوثيق الرسمي لثيم سلة الفاخر";
 const pageDescription =
   "المركز الرسمي لثيم سِدرة على منصة سلة: 46 مكونًا للصفحة الرئيسية، دليل التثبيت والهوية والمقاسات والجوال والسرعة، الأسئلة الشائعة، حل المشكلات، وسجل التحديثات والدعم الفني — في مكان واحد.";
