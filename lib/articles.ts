@@ -22,6 +22,7 @@ import { MORE_DESIGN } from "./blog/m1-design";
 import { MORE_SERVICES } from "./blog/m2-services";
 import { MORE_SEO } from "./blog/m3-seo";
 import { MORE_LEGAL } from "./blog/m4-legal";
+import { MORE_OPS } from "./blog/m5-ops";
 import type { Article, ClusterId } from "./blog/types";
 
 /* Long-form depth: a practical section and an FAQ appended to the Arabic
@@ -63,6 +64,7 @@ export const ARTICLES: Article[] = [
   ...MORE_SERVICES,
   ...MORE_SEO,
   ...MORE_LEGAL,
+  ...MORE_OPS,
 ]
   .map(withDepth)
   .sort((a, b) => b.date.localeCompare(a.date));
