@@ -121,7 +121,7 @@ export const PRIMARY_NAV: NavGroup[] = [
 /* ─── Footer-only link sets ─── */
 export const COMPANY_LINKS: NavLeaf[] = [
   { href: "/#services", label: { ar: "ما نقدمه", en: "What we do", fr: "Ce que nous faisons" } },
-  /* The full catalogue: 56 services beyond the sixteen priced products. */
+  /* The full catalogue: 100 services beyond the sixteen priced products. */
   { href: "/services", label: { ar: "كل الخدمات", en: "All services", fr: "Tous les services" } },
   { href: "/#process", label: { ar: "طريقة العمل", en: "How we work", fr: "Notre méthode" } },
   { href: "/#work", label: { ar: "نماذج أعمال", en: "Selected work", fr: "Réalisations" } },
