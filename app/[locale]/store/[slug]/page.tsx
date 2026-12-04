@@ -1,5 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import LeadForm from "@/components/shared/LeadForm";
 import SiteShell from "@/components/layout/SiteShell";
 import ProductDetail from "./ProductDetail";
 import { toLang } from "@/components/store/product-copy";
@@ -117,6 +119,21 @@ export default async function ProductPage({ params }: Props) {
       />
       <SiteShell>
         <ProductDetail product={product} lang={toLang(locale)} />
+        <section aria-labelledby="product-lead" style={{ maxWidth: 960, margin: "0 auto", padding: "48px 20px 72px" }}>
+          <h2 id="product-lead" style={{ fontSize: 24, margin: "0 0 8px" }}>
+            {isAr ? "عندك سؤال عن هذه الخدمة؟" : "Questions about this service?"}
+          </h2>
+          <p style={{ margin: "0 0 20px", color: "#6e6a61", lineHeight: 1.8 }}>
+            {isAr
+              ? "اكتب لنا تفاصيل متجرك وسنرد عليك. تعرف أكثر عن ما يحدد السعر في "
+              : "Send us your store details and we will reply. Learn what sets the price in "}
+            <Link href={`/${locale}/salla-store-cost`} style={{ textDecoration: "underline" }}>
+              {isAr ? "دليل تكلفة تصميم متجر سلة" : "our store cost guide"}
+            </Link>
+            .
+          </p>
+          <LeadForm locale={locale} source={`product:${product.slug}`} />
+        </section>
       </SiteShell>
     </>
   );
