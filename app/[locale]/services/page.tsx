@@ -17,7 +17,7 @@ const seo = {
     crumbs: ["الرئيسية", "الخدمات"],
     cost: "كم تكلفة تصميم متجر سلة؟ اقرأ الدليل",
     catalogTitle: "دليل الخدمات الكامل",
-    catalogLead: "٥٦ خدمة مرتبة كما يبحث عنها التاجر. الخدمات ذات السعر المعلن في القائمة أعلاه، وهذه تُسعَّر بعرض مكتوب بعد معرفة النطاق.",
+    catalogLead: "١٠٠ خدمة مرتبة كما يبحث عنها التاجر. الخدمات ذات السعر المعلن في القائمة أعلاه، وهذه تُسعَّر بعرض مكتوب بعد معرفة النطاق.",
     quote: "اطلب عرض سعر",
   },
   en: {
@@ -30,7 +30,7 @@ const seo = {
     crumbs: ["Home", "Services"],
     cost: "How much does a Salla store cost? Read the guide",
     catalogTitle: "The full service catalogue",
-    catalogLead: "Fifty-six services, grouped the way merchants look for them. The services with a listed price are above; these are quoted in writing once the scope is known.",
+    catalogLead: "One hundred services, grouped the way merchants look for them. The services with a listed price are above; these are quoted in writing once the scope is known.",
     quote: "Request a quote",
   },
 } as const;
