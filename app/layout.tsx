@@ -19,14 +19,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   /* No template here. The locale layout declares `template: "%s"` so each
      page owns its full title, but the root template was still being applied
-     to the locale home page — which authors its own "| AM Design" — and
-     produced "… | AM Design | AM Design". */
-  title: "AM Design | E-commerce Design & Growth",
+     to the locale home page — which authors its own "| Solimanx" — and
+     produced "… | Solimanx | Solimanx". */
+  title: "Solimanx | E-commerce Design & Growth",
   description: "E-commerce design, development and growth for Salla and Zid stores in Saudi Arabia.",
-  applicationName: "AM Design",
-  authors: [{ name: "AM Design", url: SITE_URL }],
-  creator: "AM Design",
-  publisher: "AM Design",
+  applicationName: "Solimanx",
+  authors: [{ name: "Solimanx", url: SITE_URL }],
+  creator: "Solimanx",
+  publisher: "Solimanx",
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   /* /logo.png is a 3200x1144 white-on-transparent wordmark. As a favicon it
      was both illegible (a 200:71 strip squeezed into a 16px box) and

@@ -11,8 +11,8 @@ export function getWhatsAppLink(message?: string) {
 }
 
 export const AGENCY_INFO = {
-  name: "AM Design",
-  nameEn: "AM Design",
+  name: "Solimanx",
+  nameEn: "Solimanx",
   whatsapp: WHATSAPP_NUMBER,
   email: "mansoor77soliman@gmail.com",
   phone: WHATSAPP_NUMBER,

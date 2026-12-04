@@ -83,7 +83,7 @@ const copy = {
     faqTitle: "ما يسأل عنه المحامون قبل أن يبدؤوا.",
 
     disclaimer:
-      "تنويه: AM Design وكالة تصميم وتطوير رقمي ولا تقدّم خدمات أو استشارات قانونية. المحتوى القانوني المنشور على أي موقع نبنيه يُراجَع ويُعتمد من محامٍ مرخّص لدى العميل قبل النشر.",
+      "تنويه: سليمان وكالة تصميم وتطوير رقمي ولا تقدّم خدمات أو استشارات قانونية. المحتوى القانوني المنشور على أي موقع نبنيه يُراجَع ويُعتمد من محامٍ مرخّص لدى العميل قبل النشر.",
     hello: "مرحبًا، أريد مناقشة موقع لمكتب محاماة.",
     helloPack: (name: string) => `مرحبًا، أرغب في باقة «${name}» لموقع مكتب محاماة.`,
   },
@@ -145,7 +145,7 @@ const copy = {
     faqTitle: "What lawyers ask before they start.",
 
     disclaimer:
-      "Note: AM Design is a digital design and development agency and does not provide legal services or advice. Legal content published on any site we build is reviewed and approved by a licensed lawyer at the client before launch.",
+      "Note: Solimanx is a digital design and development agency and does not provide legal services or advice. Legal content published on any site we build is reviewed and approved by a licensed lawyer at the client before launch.",
     hello: "Hi, I would like to discuss a law firm website.",
     helloPack: (name: string) => `Hi, I am interested in the "${name}" package for a law firm website.`,
   },

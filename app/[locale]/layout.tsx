@@ -5,22 +5,22 @@ import { getMessages } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 
 /* `template: "%s"` is deliberate: it cancels the root layout's
-   "%s | AM Design" so each page owns its full title. The fallback title and
+   "%s | Solimanx" so each page owns its full title. The fallback title and
    description below only apply to pages that set none of their own — they
    used to be Arabic-only and were served that way on /en and /fr too. */
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const fallback = {
     ar: {
-      title: "تصميم متاجر سلة وزد في السعودية | AM Design",
+      title: "تصميم متاجر سلة وزد في السعودية | Solimanx",
       description: "تصميم وتطوير متاجر سلة وزد، تحسين التحويل وSEO، الهوية البصرية والتسويق الرقمي.",
     },
     en: {
-      title: "Salla & Zid Store Design in Saudi Arabia | AM Design",
+      title: "Salla & Zid Store Design in Saudi Arabia | Solimanx",
       description: "Salla and Zid store design and development, conversion optimization, SEO, branding and digital marketing.",
     },
     fr: {
-      title: "Design de boutiques Salla & Zid en Arabie saoudite | AM Design",
+      title: "Design de boutiques Salla & Zid en Arabie saoudite | Solimanx",
       description: "Design et développement de boutiques Salla et Zid, optimisation de conversion, SEO, identité et marketing digital.",
     },
   } as const;
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: { default: data.title, template: "%s" },
     description: data.description,
-    openGraph: { type: "website", siteName: "AM Design" },
+    openGraph: { type: "website", siteName: "Solimanx" },
   };
 }
 

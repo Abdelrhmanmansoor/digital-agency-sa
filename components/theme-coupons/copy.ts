@@ -14,7 +14,7 @@ const listEn = (sector: ThemeSector) => byReviews(sector).map((t) => t.latin).jo
 
 export const COPY = {
   ar: {
-    metaTitle: "كود خصم ثيمات سلة 2026 | كوبون خصم 20% على 14 ثيم — AM Design",
+    metaTitle: "كود خصم ثيمات سلة 2026 | كوبون خصم 20% على 14 ثيم — Solimanx",
     metaDescription:
       "أكواد خصم ثيمات سلة محدّثة لشهر نوفمبر 2026: كوبون خصم 20% على ثيمات رابح، سيليا، ملاك، عالي، ساجي، يافا وغيرها. انسخ الكود، عاين الثيم، واشترِ من متجر ثيمات سلة بسعر أقل.",
     keywords: [
@@ -119,7 +119,7 @@ export const COPY = {
       "الأسعار والتقييمات من متجر ثيمات سلة بتاريخ 11 نوفمبر 2026، والسعر بعد الكوبون تقديري وقد يتغير حسب الباقة أو عروض سلة. روابط الشراء روابط تسويق بالعمولة ولا تغيّر السعر عليك. سلة علامة تجارية لمالكها، وهذه الصفحة ليست تابعة لها.",
   },
   en: {
-    metaTitle: "Salla Theme Coupon Codes 2026 | 20% Off 14 Themes — AM Design",
+    metaTitle: "Salla Theme Coupon Codes 2026 | 20% Off 14 Themes — Solimanx",
     metaDescription:
       "Salla theme discount codes updated for November 2026: a 20% coupon on Rabeh, Selia, Malak, Aali, Saji, Yafa and more. Copy the code, preview the theme, buy it for less.",
     keywords: [

@@ -18,7 +18,7 @@ export function InvoiceUnavailable({ reason }: { reason: "not-found" | "disabled
   return (
     <div className={s.gate} dir="rtl">
       <div className={s.gateCard}>
-        <Image src="/logo-ink.png" alt="AM Design" width={320} height={115} className={s.gateLogo} unoptimized />
+        <Image src="/logo-ink.png" alt="Solimanx" width={320} height={115} className={s.gateLogo} unoptimized />
         <h1 className={s.gateTitle}>الفاتورة غير متاحة</h1>
         <p className={s.gateText}>
           {text}
@@ -64,7 +64,7 @@ export function InvoicePasswordGate({ token }: { token: string }) {
   return (
     <div className={s.gate} dir="rtl">
       <form className={s.gateCard} onSubmit={submit}>
-        <Image src="/logo-ink.png" alt="AM Design" width={320} height={115} className={s.gateLogo} unoptimized />
+        <Image src="/logo-ink.png" alt="Solimanx" width={320} height={115} className={s.gateLogo} unoptimized />
         <h1 className={s.gateTitle}>فاتورة محمية</h1>
         <p className={s.gateText}>
           هذه الفاتورة محمية بكلمة مرور.
