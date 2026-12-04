@@ -20,6 +20,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   ...PRACTICE_LANDINGS.map((p) => ({ path: `/solutions/legal/practice/${p.slug}`, priority: 0.85, changeFrequency: "monthly" as const })),
   ...CITY_LANDINGS.map((c) => ({ path: `/solutions/legal/city/${c.slug}`, priority: 0.85, changeFrequency: "monthly" as const })),
   ...MARKETS.map((m) => ({ path: `/markets/${m.slug}`, priority: 0.9, changeFrequency: "monthly" as const })),
+  { path: "/about", priority: 0.8, changeFrequency: "monthly" },
   { path: "/services", priority: 0.9, changeFrequency: "weekly" },
   { path: "/salla-store-cost", priority: 0.85, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.7, changeFrequency: "yearly" },
