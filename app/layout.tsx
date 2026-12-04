@@ -24,6 +24,8 @@ export const metadata: Metadata = {
   title: "Solimanx | E-commerce Design & Growth",
   description: "E-commerce design, development and growth for Salla and Zid stores in Saudi Arabia.",
   applicationName: "Solimanx",
+  /* Tells readers and aggregators the journal has a feed. */
+  alternates: { types: { "application/rss+xml": `${SITE_URL}/feed.xml` } },
   authors: [{ name: "Solimanx", url: SITE_URL }],
   creator: "Solimanx",
   publisher: "Solimanx",

@@ -48,7 +48,10 @@ export default function LeadForm({ locale, source = "contact" }: { locale: strin
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    /* React clears currentTarget once the handler returns, and the reset
+       below happens after an await, so the node is captured now. */
+    const form = e.currentTarget;
+    const f = new FormData(form);
     if (f.get("website")) return; // honeypot
     setState("sending");
     const lines = [
@@ -73,7 +76,18 @@ export default function LeadForm({ locale, source = "contact" }: { locale: strin
         }),
       });
       setState(res.ok ? "ok" : "err");
-      if (res.ok) e.currentTarget.reset();
+      if (res.ok) {
+        form.reset();
+        /* A submitted lead is the one event worth reporting. GA4 and the Meta
+           pixel only exist when their env vars are set, so both calls are
+           optional and never throw. */
+        const w = window as unknown as {
+          gtag?: (...args: unknown[]) => void;
+          fbq?: (...args: unknown[]) => void;
+        };
+        w.gtag?.("event", "generate_lead", { form_source: source, page_locale: locale });
+        w.fbq?.("track", "Lead", { content_name: source });
+      }
     } catch {
       setState("err");
     }
