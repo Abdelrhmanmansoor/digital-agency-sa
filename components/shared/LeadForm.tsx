@@ -1,0 +1,108 @@
+"use client";
+
+import { useState } from "react";
+import styles from "./LeadForm.module.css";
+import { getWhatsAppLink } from "@/lib/utils";
+
+type Lang = "ar" | "en";
+
+const T = {
+  ar: {
+    name: "الاسم",
+    email: "البريد الإلكتروني",
+    phone: "رقم واتساب",
+    store: "رابط متجرك أو موقعك (إن وجد)",
+    need: "ما الذي تحتاجه؟",
+    needs: ["تصميم متجر سلة", "تصميم متجر زد", "تعديل أو تحسين متجر قائم", "ثيم مخصص", "تحسين محركات البحث (SEO)", "موقع لمكتب محاماة", "أخرى"],
+    message: "اكتب لنا باختصار عن مشروعك",
+    send: "أرسل الطلب",
+    sending: "جارٍ الإرسال...",
+    ok: "وصلتنا رسالتك. سنتواصل معك قريبًا.",
+    err: "تعذّر الإرسال. تأكد من البيانات أو راسلنا مباشرة على واتساب.",
+    wa: "أو تواصل عبر واتساب",
+    note: "نستخدم بياناتك للرد على طلبك فقط.",
+    waMsg: "مرحبًا، أرغب بالاستفسار عن خدماتكم.",
+  },
+  en: {
+    name: "Name",
+    email: "Email",
+    phone: "WhatsApp number",
+    store: "Your store or website link (if any)",
+    need: "What do you need?",
+    needs: ["Salla store design", "Zid store design", "Improve an existing store", "Custom theme", "SEO", "Law firm website", "Other"],
+    message: "Tell us briefly about your project",
+    send: "Send request",
+    sending: "Sending...",
+    ok: "We received your message and will get back to you soon.",
+    err: "Could not send. Check your details or message us on WhatsApp.",
+    wa: "Or message us on WhatsApp",
+    note: "We use your details only to reply to your request.",
+    waMsg: "Hello, I'd like to ask about your services.",
+  },
+} as const;
+
+export default function LeadForm({ locale, source = "contact" }: { locale: string; source?: string }) {
+  const lang: Lang = locale === "ar" ? "ar" : "en";
+  const t = T[lang];
+  const [state, setState] = useState<"idle" | "sending" | "ok" | "err">("idle");
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    if (f.get("website")) return; // honeypot
+    setState("sending");
+    const lines = [
+      `${t.need} ${f.get("need") ?? ""}`,
+      f.get("store") ? `${t.store}: ${f.get("store")}` : "",
+      `${t.phone}: ${f.get("phone") ?? ""}`,
+      "",
+      String(f.get("message") ?? ""),
+      "",
+      `[source: ${source}, ${locale}]`,
+    ].filter((x, i) => x !== "" || i > 3);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: String(f.get("name") ?? "").slice(0, 100),
+          email: String(f.get("email") ?? "").slice(0, 200),
+          phone: String(f.get("phone") ?? "").slice(0, 40),
+          subject: String(f.get("need") ?? "lead"),
+          message: lines.join("\n").slice(0, 4900) || "-",
+        }),
+      });
+      setState(res.ok ? "ok" : "err");
+      if (res.ok) e.currentTarget.reset();
+    } catch {
+      setState("err");
+    }
+  }
+
+  return (
+    <form className={styles.form} onSubmit={onSubmit} dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div className={styles.row}>
+        <label className={styles.field}><span>{t.name}</span><input name="name" required maxLength={100} autoComplete="name" /></label>
+        <label className={styles.field}><span>{t.email}</span><input name="email" type="email" required maxLength={200} autoComplete="email" /></label>
+      </div>
+      <div className={styles.row}>
+        <label className={styles.field}><span>{t.phone}</span><input name="phone" type="tel" inputMode="tel" maxLength={40} autoComplete="tel" dir="ltr" /></label>
+        <label className={styles.field}><span>{t.need}</span>
+          <select name="need" defaultValue={t.needs[0]}>{t.needs.map((n) => <option key={n}>{n}</option>)}</select>
+        </label>
+      </div>
+      <label className={styles.field}><span>{t.store}</span><input name="store" type="text" maxLength={300} dir="ltr" /></label>
+      <label className={styles.field}><span>{t.message}</span><textarea name="message" rows={4} required maxLength={3000} /></label>
+      <div className={styles.hp} aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      <div className={styles.actions}>
+        <button className={styles.submit} type="submit" disabled={state === "sending"}>{state === "sending" ? t.sending : t.send}</button>
+        <a className={styles.wa} href={getWhatsAppLink(t.waMsg)} target="_blank" rel="noopener noreferrer">{t.wa}</a>
+      </div>
+      <p className={styles.note}>{t.note}</p>
+      <div role="status" aria-live="polite">
+        {state === "ok" && <p className={styles.ok}>{t.ok}</p>}
+        {state === "err" && <p className={styles.err}>{t.err}</p>}
+      </div>
+    </form>
+  );
+}
