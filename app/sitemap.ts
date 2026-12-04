@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/lib/store-data";
+import { CATALOG } from "@/lib/services-catalog";
 import { ARTICLES } from "@/lib/articles";
 import { MARKETS } from "@/lib/markets";
 import { CITY_LANDINGS, PRACTICE_LANDINGS } from "@/lib/legal-landing";
@@ -54,6 +55,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified,
         changeFrequency: "monthly",
         priority: 0.8,
+        alternates: alternates(path),
+      });
+    }
+
+    /* The service catalogue: one page per service, priced only by quote. */
+    for (const service of CATALOG) {
+      const path = `/services/${service.slug}`;
+      entries.push({
+        url: `${SITE_URL}/${locale}${path}`,
+        lastModified,
+        changeFrequency: "monthly",
+        priority: 0.7,
         alternates: alternates(path),
       });
     }
