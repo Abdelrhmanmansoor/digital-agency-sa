@@ -12,7 +12,7 @@ type Copy = {
 };
 
 const ar: Copy = {
-  title: "كم تكلفة تصميم متجر سلة أو زد؟ دليل الأسعار والعوامل | AM Design",
+  title: "كم تكلفة تصميم متجر سلة أو زد؟ دليل الأسعار والعوامل | سليمان",
   description: "ما الذي يحدد سعر تصميم متجر سلة أو زد: عدد الأقسام والمنتجات، الثيم المخصص، الهوية، الربط. دليل عملي لتعرف ماذا تدفع ولماذا.",
   kicker: "دليل الأسعار",
   h1: "كم تكلفة تصميم متجر سلة أو زد؟",
@@ -38,7 +38,7 @@ const ar: Copy = {
 };
 
 const en: Copy = {
-  title: "How Much Does a Salla or Zid Store Design Cost? Pricing Guide | AM Design",
+  title: "How Much Does a Salla or Zid Store Design Cost? Pricing Guide | Solimanx",
   description: "What sets the price of a Salla or Zid store design: sections, products, custom theme, branding, integrations. A practical guide to what you pay for and why.",
   kicker: "Pricing guide",
   h1: "How much does a Salla or Zid store design cost?",

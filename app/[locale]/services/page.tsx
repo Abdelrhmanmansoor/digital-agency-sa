@@ -7,7 +7,7 @@ import { SITE_URL, hreflangMap } from "@/lib/site";
 
 const seo = {
   ar: {
-    title: "خدمات تصميم متاجر سلة وزد والسيو | AM Design",
+    title: "خدمات تصميم متاجر سلة وزد والسيو | سليمان",
     description: "كل خدماتنا في مكان واحد: تجهيز متجر سلة، ثيم مخصص، تحسين التحويل وSEO، هوية بصرية، تسويق وأتمتة. اطلب مباشرة أو راسلنا.",
     kicker: "الخدمات",
     h1: "خدمات متاجر سلة وزد",
@@ -17,7 +17,7 @@ const seo = {
     cost: "كم تكلفة تصميم متجر سلة؟ اقرأ الدليل",
   },
   en: {
-    title: "Salla & Zid Store Design and SEO Services | AM Design",
+    title: "Salla & Zid Store Design and SEO Services | Solimanx",
     description: "All our services in one place: Salla store setup, custom themes, conversion and SEO, branding, marketing and automation. Order directly or message us.",
     kicker: "Services",
     h1: "Salla and Zid store services",

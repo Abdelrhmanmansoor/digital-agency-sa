@@ -6,7 +6,7 @@ import { SITE_URL, hreflangMap } from "@/lib/site";
 
 const seo = {
   ar: {
-    title: "تواصل معنا | طلب عرض لتصميم متجر سلة أو زد | AM Design",
+    title: "تواصل معنا | طلب عرض لتصميم متجر سلة أو زد | سليمان",
     description: "أرسل تفاصيل مشروعك واحصل على رد لتصميم متجر سلة أو زد أو موقع لمكتبك. نموذج قصير أو واتساب مباشر.",
     kicker: "تواصل",
     h1: "احكِ لنا عن مشروعك",
@@ -14,7 +14,7 @@ const seo = {
     crumbs: ["الرئيسية", "تواصل"],
   },
   en: {
-    title: "Contact | Request a Salla or Zid Store Design Quote | AM Design",
+    title: "Contact | Request a Salla or Zid Store Design Quote | Solimanx",
     description: "Send your project details and get a reply for a Salla or Zid store design or a website. Short form or direct WhatsApp.",
     kicker: "Contact",
     h1: "Tell us about your project",
