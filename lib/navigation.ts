@@ -78,6 +78,11 @@ export const SERVICE_LINKS: NavLeaf[] = [
     label: { ar: "التصوير بالذكاء الاصطناعي", en: "AI product photography", fr: "Photographie IA" },
     hint: { ar: "صور منتجات بجودة استوديو دون استوديو", en: "Studio-grade product shots, no studio", fr: "Photos studio, sans studio" },
   },
+  {
+    href: "/ai-media",
+    label: { ar: "فيديوهات وصور الذكاء الاصطناعي", en: "AI videos & images", fr: "Vidéos & images IA" },
+    hint: { ar: "صور وفيديوهات إعلانية لمتجرك", en: "Product images and ad videos for your store", fr: "Images produit et vidéos publicitaires" },
+  },
 ];
 
 /* ─── Sector solutions: full landing pages, not store items ─── */
