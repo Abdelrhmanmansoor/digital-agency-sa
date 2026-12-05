@@ -7,9 +7,9 @@ import type { Locale } from "@/lib/site";
 import styles from "./AiPortfolio.module.css";
 
 const controls = {
-  ar: { open: "شاهد المجموعة", close: "إغلاق", prev: "السابق", next: "التالي", share: "مشاركة", copied: "تم نسخ الرابط", copy: "انسخ الرابط", play: "شغّل الفيديو" },
-  en: { open: "View collection", close: "Close", prev: "Previous", next: "Next", share: "Share", copied: "Link copied", copy: "Copy link", play: "Play video" },
-  fr: { open: "Voir la série", close: "Fermer", prev: "Précédent", next: "Suivant", share: "Partager", copied: "Lien copié", copy: "Copier le lien", play: "Lire la vidéo" },
+  ar: { open: "شاهد المجموعة", close: "إغلاق", prev: "السابق", next: "التالي", share: "مشاركة", copied: "تم نسخ الرابط", copy: "انسخ الرابط", play: "شغّل الفيديو", choose: "انتقل إلى نموذج" },
+  en: { open: "View collection", close: "Close", prev: "Previous", next: "Next", share: "Share", copied: "Link copied", copy: "Copy link", play: "Play video", choose: "Jump to sample" },
+  fr: { open: "Voir la série", close: "Fermer", prev: "Précédent", next: "Suivant", share: "Partager", copied: "Lien copié", copy: "Copier le lien", play: "Lire la vidéo", choose: "Choisir un exemple" },
 };
 
 export function ShareButton({ title, url, locale }: { title: string; url: string; locale: Locale }) {
@@ -106,6 +106,9 @@ export function ProjectGallery({ id, title, samples, locale }: { id: string; tit
               </div>
               <div className={styles.dialogNav}>
                 <button type="button" onClick={() => move(-1)}>{t.prev}</button>
+                <select aria-label={t.choose} value={index ?? 0} onChange={(event) => setIndex(Number(event.target.value))}>
+                  {samples.map((sample, sampleIndex) => <option key={sample.file} value={sampleIndex}>{sample.alt[locale]}</option>)}
+                </select>
                 <button type="button" onClick={() => move(1)}>{t.next}</button>
               </div>
             </>
