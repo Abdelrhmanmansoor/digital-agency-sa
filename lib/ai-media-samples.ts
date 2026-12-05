@@ -75,6 +75,7 @@ export const AI_PROJECTS: AiProject[] = [
     ],
     samples: [
       shot("abaya-hero", "عباية عنابية بتطريز دانتيل في استوديو بلون رملي", "Burgundy lace abaya in a sand-toned studio", "Abaya bordeaux en dentelle dans un studio aux tons sable"),
+      clip("abaya-stadium-runway", "فيديو أفقي للعبايات على منصة عرض افتراضية داخل ملعب بإضاءة خضراء", "Widescreen abaya film on a virtual runway inside a green-lit stadium", "Film horizontal d’abayas sur un podium virtuel dans un stade éclairé en vert"),
       clip("abaya-emerald-film", "فيديو عباية خضراء داكنة بلقطات كاملة وتفاصيل قريبة", "Dark green abaya film with full-length views and close-ups", "Film d’une abaya vert foncé, en pied et en gros plan"),
       clip("abaya-burgundy", "إعلان عباية عنابية بتفاصيل دانتيل", "Burgundy lace abaya ad", "Publicité pour une abaya bordeaux en dentelle"),
       clip("abaya-beige", "إعلان عباية بيج يُظهر الخامة من قرب", "Beige abaya ad with fabric close-ups", "Publicité d’abaya beige avec gros plans sur le tissu"),
