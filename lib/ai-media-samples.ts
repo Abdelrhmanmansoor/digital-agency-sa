@@ -195,6 +195,7 @@ export const AI_PROJECTS: AiProject[] = [
       clip("fashion-magenta-collection", "فيديو لإطلالة وردية زاهية وسط الزهور", "Bright pink look in a flower-filled setting", "Tenue rose vif dans un décor fleuri"),
       clip("fashion-blush-dress", "فستان وردي فاتح مع لقطة مقرّبة لخط العنق", "Blush pink dress with a close-up of the neckline", "Robe rose poudré avec un gros plan sur l’encolure"),
       clip("fashion-rose-set", "عرض طقم وردي بقصّة منسدلة في استوديو", "Flowing pink set shown in a studio", "Ensemble rose fluide présenté en studio"),
+      clip("fashion-rose-knit-set", "طقم محبوك وردي بكمّ طويل مع لقطات مقرّبة للياقة والخامة", "Long-sleeve pink knit set with close-ups of the neckline and fabric", "Ensemble rose à manches longues en maille, avec gros plans sur le col et la matière"),
       clip("fashion-white-friday-colorways", "نسخة أرشيفية للجمعة البيضاء تجمع إطلالات زرقاء وبيج ووردية", "Archived White Friday edit combining blue, beige and pink looks", "Montage White Friday d’archive avec des tenues bleues, beiges et roses"),
     ],
   },
