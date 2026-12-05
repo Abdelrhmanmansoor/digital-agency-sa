@@ -139,6 +139,13 @@ export default async function ProductPage({ params }: Props) {
       />
       <SiteShell>
         <ProductDetail product={product} lang={lang} faq={faq} reading={reading} />
+        {product.slug === "ai-product-photography" && (
+          <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 20px 0" }}>
+            <Link href={"/" + locale + "/ai-media#work"} className="btn-primary">
+              {isAr ? "شاهد نماذج تصوير المنتجات وإعلانات الذكاء الاصطناعي" : locale === "fr" ? "Voir les photos et publicités réalisées par IA" : "See AI product photography and ad work"}
+            </Link>
+          </div>
+        )}
         <section aria-labelledby="product-lead" style={{ maxWidth: 960, margin: "0 auto", padding: "48px 20px 72px" }}>
           <h2 id="product-lead" style={{ fontSize: 24, margin: "0 0 8px" }}>
             {isAr ? "عندك سؤال عن هذه الخدمة؟" : "Questions about this service?"}

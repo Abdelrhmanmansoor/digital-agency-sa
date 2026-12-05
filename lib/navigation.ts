@@ -80,8 +80,8 @@ export const SERVICE_LINKS: NavLeaf[] = [
   },
   {
     href: "/ai-media",
-    label: { ar: "فيديوهات وصور الذكاء الاصطناعي", en: "AI videos & images", fr: "Vidéos & images IA" },
-    hint: { ar: "صور وفيديوهات إعلانية لمتجرك", en: "Product images and ad videos for your store", fr: "Images produit et vidéos publicitaires" },
+    label: { ar: "أعمال الذكاء الاصطناعي", en: "AI portfolio", fr: "Portfolio IA" },
+    hint: { ar: "معرض تصوير المنتجات والأزياء وإعلانات العطور", en: "Product photography, fashion campaigns and perfume ads", fr: "Photos produits, campagnes mode et publicités de parfums" },
   },
 ];
 

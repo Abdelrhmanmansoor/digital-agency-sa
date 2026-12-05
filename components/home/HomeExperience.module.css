@@ -37,7 +37,7 @@
   margin-bottom: clamp(36px, 5vw, 56px);
 }
 @media (min-width: 900px) { .headSplit { grid-template-columns: 1.3fr 1fr; } }
-.headSplit > p { color: var(--muted); font-size: 16px; line-height: 1.8; max-width: 44ch; }
+.headSplit > p, .work .headSplit > div > p:not(.kicker) { color: var(--muted); font-size: 16px; line-height: 1.8; max-width: 44ch; }
 
 /* ═════════ HERO ═════════
    The banner is a full-bleed photograph: sky on top, a hand holding the
@@ -230,6 +230,16 @@
 
 /* ═════════ WORK ═════════ */
 .work { border-top: 1px solid var(--border); }
+.aiWorkLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--yellow-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .workGrid { display: grid; gap: 18px; }
 @media (min-width: 700px) { .workGrid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1100px) { .workGrid { grid-template-columns: repeat(3, 1fr); } }

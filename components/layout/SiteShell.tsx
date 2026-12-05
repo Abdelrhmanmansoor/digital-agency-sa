@@ -12,10 +12,12 @@ export default function SiteShell({
   children,
   className,
   style,
+  showOffer = true,
 }: {
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
+  showOffer?: boolean;
 }) {
   return (
     <>
@@ -26,7 +28,7 @@ export default function SiteShell({
       <SiteFooter />
       <RevealRoot />
       <WhatsAppFab />
-      <OfferPopup />
+      {showOffer && <OfferPopup />}
       <ScrollFx />
     </>
   );

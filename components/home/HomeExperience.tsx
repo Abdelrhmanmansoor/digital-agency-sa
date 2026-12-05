@@ -608,7 +608,12 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
               <p className={styles.kicker}>{t.workKicker}</p>
               <h2>{t.workTitle}</h2>
             </div>
-            <p>{t.workLead}</p>
+            <div>
+              <p>{t.workLead}</p>
+              <Link href={"/" + lang + "/ai-media"} className={styles.aiWorkLink}>
+                {{ ar: "شاهد معرض أعمال الذكاء الاصطناعي", en: "Explore the AI portfolio", fr: "Découvrir le portfolio IA" }[lang]} <span aria-hidden>↗</span>
+              </Link>
+            </div>
           </div>
           <div className={styles.workGrid}>
             {WORK.map((p, i) => (

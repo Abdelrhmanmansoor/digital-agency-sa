@@ -1,0 +1,117 @@
+"use client";
+
+import { useRef, useState } from "react";
+import type { AiSample } from "@/lib/ai-media-samples";
+import { aiImage, aiVideo } from "@/lib/ai-media-samples";
+import type { Locale } from "@/lib/site";
+import styles from "./AiPortfolio.module.css";
+
+const controls = {
+  ar: { open: "شاهد المجموعة", close: "إغلاق", prev: "السابق", next: "التالي", share: "مشاركة", copied: "تم نسخ الرابط", copy: "انسخ الرابط", play: "شغّل الفيديو" },
+  en: { open: "View collection", close: "Close", prev: "Previous", next: "Next", share: "Share", copied: "Link copied", copy: "Copy link", play: "Play video" },
+  fr: { open: "Voir la série", close: "Fermer", prev: "Précédent", next: "Suivant", share: "Partager", copied: "Lien copié", copy: "Copier le lien", play: "Lire la vidéo" },
+};
+
+export function ShareButton({ title, url, locale }: { title: string; url: string; locale: Locale }) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
+  const t = controls[locale];
+
+  async function share() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopyState("copied");
+    } catch {
+      setCopyState("manual");
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className={styles.share} onClick={share} aria-label={`${t.share} · ${title}`}>
+        <span aria-hidden>↗</span> <span aria-live="polite">{copyState === "copied" ? t.copied : t.share}</span>
+      </button>
+      {copyState === "manual" && <input className={styles.copyField} readOnly dir="ltr" aria-label={t.copy} value={url} onFocus={(event) => event.currentTarget.select()} />}
+    </>
+  );
+}
+
+export function ProjectGallery({ id, title, samples, locale }: { id: string; title: string; samples: AiSample[]; locale: Locale }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const [index, setIndex] = useState<number | null>(null);
+  const item = index === null ? null : samples[index];
+  const t = controls[locale];
+
+  function open(at: number, trigger: HTMLButtonElement) {
+    opener.current = trigger;
+    setIndex(at);
+    dialog.current?.showModal();
+  }
+
+  function move(by: number) {
+    setIndex((current) => current === null ? current : (current + by + samples.length) % samples.length);
+  }
+
+  return (
+    <>
+      <div className={styles.previewGrid}>
+        {samples.slice(0, 3).map((sample, i) => (
+          <button key={sample.file} type="button" className={styles.preview} onClick={(event) => open(i, event.currentTarget)} aria-label={sample.video ? `${t.play} · ${sample.alt[locale]}` : sample.alt[locale]}>
+            {/* These portfolio images are sized and compressed before deployment. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={aiImage(sample.file)} alt={sample.alt[locale]} loading="lazy" decoding="async" />
+            {sample.video && <span className={styles.play} aria-hidden>▶</span>}
+          </button>
+        ))}
+      </div>
+      <button type="button" className={styles.collection} onClick={(event) => open(0, event.currentTarget)}>
+        {t.open} <span className={styles.sampleCount}>{new Intl.NumberFormat(locale).format(samples.length)}</span>
+      </button>
+      <dialog
+        ref={dialog}
+        className={styles.dialog}
+        aria-labelledby={`${id}-viewer`}
+        onClose={() => {
+          setIndex(null);
+          opener.current?.focus({ preventScroll: true });
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div className={styles.dialogPanel}>
+          <header className={styles.dialogBar}>
+            <p id={`${id}-viewer`}>{title}</p>
+            <button type="button" onClick={() => dialog.current?.close()} aria-label={t.close}>×</button>
+          </header>
+          {item && (
+            <>
+              {item.video ? (
+                <video className={styles.dialogMedia} key={item.file} src={aiVideo(item.file)} poster={aiImage(item.file)} controls playsInline preload="metadata" aria-label={item.alt[locale]} />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className={styles.dialogMedia} key={item.file} src={aiImage(item.file)} alt={item.alt[locale]} />
+              )}
+              <div className={styles.dialogCaption} aria-live="polite">
+                <span>{item.alt[locale]}</span>
+                <bdi>{new Intl.NumberFormat(locale).format((index ?? 0) + 1)} / {new Intl.NumberFormat(locale).format(samples.length)}</bdi>
+              </div>
+              <div className={styles.dialogNav}>
+                <button type="button" onClick={() => move(-1)}>{t.prev}</button>
+                <button type="button" onClick={() => move(1)}>{t.next}</button>
+              </div>
+            </>
+          )}
+        </div>
+      </dialog>
+    </>
+  );
+}
