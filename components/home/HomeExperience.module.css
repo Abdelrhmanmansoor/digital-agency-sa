@@ -812,3 +812,59 @@
 .ticker { -webkit-mask-image: none; mask-image: none; }
 
 .work { overflow-x: clip; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIGHT PASS — no dark sections on the page. Every block that used to sit on
+   black now reads on warm paper: a soft amber glow, ink type, white cards.
+═══════════════════════════════════════════════════════════════════════════ */
+.night { background: linear-gradient(180deg, var(--bg-base) 0%, #f6efe3 50%, var(--bg-base) 100%); color: var(--ink); }
+.night::before {
+  background:
+    radial-gradient(620px 380px at 85% 0%, rgba(242, 183, 5, 0.16), transparent 70%),
+    radial-gradient(520px 320px at 10% 100%, rgba(233, 166, 90, 0.14), transparent 70%);
+}
+.night h2, .night h3, .night .results strong { color: var(--ink); }
+.night .stats strong {
+  background: linear-gradient(180deg, var(--ink) 35%, rgba(11, 12, 14, 0.55));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.night .stats, .night .results, .night .stats > div + div { border-color: rgba(11, 12, 14, 0.08) !important; }
+.night .stats span, .night .pillars p, .night .results > p, .night .results small { color: var(--text-secondary, #6e6a61); }
+.night .results span { color: rgba(11, 12, 14, 0.8); }
+.night .pillarIcon { color: var(--yellow-deep, #b88700); }
+.night .pillars article {
+  border: 1px solid rgba(11, 12, 14, 0.06);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04), 0 18px 40px -28px rgba(11, 12, 14, 0.25);
+}
+.night .pillars article:hover { border-color: rgba(242, 183, 5, 0.45); background: #fff; }
+.night .kicker, .lawCard .kicker { background: #fff; border-color: rgba(11, 12, 14, 0.08); color: var(--ink); box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04); }
+
+.lawCard, .closingCard {
+  color: var(--ink);
+  background: linear-gradient(135deg, #fff8ea 0%, #fdfbf6 45%, #eef6f9 100%);
+  border: 1px solid rgba(11, 12, 14, 0.06);
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04), 0 30px 70px -40px rgba(11, 12, 14, 0.3);
+}
+.lawCard::before { background: radial-gradient(600px 300px at 100% 0%, rgba(242, 183, 5, 0.22), transparent 70%); }
+.lawCard h2, .closingCard h2 { color: var(--ink); }
+.lawCard > div > p:not(.kicker), .closingCard p { color: var(--text-secondary, #5f5b52); }
+.lawLinks a { border-color: rgba(11, 12, 14, 0.12); background: rgba(255, 255, 255, 0.7); color: var(--ink); }
+.lawLinks a:hover { border-color: var(--ink); background: #fff; }
+.lawGhost, .closingGhost { border-color: rgba(11, 12, 14, 0.18); color: var(--ink); background: rgba(255, 255, 255, 0.6); }
+.lawGhost:hover, .closingGhost:hover { border-color: var(--ink); background: #fff; }
+.closingCard .trust li { background: #fff; color: var(--ink); border: 1px solid rgba(11, 12, 14, 0.06); }
+.closingCard .trust svg { color: var(--yellow-deep, #b88700); }
+
+.tile.tileBnpl { background: linear-gradient(140deg, #fff3d1 0%, #fff9ea 60%, #ffffff 100%); color: var(--ink); border: 1px solid rgba(242, 183, 5, 0.35); }
+.tileBnpl > p { color: var(--text-secondary, #5f5b52); }
+.tileBnpl .tileLabel { color: var(--ink); background: #fff; }
+.tile.tileBnpl > .tileBig { color: var(--ink); }
+.tileBnpl .tileBig strong { color: var(--yellow-deep, #b88700); }
+.tileBnpl .chips span { background: #fff; border-color: rgba(11, 12, 14, 0.08); color: var(--ink); }
+
+.ticker { background: #fff; border-block: 1px solid rgba(11, 12, 14, 0.06); }
+.tickerRow span { color: var(--ink); }
+.tickerRow .tickerOutline { color: rgba(11, 12, 14, 0.3); }

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/layout/SiteShell";
-import { PageShell, Section, SectionHead } from "@/components/layout/PageShell";
+import { PageShell, Section, SectionHead, ui } from "@/components/layout/PageShell";
 import LeadForm from "@/components/shared/LeadForm";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 import { AI_COPY, type AiCopy } from "@/lib/ai-media-copy";
 import { AI_PROJECTS, aiImage } from "@/lib/ai-media-samples";
-import { interestLink, portfolioCopy, PortfolioContact, PortfolioHero, PortfolioWork } from "./AiPortfolio";
+import { interestLink, portfolioCopy, PortfolioContact, PortfolioWork } from "./AiPortfolio";
 import styles from "./AiPortfolio.module.css";
+import AiStudio from "./AiStudio";
 
 const pickLoc = (locale: string): "ar" | "en" | "fr" => (locale === "ar" || locale === "fr" ? locale : "en");
 
@@ -107,7 +108,7 @@ export default async function AiMediaPage({ params }: { params: Promise<{ locale
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteShell showOffer={false}>
         <PageShell>
-          <PortfolioHero locale={loc} details={d} />
+          <AiStudio locale={loc} />
           <PortfolioWork locale={loc} />
           <Section tone="surface">
             <SectionHead kicker={d.kicker} title={d.offerTitle} lead={d.offerLead} />
@@ -121,10 +122,14 @@ export default async function AiMediaPage({ params }: { params: Promise<{ locale
             <Cards items={d.where} contactLocale={loc} />
           </Section>
           <Section tone="surface">
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.processTitle}</h2>
-            <ol style={{ paddingInlineStart: 22, display: "grid", gap: 14, lineHeight: 1.85 }}>
-              {d.process.map(([h, b]) => (
-                <li key={h}><strong>{h}.</strong> {b}</li>
+            <SectionHead kicker={d.kicker} title={d.processTitle} />
+            <ol className={ui.grid}>
+              {d.process.map(([h, b], i) => (
+                <li key={h} className={ui.cardGrey}>
+                  <span className={ui.num}>{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{h}</h3>
+                  <p>{b}</p>
+                </li>
               ))}
             </ol>
           </Section>
@@ -149,10 +154,10 @@ export default async function AiMediaPage({ params }: { params: Promise<{ locale
             <Bullets items={d.no} mark="✕" color="#B4451F" />
           </Section>
           <Section tone="surface">
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.faqTitle}</h2>
-            <div style={{ display: "grid", gap: 16 }}>
+            <SectionHead kicker={d.kicker} title={d.faqTitle} />
+            <div className={ui.grid2}>
               {d.faq.map(([q, a]) => (
-                <div key={q}><h3 style={{ fontSize: 17, margin: "0 0 6px" }}>{q}</h3><p style={{ margin: 0, lineHeight: 1.8 }}>{a}</p></div>
+                <div key={q} className={ui.card}><h3>{q}</h3><p>{a}</p></div>
               ))}
             </div>
           </Section>
@@ -160,7 +165,7 @@ export default async function AiMediaPage({ params }: { params: Promise<{ locale
             <PortfolioContact locale={loc} details={d} />
           </Section>
           <Section tone="surface">
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.formTitle}</h2>
+            <SectionHead kicker={d.kicker} title={d.formTitle} centered />
             <LeadForm locale={locale} source="ai-media" />
           </Section>
         </PageShell>
