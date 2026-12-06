@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ACTIVE_COUPONS } from "@/lib/theme-coupons";
+import { ACTIVE_COUPONS, FEATURED_COUPONS, MORE_COUPONS } from "@/lib/theme-coupons";
 import { getWhatsAppLink } from "@/lib/utils";
 import CouponGrid from "./CouponGrid";
+import Featured from "./Featured";
+import AllCoupons from "./AllCoupons";
 import { COPY, type Lang } from "./copy";
 import styles from "./ThemeCoupons.module.css";
 
@@ -61,7 +63,7 @@ export default function ThemeCoupons({ lang, locale }: { lang: Lang; locale: str
             ))}
           </dl>
           <p className={styles.tags}>
-            {ACTIVE_COUPONS.map((x) => (
+            {FEATURED_COUPONS.map((x) => (
               <a key={x.slug} href={`#theme-${x.slug}`}>
                 {lang === "ar" ? `ثيم ${x.name}` : x.latin}
               </a>
@@ -70,8 +72,23 @@ export default function ThemeCoupons({ lang, locale }: { lang: Lang; locale: str
         </div>
       </section>
 
-      {/* ═══ THEMES ═══ */}
-      <section id="themes" className={styles.section} data-own-spacing>
+      {/* ═══ FEATURED ═══ */}
+      <section id="themes" className={`${styles.section} ${styles.stage}`} data-own-spacing>
+        <div className={styles.shell}>
+          <div className={styles.headCenter} data-reveal>
+            <p className={styles.pill}>
+              <span aria-hidden>✦</span>
+              {t.featuredKicker}
+            </p>
+            <h2>{t.featuredTitle}</h2>
+            <p>{t.featuredLead}</p>
+          </div>
+          <Featured lang={lang} />
+        </div>
+      </section>
+
+      {/* ═══ DETAILED THEMES ═══ */}
+      <section className={styles.section} data-own-spacing>
         <div className={styles.shell}>
           <div className={styles.headSplit}>
             <div>
@@ -81,6 +98,21 @@ export default function ThemeCoupons({ lang, locale }: { lang: Lang; locale: str
             <p>{t.gridLead}</p>
           </div>
           <CouponGrid lang={lang} />
+        </div>
+      </section>
+
+      {/* ═══ ALL COUPONS ═══ */}
+      <section id="all-coupons" className={`${styles.section} ${styles.soft}`} data-own-spacing>
+        <div className={styles.shell}>
+          <div className={styles.headCenter}>
+            <p className={styles.pill}>
+              <span aria-hidden>✦</span>
+              {t.allKicker}
+            </p>
+            <h2>{t.allTitle(MORE_COUPONS.length)}</h2>
+            <p>{t.allLead}</p>
+          </div>
+          <AllCoupons lang={lang} />
         </div>
       </section>
 

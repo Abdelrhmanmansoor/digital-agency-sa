@@ -1,4 +1,4 @@
-import { ACTIVE_COUPONS, SECTORS, type ThemeSector } from "@/lib/theme-coupons";
+import { ACTIVE_COUPONS, SECTORS, TOTAL_COUPONS, type ThemeSector } from "@/lib/theme-coupons";
 
 /* Copy for /salla-theme-coupons. The Arabic page is the one people search
    for ("كود خصم ثيمات سلة"), so its headings carry the search phrases in the
@@ -14,9 +14,9 @@ const listEn = (sector: ThemeSector) => byReviews(sector).map((t) => t.latin).jo
 
 export const COPY = {
   ar: {
-    metaTitle: "كود خصم ثيمات سلة 2026 | كوبون خصم 20% على 14 ثيم — Solimanx",
+    metaTitle: `كود خصم ثيمات سلة 2026 | كوبونات خصم لأكثر من ${Math.floor(TOTAL_COUPONS / 10) * 10} ثيم — Solimanx`,
     metaDescription:
-      "أكواد خصم ثيمات سلة محدّثة لشهر نوفمبر 2026: كوبون خصم 20% على ثيمات رابح، سيليا، ملاك، عالي، ساجي، يافا وغيرها. انسخ الكود، عاين الثيم، واشترِ من متجر ثيمات سلة بسعر أقل.",
+      `أكواد خصم ثيمات سلة محدّثة لشهر ديسمبر 2026: كوبونات لـ${TOTAL_COUPONS} ثيم، منها سيليا وملاك وعالي وساجي ورابح ويافا. انسخ الكود، عاين الثيم، واشترِ من متجر ثيمات سلة بسعر أقل.`,
     keywords: [
       "كود خصم ثيمات سلة",
       "كوبون خصم ثيمات سلة",
@@ -35,8 +35,8 @@ export const COPY = {
     ],
     crumbsHome: "الرئيسية",
     crumbsHere: "كود خصم ثيمات سلة",
-    eyebrow: "محدّث نوفمبر 2026",
-    h1: "كود خصم ثيمات سلة: خصم 20% على 14 ثيم",
+    eyebrow: "محدّث ديسمبر 2026",
+    h1: `كود خصم ثيمات سلة: كوبونات لـ${TOTAL_COUPONS} ثيم`,
     hook: "كوبون خاص لكل ثيم، ينزل السعر في صفحة الدفع مباشرة.",
     lead:
       "جمعنا أكواد خصم لأشهر ثيمات سلة المدفوعة لمتاجر الأزياء والإلكترونيات والعطور والمنتجات الرقمية. انسخ كوبون الثيم الذي يعجبك، عاين متجره التجريبي، ثم اشترِ من متجر ثيمات سلة.",
@@ -44,13 +44,25 @@ export const COPY = {
     ctaHelp: "ساعدني أختار ثيم",
     helpHello: "مرحبًا، أحتاج مساعدة في اختيار ثيم سلة مناسب لمتجري.",
     facts: [
-      ["نسبة الخصم", "20% على كل ثيم"],
-      ["عدد الثيمات", `${ACTIVE_COUPONS.length} ثيم مدفوع`],
+      ["الثيمات المميزة", "سيليا · ملاك · عالي · ساجي"],
+      ["عدد الثيمات", `${TOTAL_COUPONS} ثيم بكوبون`],
       ["مكان الكود", "صفحة الدفع في سلة"],
-      ["آخر تحديث", "11 نوفمبر 2026"],
+      ["آخر تحديث", "6 ديسمبر 2026"],
     ],
-    gridKicker: "الثيمات وأكواد الخصم",
-    gridTitle: "اختر ثيم سلة وانسخ كوبونه",
+    gridKicker: "ثيمات بتفاصيل كاملة",
+    featuredKicker: "اختيارنا الأول",
+    featuredTitle: "أفضل 4 ثيمات سلة الآن",
+    featuredLead: "الثيمات التي نرشّحها لأغلب المتاجر: سيليا وملاك وعالي وساجي. انسخ الكوبون واشترِ بخصم 20%.",
+    pick: "اختيارنا",
+    allKicker: "دليل الأكواد",
+    allTitle: (n: number) => `كل أكواد خصم ثيمات سلة (${n} ثيم)`,
+    allLead: "ابحث باسم الثيم، انسخ الكوبون، ثم افتح صفحة الثيم في سلة والصق الكود عند الدفع.",
+    searchPlaceholder: "ابحث باسم الثيم أو الكود…",
+    openTheme: "افتح الثيم في سلة",
+    linkOnlyShort: "الخصم عبر الرابط مباشرة",
+    noResults: "لا يوجد ثيم بهذا الاسم — جرّب كتابة جزء من الاسم.",
+    showAll: (n: number) => `عرض كل الأكواد (${n})`,
+    gridTitle: "ثيمات بالسعر والتقييم والمعاينة",
     gridLead: "السعر المشطوب هو سعر الثيم الحالي في متجر ثيمات سلة، والسعر الأكبر هو سعره بعد كوبون الخصم 20%.",
     all: "الكل",
     filterLabel: "تصفية الثيمات حسب نوع المتجر",
@@ -77,7 +89,7 @@ export const COPY = {
     steps: [
       ["01", "انسخ الكود", "اضغط «نسخ الكود» تحت الثيم الذي اخترته. لكل ثيم كوبون خاص به."],
       ["02", "افتح صفحة الثيم", "اضغط «اشترِ بالخصم» لتفتح صفحة الثيم في متجر ثيمات سلة، ثم أضفه للسلة."],
-      ["03", "الصق الكوبون", "في صفحة الدفع الصق الكود في خانة كود الخصم وأكمل الدفع بعد خصم 20%."],
+      ["03", "الصق الكوبون", "في صفحة الدفع الصق الكود في خانة كود الخصم وأكمل الدفع بعد الخصم."],
     ],
     guideKicker: "دليل الاختيار",
     guideTitle: "أفضل ثيمات سلة حسب نوع متجرك",
@@ -103,7 +115,7 @@ export const COPY = {
     faqTitle: "أسئلة عن أكواد خصم ثيمات سلة",
     faq: [
       ["هل كود خصم ثيمات سلة يعمل على كل الثيمات؟", "لا. لكل ثيم في هذه الصفحة كوبون خاص به، فانسخ الكود الموجود تحت الثيم الذي ستشتريه. كود ثيم رابح مثلًا لا يعمل على ثيم سيليا."],
-      ["كم نسبة الخصم في كوبونات ثيمات سلة؟", "الخصم 20% من سعر الثيم في متجر ثيمات سلة وقت الشراء. السعر النهائي يظهر في صفحة الدفع بعد إدخال الكود."],
+      ["كم نسبة الخصم في كوبونات ثيمات سلة؟", "الخصم في الثيمات المعروضة بالسعر والتقييم 20% من سعر الثيم وقت الشراء، ونسبة كل كوبون في دليل الأكواد تظهر في صفحة الدفع بعد إدخال الكود."],
       ["أين أكتب كوبون الخصم في سلة؟", "بعد إضافة الثيم إلى السلة، تظهر في صفحة الدفع خانة «كود الخصم». الصق الكود فيها ثم أكمل الدفع."],
       ["ما أفضل ثيم سلة لمتجر أزياء أو عبايات؟", `من الثيمات المخفّضة هنا: ${listAr("fashion")}. ثيم سيليا وثيم ساجي من أكثرها تقييمًا من التجار.`],
       ["ما أفضل ثيم سلة لمتجر إلكترونيات؟", `${listAr("electronics")}. ثيم ملاك يتصدّرها بأكثر من ألف تقييم في متجر ثيمات سلة.`],
@@ -116,12 +128,12 @@ export const COPY = {
     finalHello: "مرحبًا، اشتريت ثيم سلة بكود الخصم وأحتاج تركيبه وتخصيصه.",
     finalCta: "تواصل على واتساب",
     disclaimer:
-      "الأسعار والتقييمات من متجر ثيمات سلة بتاريخ 11 نوفمبر 2026، والسعر بعد الكوبون تقديري وقد يتغير حسب الباقة أو عروض سلة. روابط الشراء روابط تسويق بالعمولة ولا تغيّر السعر عليك. سلة علامة تجارية لمالكها، وهذه الصفحة ليست تابعة لها.",
+      "الأسعار والتقييمات من متجر ثيمات سلة بتاريخ 11 نوفمبر 2026، وقائمة الأكواد محدّثة في 6 ديسمبر 2026، والسعر بعد الكوبون تقديري وقد يتغير حسب الباقة أو عروض سلة. روابط الشراء روابط تسويق بالعمولة ولا تغيّر السعر عليك. سلة علامة تجارية لمالكها، وهذه الصفحة ليست تابعة لها.",
   },
   en: {
-    metaTitle: "Salla Theme Coupon Codes 2026 | 20% Off 14 Themes — Solimanx",
+    metaTitle: `Salla Theme Coupon Codes 2026 | Coupons for ${TOTAL_COUPONS} Themes — Solimanx`,
     metaDescription:
-      "Salla theme discount codes updated for November 2026: a 20% coupon on Rabeh, Selia, Malak, Aali, Saji, Yafa and more. Copy the code, preview the theme, buy it for less.",
+      `Salla theme discount codes updated for December 2026: coupons for ${TOTAL_COUPONS} themes including Selia, Malak, Aali, Saji, Rabeh and Yafa. Copy the code, preview the theme, buy it for less.`,
     keywords: [
       "Salla theme coupon",
       "Salla theme discount code",
@@ -133,20 +145,32 @@ export const COPY = {
     ],
     crumbsHome: "Home",
     crumbsHere: "Salla theme coupons",
-    eyebrow: "Updated November 2026",
-    h1: "Salla theme coupon codes: 20% off 14 themes",
+    eyebrow: "Updated December 2026",
+    h1: `Salla theme coupon codes for ${TOTAL_COUPONS} themes`,
     hook: "One coupon per theme, applied at checkout.",
     lead: "Discount codes for popular paid Salla themes for fashion, electronics, beauty and digital stores. Copy a theme's coupon, preview its demo store, then buy from the Salla theme store.",
     ctaThemes: "Browse themes and codes",
     ctaHelp: "Help me choose",
     helpHello: "Hello, I need help choosing a Salla theme for my store.",
     facts: [
-      ["Discount", "20% on every theme"],
-      ["Themes", `${ACTIVE_COUPONS.length} paid themes`],
+      ["Top picks", "Selia · Malak · Aali · Saji"],
+      ["Themes", `${TOTAL_COUPONS} themes with a coupon`],
       ["Where the code goes", "Salla checkout"],
-      ["Last updated", "11 November 2026"],
+      ["Last updated", "6 December 2026"],
     ],
     gridKicker: "Themes and coupons",
+    featuredKicker: "Our top picks",
+    featuredTitle: "The 4 best Salla themes right now",
+    featuredLead: "The themes we recommend for most stores: Selia, Malak, Aali and Saji. Copy the coupon and buy at 20% off.",
+    pick: "Pick",
+    allKicker: "Coupon directory",
+    allTitle: (n: number) => `Every Salla theme coupon (${n} themes)`,
+    allLead: "Search by theme name, copy the coupon, then open the theme in Salla and paste the code at checkout.",
+    searchPlaceholder: "Search by theme name or code…",
+    openTheme: "Open in Salla",
+    linkOnlyShort: "Discount applied through the link",
+    noResults: "No theme by that name — try part of the name.",
+    showAll: (n: number) => `Show all coupons (${n})`,
     gridTitle: "Pick a Salla theme and copy its coupon",
     gridLead: "The struck-through figure is the theme's current price in the Salla theme store; the large figure is the price after the 20% coupon.",
     all: "All",
@@ -174,7 +198,7 @@ export const COPY = {
     steps: [
       ["01", "Copy the code", "Press “Copy code” under the theme you chose. Every theme has its own coupon."],
       ["02", "Open the theme", "Press “Buy with discount” to open the theme in the Salla theme store, then add it to the cart."],
-      ["03", "Paste the coupon", "Paste the code into the discount field at checkout and pay 20% less."],
+      ["03", "Paste the coupon", "Paste the code into the discount field at checkout and pay the discounted price."],
     ],
     guideKicker: "Buying guide",
     guideTitle: "The best Salla themes for your kind of store",
@@ -198,7 +222,7 @@ export const COPY = {
     faqTitle: "Questions about Salla theme coupons",
     faq: [
       ["Does one Salla coupon work on every theme?", "No. Each theme on this page has its own coupon, so copy the code under the theme you are buying."],
-      ["How much do the coupons take off?", "20% of the theme's price in the Salla theme store at the time of purchase. The final price shows at checkout after you enter the code."],
+      ["How much do the coupons take off?", "20% on the themes listed with price and rating; the discount for each coupon in the directory shows at checkout. The final price shows at checkout after you enter the code."],
       ["Where do I enter the coupon in Salla?", "After adding the theme to the cart, the checkout page has a discount code field. Paste the code there and pay."],
       ["Can I try a theme before buying?", "Yes. “Preview” opens the theme's official Salla demo store."],
       ["The code did not work. What now?", "Check that you copied that theme's code and opened the theme from “Buy with discount”. If it still fails, message us on WhatsApp for a replacement code."],
@@ -209,6 +233,6 @@ export const COPY = {
     finalHello: "Hello, I bought a Salla theme with a coupon and need it installed and customised.",
     finalCta: "Message us on WhatsApp",
     disclaimer:
-      "Prices and ratings from the Salla theme store on 11 November 2026; the price with coupon is an estimate and may change with the plan or Salla's own offers. Buy links are affiliate links and do not change your price. Salla is a trademark of its owner; this page is not affiliated with it.",
+      "Prices and ratings from the Salla theme store on 11 November 2026, coupon list updated 6 December 2026; the price with coupon is an estimate and may change with the plan or Salla's own offers. Buy links are affiliate links and do not change your price. Salla is a trademark of its owner; this page is not affiliated with it.",
   },
 } as const;

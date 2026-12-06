@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { ACTIVE_COUPONS, SECTORS, afterCoupon, type ThemeCoupon, type ThemeSector } from "@/lib/theme-coupons";
+import { DETAILED_COUPONS as ACTIVE_COUPONS, SECTORS, afterCoupon, type ThemeCoupon, type ThemeSector } from "@/lib/theme-coupons";
 import { COPY, type Lang } from "./copy";
 import styles from "./ThemeCoupons.module.css";
 
@@ -13,7 +13,7 @@ import styles from "./ThemeCoupons.module.css";
 const fmt = (n: number, lang: Lang) =>
   n.toLocaleString(lang === "ar" ? "ar-SA" : "en-US", { maximumFractionDigits: 2, minimumFractionDigits: 0 });
 
-function CopyCode({ code, lang }: { code: string; lang: Lang }) {
+export function CopyCode({ code, lang }: { code: string; lang: Lang }) {
   const t = COPY[lang];
   const [done, setDone] = useState(false);
   const onCopy = async (e: React.MouseEvent<HTMLButtonElement>) => {

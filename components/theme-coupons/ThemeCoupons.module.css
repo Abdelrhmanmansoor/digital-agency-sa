@@ -122,16 +122,29 @@
 .guideLinks a { font-size: 13px; color: var(--ink); text-decoration: none; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-mid); }
 .guideLinks a:hover { border-color: var(--ink); }
 
-/* ── Custom (night panel) ── */
-.custom { display: grid; gap: 28px 48px; padding: clamp(26px, 4vw, 48px); border-radius: var(--radius-xl); background: var(--night); background-image: var(--pattern-grid); color: #fff; }
+/* ── Featured stage + centred heads ── */
+.stage {
+  background:
+    radial-gradient(50% 60% at 12% 0%, rgba(242, 183, 5, .14), transparent 70%),
+    radial-gradient(45% 55% at 92% 20%, rgba(120, 170, 220, .18), transparent 70%),
+    linear-gradient(180deg, var(--bg-base), #f6efe3 70%, var(--bg-base));
+}
+.headCenter { max-width: 760px; margin: 0 auto clamp(30px, 4vw, 48px); text-align: center; }
+.headCenter h2 { font-size: clamp(28px, 4vw, 48px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.headCenter > p:not(.pill) { margin-top: 12px; color: var(--muted); font-size: 15.5px; line-height: 1.85; }
+.pill { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 13px; font-weight: 700; }
+.pill span { color: var(--yellow-dark); }
+
+/* ── Custom (light panel — no dark sections) ── */
+.custom { display: grid; gap: 28px 48px; padding: clamp(26px, 4vw, 48px); border-radius: var(--radius-xl); background: linear-gradient(135deg, #fff8ea, #fdfbf6 45%, #eef6f9); border: 1px solid var(--border); color: var(--ink); }
 @media (min-width: 900px) { .custom { grid-template-columns: 1.3fr 1fr; align-items: center; } }
-.kickerLight { font-size: 12.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--yellow); margin-bottom: 14px; }
+.kickerLight { font-size: 12.5px; font-weight: 600; letter-spacing: 0.14em; color: var(--yellow-deep); margin-bottom: 14px; }
 .custom h2 { font-size: clamp(24px, 3vw, 36px); font-weight: 600; line-height: 1.3; text-wrap: balance; }
-.custom p:not(.kickerLight) { margin-top: 12px; font-size: 15px; line-height: 1.85; color: rgba(255, 255, 255, 0.72); max-width: 56ch; }
-.custom ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
-.custom li a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.14); color: #fff; text-decoration: none; font-size: 16px; font-weight: 500; }
-.custom li a span { color: var(--yellow); }
-.custom li a:hover { color: var(--yellow-soft); }
+.custom p:not(.kickerLight) { margin-top: 12px; font-size: 15px; line-height: 1.85; color: var(--charcoal); max-width: 56ch; }
+.custom ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--border-mid); }
+.custom li a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border-mid); color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 500; }
+.custom li a span { color: var(--yellow-dark); }
+.custom li a:hover { color: var(--yellow-deep); }
 
 /* ── FAQ ── */
 .faqGrid { display: grid; gap: 28px 64px; }
