@@ -20,6 +20,7 @@ import HomeFaq from "./HomeFaq";
 import CategorySlider from "./CategorySlider";
 import Principles from "./Principles";
 import AiPortfolio from "./AiPortfolio";
+import { homeFeed } from "@/lib/ai-portfolio";
 import styles from "./HomeExperience.module.css";
 
 type Lang = "ar" | "en" | "fr";
@@ -420,7 +421,7 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
       </section>
 
       {/* ═══ AI PORTFOLIO — the work leads the page ═══ */}
-      <AiPortfolio lang={lang} />
+      <AiPortfolio lang={lang} {...homeFeed(lang === "ar" ? "ar" : "en")} />
 
       <section className={styles.statementWrap} data-own-spacing>
         <div className={`${styles.shell} ${styles.statement}`}>

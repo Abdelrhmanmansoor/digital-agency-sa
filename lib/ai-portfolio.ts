@@ -4,6 +4,9 @@
    (public/proposal/work), so every piece shown is real delivered work.
 ═══════════════════════════════════════════════════════════════════════════ */
 
+import { AI_PROJECTS, aiImage, aiVideo } from "./ai-media-samples";
+import { AI_DIMS } from "./ai-media-dims";
+
 export type AiCat = "perfume" | "beauty" | "fashion" | "products" | "campaigns";
 
 export type AiPiece = {
@@ -54,3 +57,52 @@ export const AI_PIECES: AiPiece[] = [
   p("mist-wood", 291, 522, "MIST", "perfume", "لحظة الحضور — إعلان سناب", "Make an entrance — Snap ad"),
   p("laptit-set", 344, 345, "LaPtit", "beauty", "لمة رمضان ما تنعاف — مجموعة", "Ramadan set — the full range"),
 ];
+
+/* ═══ Home feed — the /ai-media library flattened for the homepage. Built on
+   the server and passed to the client component as plain data. ═══ */
+
+export type FeedItem = { key: string; poster: string; video?: string; w: number; h: number; alt: string; project: string };
+export type FeedGroup = { id: string; label: string; items: FeedItem[]; href?: string };
+
+/* The order the wheel and the "All" tab draw from. */
+const LEAD = ["fashion-promotions", "fashion-video", "perfume-ads", "abaya-campaign", "outdoor-fashion-films", "fashion-lifestyle-films", "embroidered-fashion", "perfume-ugc", "brand-visuals", "fashion-catalog"];
+
+export function homeFeed(lang: "ar" | "en"): { groups: FeedGroup[]; wheel: FeedItem[]; all: FeedItem[] } {
+  const loc = lang;
+  const groups: FeedGroup[] = AI_PROJECTS.map((p) => ({
+    id: p.id,
+    label: p.category[loc],
+    href: `/ai-media#${p.id}`,
+    items: p.samples
+      .filter((s) => AI_DIMS[s.file])
+      .map((s) => ({
+        key: s.file,
+        poster: aiImage(s.file),
+        video: s.video ? aiVideo(s.file) : undefined,
+        w: AI_DIMS[s.file][0],
+        h: AI_DIMS[s.file][1],
+        alt: s.alt[loc],
+        project: p.category[loc],
+      })),
+  })).filter((g) => g.items.length);
+
+  groups.sort((a, b) => {
+    const ia = LEAD.indexOf(a.id), ib = LEAD.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+
+  /* The ad creatives cropped from the project boards join as their own tab. */
+  groups.push({
+    id: "social-ads",
+    label: lang === "ar" ? "إعلانات سوشيال" : "Social ads",
+    items: AI_PIECES.map((x) => ({ key: x.src, poster: x.src, w: x.w, h: x.h, alt: x.title[lang], project: x.brand || (lang === "ar" ? "إعلانات سوشيال" : "Social ads") })),
+  });
+
+  /* Round-robin across groups so "All" and the wheel show range, not one shoot. */
+  const all: FeedItem[] = [];
+  const max = Math.max(...groups.map((g) => g.items.length));
+  for (let i = 0; i < max; i++) for (const g of groups) if (g.items[i]) all.push(g.items[i]);
+
+  const wheel = all.filter((x) => x.h > x.w * 1.2).slice(0, 24);
+  return { groups, wheel, all };
+}
