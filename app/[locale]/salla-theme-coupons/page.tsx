@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: t.metaTitle,
       description: t.metaDescription,
       url: canonical,
-      siteName: "AM Design",
+      siteName: "Solimanx",
       type: "website",
       locale: lang === "ar" ? "ar_SA" : "en_US",
       images: [{ url: cover, width: 960, height: 480, alt: t.h1 }],
@@ -108,7 +108,7 @@ export default async function SallaThemeCouponsPage({ params }: Props) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "AM Design", item: `${SITE_URL}/${locale}` },
+          { "@type": "ListItem", position: 1, name: "Solimanx", item: `${SITE_URL}/${locale}` },
           { "@type": "ListItem", position: 2, name: t.crumbsHere, item: url },
         ],
       },

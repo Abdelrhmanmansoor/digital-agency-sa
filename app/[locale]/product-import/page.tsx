@@ -6,11 +6,11 @@ import { SITE_URL, hreflangMap } from "@/lib/site";
 
 const seo = {
   ar: {
-    title: "سحب منتجات أي متجر إلى سلة أو زد | 100 منتج بـ 49 ر.س | AM Design",
+    title: "سحب منتجات أي متجر إلى سلة أو زد | 100 منتج بـ 49 ر.س | سليمان",
     description: "خدمة سحب ونقل المنتجات من أي متجر: سلة، زد، شوبيفاي، أمازون، نون، علي إكسبريس. الصور والأسعار والمقاسات وSKU، رفع مباشر خلال 24 ساعة. 100 منتج بـ 49 ر.س و500 منتج بـ 149 ر.س.",
   },
   en: {
-    title: "Import Products from Any Store to Salla or Zid | 100 for 49 SAR | AM Design",
+    title: "Import Products from Any Store to Salla or Zid | 100 for 49 SAR | Solimanx",
     description: "Product import and migration from any store — Salla, Zid, Shopify, Amazon, Noon, AliExpress — with images, prices, variants and SKUs, uploaded within 24 hours. 100 products 49 SAR, 500 products 149 SAR.",
   },
 } as const;
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description: data.description,
     keywords: [...IMPORT_KEYWORDS[lang]],
     alternates: { canonical, languages: hreflangMap("/product-import") },
-    openGraph: { title: data.title, description: data.description, url: canonical, siteName: "AM Design", type: "website", locale: lang === "ar" ? "ar_SA" : "en_US", images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "AM Design" }] },
+    openGraph: { title: data.title, description: data.description, url: canonical, siteName: "Solimanx", type: "website", locale: lang === "ar" ? "ar_SA" : "en_US", images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "Solimanx" }] },
     twitter: { card: "summary_large_image", title: data.title, description: data.description, images: [`${SITE_URL}/og.png`] },
   };
 }
@@ -71,7 +71,7 @@ export default async function ProductImportPage({ params }: Params) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "AM Design", item: `${SITE_URL}/${locale}` },
+          { "@type": "ListItem", position: 1, name: "Solimanx", item: `${SITE_URL}/${locale}` },
           { "@type": "ListItem", position: 2, name: lang === "ar" ? "المنتجات" : "Products", item: `${SITE_URL}/${locale}/store` },
           { "@type": "ListItem", position: 3, name: lang === "ar" ? "سحب المنتجات" : "Product import", item: url },
         ],

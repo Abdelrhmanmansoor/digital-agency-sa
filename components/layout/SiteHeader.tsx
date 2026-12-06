@@ -211,7 +211,7 @@ export default function SiteHeader() {
       <header className={styles.root} data-stuck={stuck || undefined}>
         <div className={styles.capsule}>
           <Link href={href("/")} className={styles.logo} aria-label={t.home}>
-            <Image src="/logo-ink.png" alt="AM Design" width={224} height={80} priority sizes="104px" />
+            <Image src="/logo-ink.png" alt="Solimanx" width={224} height={80} priority sizes="104px" />
           </Link>
 
           <nav ref={navRef} className={styles.nav} aria-label={t.nav}>
@@ -251,7 +251,7 @@ export default function SiteHeader() {
       <div className={styles.scrim} data-open={drawerOpen || undefined} onClick={() => setDrawerOpen(false)} aria-hidden />
       <aside id="site-drawer" className={styles.drawer} data-open={drawerOpen || undefined} aria-label={t.menu} inert={!drawerOpen}>
         <div className={styles.drawerHead}>
-          <Image src="/logo-ink.png" alt="AM Design" width={224} height={80} sizes="104px" style={{ width: 104, height: "auto" }} />
+          <Image src="/logo-ink.png" alt="Solimanx" width={224} height={80} sizes="104px" style={{ width: 104, height: "auto" }} />
           <button type="button" className={styles.drawerClose} onClick={() => setDrawerOpen(false)} aria-label={t.closeMenu}>
             <Icon d={I.close} size={18} />
           </button>

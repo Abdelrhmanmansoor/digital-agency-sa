@@ -6,7 +6,7 @@ import { SITE_URL, hreflangMap } from "@/lib/site";
 
 const seo = {
   ar: {
-    title: "تصميم مواقع المحامين ومكاتب المحاماة في السعودية | AM Design",
+    title: "تصميم مواقع المحامين ومكاتب المحاماة في السعودية | Solimanx",
     description:
       "تصميم وتطوير مواقع مكاتب المحاماة والمحامين: صفحة لكل تخصص مهيأة للبحث، ملفات المحامين، حجز استشارة، وبوابة موكّلين. باقات بأسعار ومدد معلنة من 2,900 ر.س.",
     keywords: [
@@ -23,7 +23,7 @@ const seo = {
     solutions: "الحلول",
   },
   en: {
-    title: "Law Firm Website Design in Saudi Arabia | AM Design",
+    title: "Law Firm Website Design in Saudi Arabia | Solimanx",
     description:
       "Websites and platforms for law firms and independent lawyers: a search-ready page per practice area, lawyer profiles, consultation booking and a client portal. Published prices from 2,900 SAR.",
     keywords: [
@@ -39,7 +39,7 @@ const seo = {
     solutions: "Solutions",
   },
   fr: {
-    title: "Création de sites pour cabinets d'avocats en Arabie saoudite | AM Design",
+    title: "Création de sites pour cabinets d'avocats en Arabie saoudite | Solimanx",
     description:
       "Sites et plateformes pour cabinets d'avocats : une page par domaine de pratique optimisée pour la recherche, profils d'avocats, prise de rendez-vous et espace client. À partir de 2 900 SAR.",
     keywords: [
@@ -75,10 +75,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: data.title,
       description: data.description,
       url: canonical,
-      siteName: "AM Design",
+      siteName: "Solimanx",
       type: "website",
       locale: lang === "ar" ? "ar_SA" : lang === "fr" ? "fr_FR" : "en_US",
-      images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "AM Design" }],
+      images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "Solimanx" }],
     },
     twitter: { card: "summary_large_image", title: data.title, description: data.description, images: [`${SITE_URL}/og.png`] },
   };
@@ -103,7 +103,7 @@ export default async function LegalSolutionsPage({ params }: { params: Promise<{
         name: isAr ? "تصميم وتطوير مواقع مكاتب المحاماة" : "Law firm website design and development",
         description: data.description,
         serviceType: isAr ? "تصميم مواقع للقطاع القانوني" : "Website design for the legal sector",
-        provider: { "@type": "ProfessionalService", "@id": `${SITE_URL}/#agency`, name: "AM Design", url: SITE_URL },
+        provider: { "@type": "ProfessionalService", "@id": `${SITE_URL}/#agency`, name: "Solimanx", url: SITE_URL },
         areaServed: { "@type": "Country", name: "Saudi Arabia" },
         audience: { "@type": "Audience", audienceType: isAr ? "مكاتب المحاماة والمحامون" : "Law firms and lawyers" },
         hasOfferCatalog: {
@@ -137,7 +137,7 @@ export default async function LegalSolutionsPage({ params }: { params: Promise<{
         "@type": "BreadcrumbList",
         "@id": `${url}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "AM Design", item: `${SITE_URL}/${lang}` },
+          { "@type": "ListItem", position: 1, name: "Solimanx", item: `${SITE_URL}/${lang}` },
           { "@type": "ListItem", position: 2, name: data.solutions, item: `${SITE_URL}/${lang}/solutions/legal` },
           { "@type": "ListItem", position: 3, name: data.breadcrumb, item: url },
         ],

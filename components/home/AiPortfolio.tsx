@@ -28,6 +28,7 @@ const copy = {
     same: "أريد نفس الأسلوب",
     sameMsg: "مرحبًا، أريد تصميمًا بنفس أسلوب هذا العمل: ",
     product: "تفاصيل الباقة والسعر",
+    media: "فيديوهات وصور AI كاملة",
     close: "إغلاق",
     prev: "السابق",
     next: "التالي",
@@ -46,6 +47,7 @@ const copy = {
     same: "I want this style",
     sameMsg: "Hello, I would like a design in the style of this piece: ",
     product: "Package details and price",
+    media: "Full AI videos and images",
     close: "Close",
     prev: "Previous",
     next: "Next",
@@ -197,9 +199,9 @@ export default function AiPortfolio({ lang: rawLang }: { lang: Lang }) {
             <Link href={`/${lang}/store/ai-product-photography`} className="btn-gold">
               {t.product} <span aria-hidden>{arrow}</span>
             </Link>
-            <a href={getWhatsAppLink(t.msg)} target="_blank" rel="noreferrer" className={styles.ghost}>
-              {t.primary}
-            </a>
+            <Link href={`/${lang}/ai-media`} className={styles.ghost}>
+              {t.media} <span aria-hidden>{arrow}</span>
+            </Link>
           </div>
         </div>
       </section>

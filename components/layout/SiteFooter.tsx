@@ -188,7 +188,7 @@ export default function SiteFooter() {
       <div className={styles.floor}>
         <div className={styles.panel}>
           <div className={styles.brand}>
-            <Image src="/logo-ink.png" alt="AM Design" width={240} height={86} sizes="140px" style={{ width: 140, height: "auto" }} />
+            <Image src="/logo-ink.png" alt="Solimanx" width={240} height={86} sizes="140px" style={{ width: 140, height: "auto" }} />
             <p className={styles.brandText}>{t.description}</p>
             <div className={styles.social}>
               {SOCIAL.filter((x) => x.href).map((x) => (

@@ -3,11 +3,11 @@ import InvoiceNotice from "@/components/invoice/InvoiceNotice";
 
 /* إشعار خاص بعميل واحد: يُستثنى من الفهرسة على نهج صفحة العرض التجاري. */
 export const metadata: Metadata = {
-  title: "إشعار إصدار فاتورة — AM Design",
+  title: "إشعار إصدار فاتورة — Solimanx",
   description: "إشعار رسمي خاص بخدمات تصميم متجر إلكتروني عبر منصة سلة.",
   robots: { index: false, follow: false },
   openGraph: {
-    title: "إشعار إصدار فاتورة — AM Design",
+    title: "إشعار إصدار فاتورة — Solimanx",
     description: "إشعار رسمي خاص بخدمات تصميم متجر إلكتروني عبر منصة سلة.",
     type: "website",
   },

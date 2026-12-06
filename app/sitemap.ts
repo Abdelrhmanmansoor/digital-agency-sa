@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/lib/store-data";
+import { CATALOG } from "@/lib/services-catalog";
 import { ARTICLES } from "@/lib/articles";
 import { MARKETS } from "@/lib/markets";
 import { CITY_LANDINGS, PRACTICE_LANDINGS } from "@/lib/legal-landing";
@@ -20,7 +21,12 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   ...PRACTICE_LANDINGS.map((p) => ({ path: `/solutions/legal/practice/${p.slug}`, priority: 0.85, changeFrequency: "monthly" as const })),
   ...CITY_LANDINGS.map((c) => ({ path: `/solutions/legal/city/${c.slug}`, priority: 0.85, changeFrequency: "monthly" as const })),
   ...MARKETS.map((m) => ({ path: `/markets/${m.slug}`, priority: 0.9, changeFrequency: "monthly" as const })),
+  { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/services", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/salla-store-cost", priority: 0.85, changeFrequency: "monthly" },
+  { path: "/contact", priority: 0.7, changeFrequency: "yearly" },
   { path: "/policy", priority: 0.3, changeFrequency: "yearly" },
+  { path: "/ai-media", priority: 0.85, changeFrequency: "monthly" },
 ];
 
 /* Same hreflang map the pages emit in <head>. The sitemap used to declare
@@ -52,6 +58,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified,
         changeFrequency: "monthly",
         priority: 0.8,
+        alternates: alternates(path),
+      });
+    }
+
+    /* The service catalogue: one page per service, priced only by quote. */
+    for (const service of CATALOG) {
+      const path = `/services/${service.slug}`;
+      entries.push({
+        url: `${SITE_URL}/${locale}${path}`,
+        lastModified,
+        changeFrequency: "monthly",
+        priority: 0.7,
         alternates: alternates(path),
       });
     }

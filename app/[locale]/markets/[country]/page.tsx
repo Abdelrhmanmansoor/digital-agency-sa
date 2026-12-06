@@ -26,8 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title =
     lang === "ar"
-      ? `تصميم متجر إلكتروني ${m.inName.ar} | ${onlySalla ? "متاجر سلة" : "متاجر سلة وزد"} — AM Design`
-      : `Online Store Design ${m.inName.en} | ${onlySalla ? "Salla" : "Salla & Zid"} Stores — AM Design`;
+      ? `تصميم متجر إلكتروني ${m.inName.ar} | ${onlySalla ? "متاجر سلة" : "متاجر سلة وزد"} — Solimanx`
+      : `Online Store Design ${m.inName.en} | ${onlySalla ? "Salla" : "Salla & Zid"} Stores — Solimanx`;
   const description =
     lang === "ar"
       ? `تصميم وتجهيز متاجر ${onlySalla ? "سلة" : "سلة وزد"} لتجار ${m.name.ar}: ${m.cities.ar.slice(0, 3).join("، ")}. دفع وشحن وضريبة مضبوطة على السوق، وإطلاق من 7 أيام عمل. تواصل عبر واتساب.`
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: canonical,
-      siteName: "AM Design",
+      siteName: "Solimanx",
       type: "website",
       locale: lang === "ar" ? "ar_SA" : "en_US",
       images: [{ url: `${SITE_URL}/hero/hero-desktop.webp`, width: 1672, height: 941 }],
@@ -80,7 +80,7 @@ export default async function MarketPage({ params }: Props) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "AM Design", item: `${SITE_URL}/${locale}` },
+          { "@type": "ListItem", position: 1, name: "Solimanx", item: `${SITE_URL}/${locale}` },
           { "@type": "ListItem", position: 2, name: m.name[lang], item: url },
         ],
       },

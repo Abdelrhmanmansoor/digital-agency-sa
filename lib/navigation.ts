@@ -84,6 +84,11 @@ export const SERVICE_LINKS: NavLeaf[] = [
     label: { ar: "التصوير بالذكاء الاصطناعي", en: "AI product photography", fr: "Photographie IA" },
     hint: { ar: "صور منتجات بجودة استوديو دون استوديو", en: "Studio-grade product shots, no studio", fr: "Photos studio, sans studio" },
   },
+  {
+    href: "/ai-media",
+    label: { ar: "أعمال الذكاء الاصطناعي", en: "AI portfolio", fr: "Portfolio IA" },
+    hint: { ar: "معرض تصوير المنتجات والأزياء وإعلانات العطور", en: "Product photography, fashion campaigns and perfume ads", fr: "Photos produits, campagnes mode et publicités de parfums" },
+  },
 ];
 
 /* ─── Sector solutions: full landing pages, not store items ─── */
@@ -114,10 +119,11 @@ export const SOLUTION_LINKS: NavLeaf[] = [
 export const PRIMARY_NAV: NavGroup[] = [
   {
     label: { ar: "الخدمات", en: "Services", fr: "Services" },
-    href: "/#services",
+    href: "/services",
     children: SERVICE_LINKS,
   },
   { label: { ar: "أعمالنا", en: "Work", fr: "Réalisations" }, href: "/#work" },
+  { label: { ar: "تواصل", en: "Contact", fr: "Contact" }, href: "/contact" },
   { label: { ar: "للمحامين", en: "Law firms", fr: "Avocats" }, href: "/solutions/legal" },
   { label: { ar: "المنتجات", en: "Products", fr: "Produits" }, href: "/store" },
   { label: { ar: "المدونة", en: "Journal", fr: "Journal" }, href: "/blog" },
@@ -126,10 +132,12 @@ export const PRIMARY_NAV: NavGroup[] = [
 /* ─── Footer-only link sets ─── */
 export const COMPANY_LINKS: NavLeaf[] = [
   { href: "/#services", label: { ar: "ما نقدمه", en: "What we do", fr: "Ce que nous faisons" } },
+  /* The full catalogue: 100 services beyond the sixteen priced products. */
+  { href: "/services", label: { ar: "كل الخدمات", en: "All services", fr: "Tous les services" } },
   { href: "/#process", label: { ar: "طريقة العمل", en: "How we work", fr: "Notre méthode" } },
   { href: "/#work", label: { ar: "نماذج أعمال", en: "Selected work", fr: "Réalisations" } },
   { href: "/#faq", label: { ar: "الأسئلة الشائعة", en: "FAQ", fr: "FAQ" } },
-  { href: "/#contact", label: { ar: "تواصل معنا", en: "Contact", fr: "Contact" } },
+  { href: "/contact", label: { ar: "تواصل معنا", en: "Contact", fr: "Contact" } },
 ];
 
 export const ACCOUNT_LINKS: NavLeaf[] = [

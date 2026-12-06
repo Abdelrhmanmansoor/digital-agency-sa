@@ -7,10 +7,11 @@
    possible signal to drop this one from the index.
 
    Set NEXT_PUBLIC_SITE_URL to the production domain in the hosting
-   environment. The fallback below is this project's own deployment, never a
-   client's. */
+   environment. The fallback below is the production domain itself
+   (apex solimanx.com redirects to www), so a missing env var can no longer
+   point canonicals, sitemap and robots at the *.vercel.app deployment. */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://digital-agency-sa.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.solimanx.com"
 ).replace(/\/$/, "");
 
 export const LOCALES = ["ar", "en", "fr"] as const;
@@ -26,4 +27,4 @@ export function hreflangMap(path: string) {
 
 /** The default share card. Pages without their own artwork use it so a link
     pasted into WhatsApp, X or LinkedIn never unfurls as a bare URL. */
-export const OG_IMAGE = { url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "AM Design" };
+export const OG_IMAGE = { url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "Solimanx" };

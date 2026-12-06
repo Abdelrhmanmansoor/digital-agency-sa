@@ -20,7 +20,7 @@ export default function InvoiceNotice() {
         {/* الشعار كما هو دون أي تعديل — أبيض على الشريط الأسود */}
         <Image
           src="/logo.png"
-          alt="AM Design"
+          alt="Solimanx"
           width={380}
           height={136}
           priority

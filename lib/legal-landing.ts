@@ -42,7 +42,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "labor-lawyer-website",
     area: "labor",
-    title: { ar: "تصميم موقع محامي قضايا عمالية | AM Design", en: "Labour Lawyer Website Design in Saudi Arabia | AM Design" },
+    title: { ar: "تصميم موقع محامي قضايا عمالية | Solimanx", en: "Labour Lawyer Website Design in Saudi Arabia | Solimanx" },
     h1: { ar: "تصميم موقع لمحامي القضايا العمالية يصل إليه الموظف قبل أن يوقّع المخالصة.", en: "A labour lawyer website that reaches the employee before they sign the settlement." },
     lead: { ar: "الباحث عن محامٍ عمالي يكتب سؤاله في لحظة قلق: فُصل للتو، أو لم تُصرف مستحقاته. نبني لك الصفحة التي تجيبه بلغته، وتنتهي بزر يحجز استشارتك.", en: "People searching for an employment lawyer type in a moment of stress: just dismissed, or unpaid. We build the page that answers them in their words and ends at your booking button." },
     keywords: {
@@ -66,7 +66,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "commercial-lawyer-website",
     area: "commercial",
-    title: { ar: "تصميم موقع محامي قضايا تجارية وشركات | AM Design", en: "Commercial Lawyer Website Design | AM Design" },
+    title: { ar: "تصميم موقع محامي قضايا تجارية وشركات | Solimanx", en: "Commercial Lawyer Website Design | Solimanx" },
     h1: { ar: "موقع لمحامي القضايا التجارية يقنع مدير الشركة قبل أن يتصل بأحد غيرك.", en: "A commercial lawyer website that convinces a company director before they call anyone else." },
     lead: { ar: "عميل القضايا التجارية شركة لا فرد؛ يقارن ثلاثة مكاتب ويقرأ أكثر. نبني لك موقعًا رصينًا بلغتين يعرض السوابق والفريق والقطاعات التي تخدمها.", en: "Commercial clients are companies; they compare three firms and read more. We build a sober bilingual site showing precedent, team and the sectors you serve." },
     keywords: {
@@ -90,7 +90,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "family-lawyer-website",
     area: "family",
-    title: { ar: "تصميم موقع محامي أحوال شخصية | AM Design", en: "Family Lawyer Website Design | AM Design" },
+    title: { ar: "تصميم موقع محامي أحوال شخصية | Solimanx", en: "Family Lawyer Website Design | Solimanx" },
     h1: { ar: "موقع لمحامي الأحوال الشخصية يطمئن الموكّل قبل أن يشرح مشكلته.", en: "A family lawyer website that reassures a client before they explain their situation." },
     lead: { ar: "قضايا الحضانة والنفقة حسّاسة، والزائر يبحث غالبًا من جواله ليلًا وبخصوصية. نبني صفحات هادئة تشرح الإجراءات، مع تواصل سري مباشر.", en: "Custody and maintenance cases are sensitive, and visitors often search on their phone at night, privately. We build calm pages that explain procedure, with discreet direct contact." },
     keywords: {
@@ -114,7 +114,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "real-estate-lawyer-website",
     area: "realestate",
-    title: { ar: "تصميم موقع محامي قضايا عقارية | AM Design", en: "Real Estate Lawyer Website Design | AM Design" },
+    title: { ar: "تصميم موقع محامي قضايا عقارية | Solimanx", en: "Real Estate Lawyer Website Design | Solimanx" },
     h1: { ar: "موقع لمحامي العقار يجذب الملاك والمطوّرين والمستأجرين.", en: "A real estate lawyer website that draws owners, developers and tenants." },
     lead: { ar: "نزاعات الإيجار والإفراغ والمساهمات العقارية تبدأ ببحث في جوجل. نبني صفحاتها كلًّا على حدة، مع نسخة للمطوّرين والشركات.", en: "Tenancy, title and development disputes begin with a Google search. We build a page for each, with a track for developers and companies." },
     keywords: {
@@ -138,7 +138,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "criminal-lawyer-website",
     area: "criminal",
-    title: { ar: "تصميم موقع محامي جنائي | AM Design", en: "Criminal Defence Lawyer Website Design | AM Design" },
+    title: { ar: "تصميم موقع محامي جنائي | Solimanx", en: "Criminal Defence Lawyer Website Design | Solimanx" },
     h1: { ar: "موقع لمحامي القضايا الجنائية يجيب في أصعب لحظة.", en: "A criminal defence website that answers at the hardest moment." },
     lead: { ar: "من يبحث عن محامٍ جنائي يريد ردًا الآن لا غدًا. نبني موقعًا سريعًا، رقمه ظاهر في كل شاشة، وصفحات تشرح الإجراءات بهدوء.", en: "People searching for a defence lawyer need an answer now, not tomorrow. We build a fast site with the number on every screen and calm procedural pages." },
     keywords: {
@@ -162,7 +162,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "enforcement-lawyer-website",
     area: "enforcement",
-    title: { ar: "تصميم موقع محامي تنفيذ وتحصيل ديون | AM Design", en: "Debt Collection Lawyer Website Design | AM Design" },
+    title: { ar: "تصميم موقع محامي تنفيذ وتحصيل ديون | Solimanx", en: "Debt Collection Lawyer Website Design | Solimanx" },
     h1: { ar: "موقع لمحامي التنفيذ يجلب الشركات التي تبحث عن تحصيل مستحقاتها.", en: "An enforcement lawyer website that brings in companies chasing what they are owed." },
     lead: { ar: "تحصيل الديون خدمة متكررة للشركات، والعميل الواحد قد يرسل عشرات الملفات. نبني موقعًا يبيع الخدمة كعقد شهري لا كقضية واحدة.", en: "Debt collection is recurring work, and one client may send dozens of files. We build a site that sells it as a monthly contract, not a one-off case." },
     keywords: {
@@ -186,7 +186,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "ip-lawyer-website",
     area: "ip",
-    title: { ar: "تصميم موقع محامي ملكية فكرية وعلامات تجارية | AM Design", en: "IP & Trademark Lawyer Website Design | AM Design" },
+    title: { ar: "تصميم موقع محامي ملكية فكرية وعلامات تجارية | Solimanx", en: "IP & Trademark Lawyer Website Design | Solimanx" },
     h1: { ar: "موقع لمحامي الملكية الفكرية يصل لأصحاب العلامات قبل أن يُنسخ اسمهم.", en: "An IP lawyer website that reaches brand owners before their name is copied." },
     lead: { ar: "رواد الأعمال وأصحاب المتاجر يبحثون عن «تسجيل علامة تجارية» قبل الإطلاق. نبني لك صفحات خدمة واضحة السعر والخطوات.", en: "Founders and store owners search 'register a trademark' before launch. We build service pages with clear steps and pricing." },
     keywords: {
@@ -210,7 +210,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "arbitration-lawyer-website",
     area: "arbitration",
-    title: { ar: "تصميم موقع محامي تحكيم ووساطة | AM Design", en: "Arbitration Lawyer Website Design | AM Design" },
+    title: { ar: "تصميم موقع محامي تحكيم ووساطة | Solimanx", en: "Arbitration Lawyer Website Design | Solimanx" },
     h1: { ar: "موقع لمحامي التحكيم يعكس وزن القضايا التي يتولاها.", en: "An arbitration lawyer website that reflects the weight of the matters it handles." },
     lead: { ar: "التحكيم التجاري يُختار فيه المحامي بالاسم والسمعة. نبني لك موقعًا يقدّم المحكّمين والسوابق والمؤسسات التي تعمل أمامها، بلغتين.", en: "In commercial arbitration, counsel is chosen by name and reputation. We build a bilingual site presenting arbitrators, precedent and institutions." },
     keywords: {
@@ -234,7 +234,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "corporate-lawyer-website",
     area: "corporate",
-    title: { ar: "تصميم موقع محامي تأسيس شركات وحوكمة | AM Design", en: "Corporate Formation Lawyer Website Design | AM Design" },
+    title: { ar: "تصميم موقع محامي تأسيس شركات وحوكمة | Solimanx", en: "Corporate Formation Lawyer Website Design | Solimanx" },
     h1: { ar: "موقع لمحامي تأسيس الشركات يجذب المستثمرين ورواد الأعمال.", en: "A company formation lawyer website that attracts investors and founders." },
     lead: { ar: "المستثمر الأجنبي ورائد الأعمال يبحثان عن «تأسيس شركة في السعودية» بالإنجليزية والعربية. نبني لك صفحات خدمة واضحة بخطوات ومدد ومستندات.", en: "Foreign investors and founders search 'company formation in Saudi Arabia' in English and Arabic. We build clear service pages with steps, timelines and documents." },
     keywords: {
@@ -258,7 +258,7 @@ export const PRACTICE_LANDINGS: PracticeLanding[] = [
   {
     slug: "insurance-lawyer-website",
     area: "insurance",
-    title: { ar: "تصميم موقع محامي تأمين وتعويضات | AM Design", en: "Insurance & Compensation Lawyer Website Design | AM Design" },
+    title: { ar: "تصميم موقع محامي تأمين وتعويضات | Solimanx", en: "Insurance & Compensation Lawyer Website Design | Solimanx" },
     h1: { ar: "موقع لمحامي التعويضات يصل للمتضرر حين يرفض التأمين مطالبته.", en: "A compensation lawyer website that reaches people when their insurer refuses a claim." },
     lead: { ar: "حوادث السير ورفض المطالبات والأخطاء الطبية تبدأ كلها ببحث. نبني صفحات لكل نوع مع طريق تواصل قصير.", en: "Traffic accidents, refused claims and medical errors all start with a search. We build a page per type with a short path to contact." },
     keywords: {
@@ -285,7 +285,7 @@ export const CITY_LANDINGS: CityLanding[] = [
   {
     slug: "riyadh",
     name: { ar: "الرياض", en: "Riyadh" },
-    title: { ar: "تصميم مواقع مكاتب المحاماة في الرياض | AM Design", en: "Law Firm Website Design in Riyadh | AM Design" },
+    title: { ar: "تصميم مواقع مكاتب المحاماة في الرياض | Solimanx", en: "Law Firm Website Design in Riyadh | Solimanx" },
     h1: { ar: "تصميم مواقع المحامين ومكاتب المحاماة في الرياض.", en: "Website design for lawyers and law firms in Riyadh." },
     lead: { ar: "الرياض أكبر سوق قانوني في المملكة وأشدّه منافسة. نبني لمكتبك موقعًا يظهر حين يبحث أحد في حيّه عن «محامي قريب مني»، ويحوّل الزيارة إلى موعد.", en: "Riyadh is the Kingdom's largest and most competitive legal market. We build a site that shows when someone nearby searches for a lawyer, and turns the visit into a booking." },
     keywords: { ar: ["تصميم موقع محاماة الرياض", "تصميم مواقع محامين بالرياض", "تسويق مكاتب محاماة الرياض", "سيو محامي الرياض"], en: ["law firm website Riyadh", "lawyer website design Riyadh"] },
@@ -305,7 +305,7 @@ export const CITY_LANDINGS: CityLanding[] = [
   {
     slug: "jeddah",
     name: { ar: "جدة", en: "Jeddah" },
-    title: { ar: "تصميم مواقع مكاتب المحاماة في جدة | AM Design", en: "Law Firm Website Design in Jeddah | AM Design" },
+    title: { ar: "تصميم مواقع مكاتب المحاماة في جدة | Solimanx", en: "Law Firm Website Design in Jeddah | Solimanx" },
     h1: { ar: "تصميم مواقع المحامين ومكاتب المحاماة في جدة.", en: "Website design for lawyers and law firms in Jeddah." },
     lead: { ar: "جدة مركز التجارة والموانئ في الغرب، وقضاياها التجارية والبحرية والعقارية كثيرة. نبني لمكتبك موقعًا يجذب هذه الفئات بلغتين.", en: "Jeddah is the west's trade and port hub, with heavy commercial, maritime and property caseloads. We build a bilingual site that draws them." },
     keywords: { ar: ["تصميم موقع محاماة جدة", "تصميم مواقع محامين بجدة", "تسويق مكاتب محاماة جدة"], en: ["law firm website Jeddah", "lawyer website design Jeddah"] },
@@ -325,7 +325,7 @@ export const CITY_LANDINGS: CityLanding[] = [
   {
     slug: "dammam-khobar",
     name: { ar: "الدمام والخبر", en: "Dammam & Khobar" },
-    title: { ar: "تصميم مواقع مكاتب المحاماة في الدمام والخبر | AM Design", en: "Law Firm Website Design in Dammam & Khobar | AM Design" },
+    title: { ar: "تصميم مواقع مكاتب المحاماة في الدمام والخبر | Solimanx", en: "Law Firm Website Design in Dammam & Khobar | Solimanx" },
     h1: { ar: "تصميم مواقع المحامين ومكاتب المحاماة في الدمام والخبر.", en: "Website design for lawyers and law firms in Dammam and Khobar." },
     lead: { ar: "المنطقة الشرقية سوق الطاقة والصناعة والشركات الكبرى، وقضاياها العمالية والتجارية واسعة. نبني لمكتبك موقعًا يخاطب الأفراد والشركات معًا.", en: "The Eastern Province is the energy, industry and big-company market, with large labour and commercial caseloads. We build a site that speaks to individuals and companies alike." },
     keywords: { ar: ["تصميم موقع محاماة الدمام", "تصميم موقع محامي الخبر", "تسويق مكاتب محاماة الشرقية"], en: ["law firm website Dammam", "lawyer website Khobar"] },
@@ -345,7 +345,7 @@ export const CITY_LANDINGS: CityLanding[] = [
   {
     slug: "makkah",
     name: { ar: "مكة المكرمة", en: "Makkah" },
-    title: { ar: "تصميم مواقع مكاتب المحاماة في مكة المكرمة | AM Design", en: "Law Firm Website Design in Makkah | AM Design" },
+    title: { ar: "تصميم مواقع مكاتب المحاماة في مكة المكرمة | Solimanx", en: "Law Firm Website Design in Makkah | Solimanx" },
     h1: { ar: "تصميم مواقع المحامين ومكاتب المحاماة في مكة المكرمة.", en: "Website design for lawyers and law firms in Makkah." },
     lead: { ar: "سوق مكة يجمع قضايا العقار والأوقاف والأحوال الشخصية والاستثمار الفندقي. نبني لمكتبك موقعًا يظهر للباحث المحلي ويخدمه بوضوح.", en: "Makkah's market blends property, endowments, family and hospitality investment matters. We build a site that shows for local searches and serves them clearly." },
     keywords: { ar: ["تصميم موقع محاماة مكة", "تصميم مواقع محامين مكة المكرمة", "تسويق مكتب محاماة مكة"], en: ["law firm website Makkah", "lawyer website Makkah"] },
@@ -365,7 +365,7 @@ export const CITY_LANDINGS: CityLanding[] = [
   {
     slug: "madinah",
     name: { ar: "المدينة المنورة", en: "Madinah" },
-    title: { ar: "تصميم مواقع مكاتب المحاماة في المدينة المنورة | AM Design", en: "Law Firm Website Design in Madinah | AM Design" },
+    title: { ar: "تصميم مواقع مكاتب المحاماة في المدينة المنورة | Solimanx", en: "Law Firm Website Design in Madinah | Solimanx" },
     h1: { ar: "تصميم مواقع المحامين ومكاتب المحاماة في المدينة المنورة.", en: "Website design for lawyers and law firms in Madinah." },
     lead: { ar: "في المدينة المنورة، المنافسة الرقمية بين المكاتب ما زالت محدودة — فرصة لمن يبني موقعًا جيدًا الآن ليتصدر البحث المحلي.", en: "In Madinah, digital competition among firms is still limited — an opening for whoever builds a good site now to lead local search." },
     keywords: { ar: ["تصميم موقع محاماة المدينة المنورة", "تصميم مواقع محامين المدينة", "تسويق مكتب محاماة المدينة"], en: ["law firm website Madinah", "lawyer website Madinah"] },
