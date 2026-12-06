@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/layout/SiteShell";
-import { PageShell, Section, SectionHead, ui } from "@/components/layout/PageShell";
+import { PageShell, Section, SectionHead } from "@/components/layout/PageShell";
 import LeadForm from "@/components/shared/LeadForm";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 import { AI_COPY, type AiCopy } from "@/lib/ai-media-copy";
 import { AI_PROJECTS, aiImage } from "@/lib/ai-media-samples";
-import { interestLink, portfolioCopy, PortfolioContact, PortfolioWork } from "./AiPortfolio";
-import styles from "./AiPortfolio.module.css";
+import { interestLink, portfolioCopy, PortfolioWork } from "./AiPortfolio";
+import styles from "./AiMore.module.css";
 import AiStudio from "./AiStudio";
+import HotelShowcase from "./HotelShowcase";
 
 const pickLoc = (locale: string): "ar" | "en" | "fr" => (locale === "ar" || locale === "fr" ? locale : "en");
 
@@ -24,34 +25,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     openGraph: { title: t.title, description: t.lead, url: canonical, siteName: "Solimanx", type: "website", images: [shareImage] },
     twitter: { card: "summary_large_image", title: t.title, description: t.lead, images: [shareImage.url] },
   };
-}
-
-function Cards({ items, contactLocale }: { items: [string, string][]; contactLocale?: "ar" | "en" | "fr" }) {
-  const cta = { ar: "استفسر على واتساب", en: "Ask on WhatsApp", fr: "Demander sur WhatsApp" };
-  return (
-    <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
-      {items.map(([h, b]) => (
-        <article key={h} style={{ background: "#fff", border: "1px solid var(--border)", borderRadius: 16, padding: 22 }}>
-          <h3 style={{ fontSize: 17, margin: "0 0 8px" }}>{h}</h3>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.85 }}>{b}</p>
-          {contactLocale && <a className={styles.serviceLink} href={interestLink(contactLocale, h)} aria-label={cta[contactLocale] + " · " + h} target="_blank" rel="noopener noreferrer">{cta[contactLocale]} <span aria-hidden>↗</span></a>}
-        </article>
-      ))}
-    </div>
-  );
-}
-
-function Bullets({ items, mark, color }: { items: string[]; mark: string; color: string }) {
-  return (
-    <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
-      {items.map((x) => (
-        <li key={x} style={{ display: "flex", gap: 10, fontSize: 15, lineHeight: 1.85 }}>
-          <span aria-hidden style={{ color }}>{mark}</span>
-          <span>{x}</span>
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 export default async function AiMediaPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -109,60 +82,77 @@ export default async function AiMediaPage({ params }: { params: Promise<{ locale
       <SiteShell showOffer={false}>
         <PageShell>
           <AiStudio locale={loc} />
+          <HotelShowcase locale={loc} />
           <PortfolioWork locale={loc} />
+          {/* What we make — titles only, one tap to ask about any of them. */}
           <Section tone="surface">
-            <SectionHead kicker={d.kicker} title={d.offerTitle} lead={d.offerLead} />
-            <h3 style={{ fontSize: 22, margin: "8px 0 16px" }}>{d.videoTitle}</h3>
-            <Cards items={d.video} contactLocale={loc} />
-            <h3 style={{ fontSize: 22, margin: "40px 0 16px" }}>{d.imageTitle}</h3>
-            <Cards items={d.image} contactLocale={loc} />
+            <SectionHead kicker={d.kicker} title={d.offerTitle} lead={d.offerLead} centered />
+            <div className={styles.offer}>
+              {([[d.videoTitle, d.video, "▶"], [d.imageTitle, d.image, "◐"]] as const).map(([title, list, icon]) => (
+                <article key={title} className={styles.offerCard} data-reveal>
+                  <header>
+                    <i aria-hidden>{icon}</i>
+                    <h3>{title}</h3>
+                  </header>
+                  <ul>
+                    {list.map(([h]) => (
+                      <li key={h}>
+                        <a href={interestLink(loc, h)} target="_blank" rel="noopener noreferrer">
+                          <span aria-hidden>✓</span>
+                          {h}
+                          <em aria-hidden>↗</em>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
           </Section>
+
+          {/* How it works — one line of numbered steps. */}
           <Section>
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.whereTitle}</h2>
-            <Cards items={d.where} contactLocale={loc} />
-          </Section>
-          <Section tone="surface">
-            <SectionHead kicker={d.kicker} title={d.processTitle} />
-            <ol className={ui.grid}>
-              {d.process.map(([h, b], i) => (
-                <li key={h} className={ui.cardGrey}>
-                  <span className={ui.num}>{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{h}</h3>
-                  <p>{b}</p>
+            <SectionHead kicker={d.kicker} title={d.processTitle} centered />
+            <ol className={styles.steps}>
+              {d.process.map(([h], i) => (
+                <li key={h} data-reveal data-reveal-delay={String(i * 60)}>
+                  <b>{String(i + 1).padStart(2, "0")}</b>
+                  <span>{h}</span>
                 </li>
               ))}
             </ol>
           </Section>
-          <Section>
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.rulesTitle}</h2>
-            <Cards items={d.rules} />
-          </Section>
+
+          {/* Who it is for, what you get, our rules — three short lists. */}
           <Section tone="surface">
-            <div style={{ display: "grid", gap: 40, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
-              <div>
-                <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.forTitle}</h2>
-                <Bullets items={d.forWho} mark="◆" color="#8A6400" />
-              </div>
-              <div>
-                <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.deliverTitle}</h2>
-                <Bullets items={d.deliver} mark="✓" color="#1F7A4D" />
-              </div>
-            </div>
-          </Section>
-          <Section>
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.noTitle}</h2>
-            <Bullets items={d.no} mark="✕" color="#B4451F" />
-          </Section>
-          <Section tone="surface">
-            <SectionHead kicker={d.kicker} title={d.faqTitle} />
-            <div className={ui.grid2}>
-              {d.faq.map(([q, a]) => (
-                <div key={q} className={ui.card}><h3>{q}</h3><p>{a}</p></div>
+            <div className={styles.trio}>
+              {([[d.forTitle, d.forWho.slice(0, 4), "◆"], [d.deliverTitle, d.deliver.slice(0, 4), "✓"], [d.rulesTitle, d.rules.map(([h]) => h).slice(0, 4), "★"]] as const).map(([title, list, mark], i) => (
+                <article key={title} className={styles.trioCard} data-reveal data-reveal-delay={String(i * 80)}>
+                  <h3>{title}</h3>
+                  <ul>
+                    {list.map((x) => (
+                      <li key={x}>
+                        <span aria-hidden>{mark}</span>
+                        {x}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
               ))}
             </div>
           </Section>
-          <Section tight>
-            <PortfolioContact locale={loc} details={d} />
+
+          {/* FAQ as a quiet accordion. */}
+          <Section>
+            <SectionHead kicker={d.kicker} title={d.faqTitle} centered />
+            <div className={styles.faq}>
+              {d.faq.map(([q, a], i) => (
+                <details key={q} open={i === 0}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
           </Section>
           <Section tone="surface">
             <SectionHead kicker={d.kicker} title={d.formTitle} centered />

@@ -48,9 +48,20 @@ const copy = {
   },
 } as const;
 
-/* Each tool is set as a typographic wordmark with its own colour, not a
-   copied logo file. */
-const TOOLS: { name: string; tag: { ar: string; en: string }; c1: string; c2: string; glyph: string }[] = [
+/* Tools with a supplied logo show it (from /public/ai-tools); "full" logos are
+   already a rounded app tile and fill the slot. The rest fall back to a
+   coloured glyph tile until their logo arrives. */
+type Tool = { name: string; tag: { ar: string; en: string }; c1: string; c2: string; glyph: string; logo?: string; full?: boolean };
+const LOGOS: Record<string, { logo: string; full?: boolean }> = {
+  Higgsfield: { logo: "higgsfield", full: true },
+  "Grok Imagine": { logo: "grok" },
+  Magnific: { logo: "magnific" },
+  Freepik: { logo: "freepik" },
+  Seedance: { logo: "seedance", full: true },
+  Veo: { logo: "veo", full: true },
+  "Nano Banana": { logo: "nanobanana" },
+};
+const BASE: Tool[] = [
   { name: "Higgsfield", tag: { ar: "حركة سينمائية", en: "Cinematic motion" }, c1: "#d4ff3a", c2: "#7bd000", glyph: "H" },
   { name: "Grok Imagine", tag: { ar: "صور وفيديو", en: "Image & video" }, c1: "#2b2b2b", c2: "#6b6b6b", glyph: "G" },
   { name: "Magnific", tag: { ar: "تكبير وتفاصيل", en: "Upscale & detail" }, c1: "#ff6aa8", c2: "#8a5cff", glyph: "M" },
@@ -68,6 +79,7 @@ const TOOLS: { name: string; tag: { ar: string; en: string }; c1: string; c2: st
   { name: "Topaz", tag: { ar: "جودة 4K", en: "4K quality" }, c1: "#2fb5ff", c2: "#2266ff", glyph: "T" },
   { name: "Krea", tag: { ar: "توليد فوري", en: "Real-time" }, c1: "#ff5fa2", c2: "#ffb3d1", glyph: "K" },
 ];
+const TOOLS: Tool[] = BASE.map((t) => ({ ...t, ...LOGOS[t.name] }));
 
 export default function AiStudio({ locale }: { locale: Locale }) {
   const lang = locale === "ar" ? "ar" : "en";
@@ -166,7 +178,13 @@ export default function AiStudio({ locale }: { locale: Locale }) {
                 <div className={styles.toolsTrack}>
                   {[...list, ...list, ...list].map((tool, i) => (
                     <span key={`${tool.name}-${i}`} className={styles.tool} aria-hidden={i >= list.length || undefined}>
-                      <i style={{ background: `linear-gradient(135deg, ${tool.c1}, ${tool.c2})` }}>{tool.glyph}</i>
+                      {tool.logo ? (
+                        <i className={styles.logo} data-full={tool.full || undefined}>
+                          <Image src={`/ai-tools/${tool.logo}.png`} alt="" width={160} height={160} sizes="48px" />
+                        </i>
+                      ) : (
+                        <i style={{ background: `linear-gradient(135deg, ${tool.c1}, ${tool.c2})` }}>{tool.glyph}</i>
+                      )}
                       <span>
                         <b dir="ltr">{tool.name}</b>
                         <small>{tool.tag[lang]}</small>

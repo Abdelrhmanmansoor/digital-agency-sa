@@ -65,7 +65,7 @@ export type FeedItem = { key: string; poster: string; video?: string; w: number;
 export type FeedGroup = { id: string; label: string; items: FeedItem[]; href?: string };
 
 /* The order the wheel and the "All" tab draw from. */
-const LEAD = ["fashion-promotions", "fashion-video", "perfume-ads", "abaya-campaign", "outdoor-fashion-films", "fashion-lifestyle-films", "embroidered-fashion", "perfume-ugc", "brand-visuals", "fashion-catalog"];
+const LEAD = ["hotel-stregis", "hotel-sofitel", "fashion-promotions", "fashion-video", "perfume-ads", "abaya-campaign", "outdoor-fashion-films", "fashion-lifestyle-films", "embroidered-fashion", "perfume-ugc", "brand-visuals", "fashion-catalog"];
 
 export function homeFeed(lang: "ar" | "en"): { groups: FeedGroup[]; wheel: FeedItem[]; all: FeedItem[] } {
   const loc = lang;

@@ -6,6 +6,7 @@ import { SITE_URL, type Locale } from "@/lib/site";
 import { getWhatsAppLink } from "@/lib/utils";
 import { ProjectGallery, ShareButton } from "./ProjectGallery";
 import styles from "./AiPortfolio.module.css";
+import WorkIndex from "./WorkIndex";
 
 const copy = {
   ar: {
@@ -107,19 +108,17 @@ export function PortfolioWork({ locale }: { locale: Locale }) {
   return (
     <section id="work" className={styles.work} data-own-spacing aria-labelledby="portfolio-title">
       <Container>
-        <header className={styles.workIntro}>
+        <header className={styles.workIntro} data-reveal>
           <h2 id="portfolio-title">{t.heading}</h2>
           <p>{t.description}</p>
         </header>
-        <nav className={styles.index} aria-label={t.workNav}>
-          {AI_PROJECTS.map((project) => <a key={project.id} href={`#${project.id}`}>{project.category[locale]}</a>)}
-        </nav>
+        <WorkIndex label={t.workNav} items={AI_PROJECTS.map((p) => ({ id: p.id, label: p.category[locale] }))} />
         <div className={styles.projects}>
           {AI_PROJECTS.map((project) => {
             const url = `${SITE_URL}/${locale}/ai-media#${project.id}`;
             return (
               <article id={project.id} key={project.id} className={styles.project} aria-labelledby={`${project.id}-title`}>
-                <div className={styles.projectCopy}>
+                <div className={styles.projectCopy} data-reveal>
                   <p className={styles.brand}>{project.category[locale]}</p>
                   <h3 id={`${project.id}-title`}>{project.title[locale]}</h3>
                   <p className={styles.projectDescription}>{project.description[locale]}</p>
@@ -127,13 +126,13 @@ export function PortfolioWork({ locale }: { locale: Locale }) {
                     {project.keywords.map((keyword) => (
                       <li key={keyword[locale]}>
                         <a href={interestLink(locale, keyword[locale], url)} target="_blank" rel="noopener noreferrer">
-                          {keyword[locale]} <span aria-hidden>↗</span>
+                          {keyword[locale]}
                         </a>
                       </li>
                     ))}
                   </ul>
                 </div>
-                <div className={styles.projectMedia}>
+                <div className={styles.projectMedia} data-reveal data-reveal-delay="120">
                   <ProjectGallery id={project.id} title={project.title[locale]} samples={project.samples} locale={locale} />
                   <ShareButton title={project.title[locale]} url={url} locale={locale} />
                 </div>
