@@ -20,6 +20,7 @@ import { MARKETS } from "@/lib/markets";
 import HomeFaq from "./HomeFaq";
 import CategorySlider from "./CategorySlider";
 import AiPortfolio from "./AiPortfolio";
+import WorkShowcase from "./WorkShowcase";
 import { homeFeed } from "@/lib/ai-portfolio";
 import styles from "./HomeExperience.module.css";
 
@@ -313,7 +314,7 @@ const LAW_LINKS = [
 
 const SECONDARY = ["product-import", "store-seo", "ai-product-photography", "landing-page-funnel", "custom-app-development", "automation-workflows", "social-media-management"];
 
-const WORK = ["oud1scent", "tafasil", "rikaz", "jogh", "essence", "lelast", "haraer", "jilanoud", "serdababaya"]
+const WORK = ["sadena", "marent", "marfaalteeb", "oud1scent", "tafasil", "rikaz", "jogh", "essence", "lelast", "haraer", "jilanoud", "serdababaya"]
   .map((key) => PROJECTS.find((p) => p.key === key))
   .filter((p): p is (typeof PROJECTS)[number] => Boolean(p));
 
@@ -611,25 +612,11 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
               </Link>
             </div>
           </div>
-          <div className={styles.workGrid}>
-            {WORK.map((p, i) => (
-              <a key={p.key} href={p.url} target="_blank" rel="noreferrer" className={styles.workCard} data-reveal data-reveal-delay={String((i % 3) * 60)}>
-                <div className={styles.workShot}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a live capture, cached by the CDN, not a static asset */}
-                  <img src={liveShot(p)} alt={p.name} width={1440} height={900} loading="lazy" decoding="async" />
-                </div>
-                <div className={styles.workMeta}>
-                  <div>
-                    <b>{p.name}</b>
-                    <span>{p.domain}</span>
-                  </div>
-                  <span className={styles.workVisit}>
-                    {t.visit} <i aria-hidden>↗</i>
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
+          <WorkShowcase
+            lang={lang}
+            visit={t.visit}
+            items={WORK.map((p) => ({ key: p.key, name: p.name, note: p.note, url: p.url, domain: p.domain, shot: liveShot(p), fallback: p.shot }))}
+          />
         </div>
       </section>
 

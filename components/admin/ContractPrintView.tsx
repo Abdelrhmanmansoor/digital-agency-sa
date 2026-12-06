@@ -408,7 +408,7 @@ export default function ContractPrintView({ contract: c }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" style={{ height: "18px", objectFit: "contain", opacity: 0.35 }} />
           <div style={{ fontFamily: "Space Mono, monospace", fontSize: "8px", color: "#BBB", textAlign: "center" }}>
-          {c.providerEmail ?? "info@solimanx.com"} · {c.providerPhone ?? "+201007835547"}
+          {c.providerEmail ?? "info@solimanx.com"} · {c.providerPhone ?? "+966541807586"}
           </div>
           <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "#F0B100", fontWeight: 600 }}>{c.number}</div>
         </div>

@@ -68,7 +68,7 @@ export default async function AiMediaPage({ params }: { params: Promise<{ locale
         description: d.description,
         inLanguage: loc,
         provider: { "@id": `${SITE_URL}/#agency` },
-        areaServed: [{ "@type": "Country", name: "Saudi Arabia" }, { "@type": "Country", name: "Egypt" }],
+        areaServed: [{ "@type": "Country", name: "Saudi Arabia" }, { "@type": "Country", name: "United Arab Emirates" }, { "@type": "Country", name: "Kuwait" }, { "@type": "Country", name: "Qatar" }, { "@type": "Country", name: "Bahrain" }, { "@type": "Country", name: "Oman" }],
         serviceType: "AI product images and videos for online stores",
       },
       {

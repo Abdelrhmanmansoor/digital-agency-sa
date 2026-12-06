@@ -23,7 +23,6 @@ const copy = {
     contact: "تواصل",
     phone: "واتساب",
     email: "البريد",
-    location: "المقر",
     description: "وكالة رقمية تبني متاجر سلة وزد وهويات العلامات، ثم تطوّر التحويل والتسويق حولها. نخدم السوق السعودي والخليجي.",
     rights: "جميع الحقوق محفوظة",
     trust: ["عقد وفاتورة رسمية لكل مشروع", "دفع على مراحل", "دعم بعد التسليم"],
@@ -42,7 +41,6 @@ const copy = {
     contact: "Contact",
     phone: "WhatsApp",
     email: "Email",
-    location: "Based in",
     description: "A digital agency building Salla and Zid stores and brand identities, then growing conversion and marketing around them. Serving Saudi Arabia and the Gulf.",
     rights: "All rights reserved",
     trust: ["Contract and invoice on every project", "Phased payments", "Support after handover"],
@@ -61,7 +59,6 @@ const copy = {
     contact: "Contact",
     phone: "WhatsApp",
     email: "E-mail",
-    location: "Basés à",
     description: "Agence digitale qui construit des boutiques Salla et Zid et des identités de marque, puis développe la conversion et le marketing. Arabie saoudite et Golfe.",
     rights: "Tous droits réservés",
     trust: ["Contrat et facture pour chaque projet", "Paiement par étapes", "Support après livraison"],
@@ -114,8 +111,6 @@ export default function SiteFooter() {
     </nav>
   );
 
-  const location = locale === "en" ? AGENCY_INFO.addressEn : locale === "fr" ? AGENCY_INFO.addressFr : AGENCY_INFO.address;
-
   return (
     <footer className={styles.root}>
       {/* ── Last call: the page warms from cream through amber into black ── */}
@@ -149,12 +144,6 @@ export default function SiteFooter() {
                 <small>{t.email}</small>
                 <b>{AGENCY_INFO.email}</b>
               </a>
-            </li>
-            <li>
-              <span>
-                <small>{t.location}</small>
-                <b>{location}</b>
-              </span>
             </li>
           </ul>
         </div>

@@ -65,7 +65,7 @@ export default function InvoiceDetailPage() {
     if (!invoice) return;
     const phone = invoice.clientPhone.replace(/\D/g, "");
     const text = encodeURIComponent(
-      `السلام عليكم ${invoice.clientName}،\n\nيسعدنا إرسال فاتورتكم رقم ${invoice.number} بمبلغ ${invoice.total.toFixed(2)} ريال سعودي.\n\nتاريخ الاستحقاق: ${new Date(invoice.dueDate).toLocaleDateString("ar-SA")}\n\n+201007835547`
+      `السلام عليكم ${invoice.clientName}،\n\nيسعدنا إرسال فاتورتكم رقم ${invoice.number} بمبلغ ${invoice.total.toFixed(2)} ريال سعودي.\n\nتاريخ الاستحقاق: ${new Date(invoice.dueDate).toLocaleDateString("ar-SA")}\n\n+966541807586`
     );
     window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
   };

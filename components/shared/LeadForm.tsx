@@ -9,7 +9,7 @@ type Lang = "ar" | "en";
 const T = {
   ar: {
     name: "الاسم",
-    email: "البريد الإلكتروني",
+    email: "البريد الإلكتروني (اختياري)",
     phone: "رقم واتساب",
     store: "رابط متجرك أو موقعك (إن وجد)",
     need: "ما الذي تحتاجه؟",
@@ -17,15 +17,16 @@ const T = {
     message: "اكتب لنا باختصار عن مشروعك",
     send: "أرسل الطلب",
     sending: "جارٍ الإرسال...",
-    ok: "وصلتنا رسالتك. سنتواصل معك قريبًا.",
-    err: "تعذّر الإرسال. تأكد من البيانات أو راسلنا مباشرة على واتساب.",
+    ok: "وصلتنا رسالتك. للرد الأسرع أرسلها لنا على واتساب بضغطة واحدة:",
+    waSend: "أرسل التفاصيل على واتساب",
+    err: "تعذّر الإرسال من الموقع — أرسل نفس التفاصيل على واتساب وسنرد عليك فورًا:",
     wa: "أو تواصل عبر واتساب",
     note: "نستخدم بياناتك للرد على طلبك فقط.",
     waMsg: "مرحبًا، أرغب بالاستفسار عن خدماتكم.",
   },
   en: {
     name: "Name",
-    email: "Email",
+    email: "Email (optional)",
     phone: "WhatsApp number",
     store: "Your store or website link (if any)",
     need: "What do you need?",
@@ -33,8 +34,9 @@ const T = {
     message: "Tell us briefly about your project",
     send: "Send request",
     sending: "Sending...",
-    ok: "We received your message and will get back to you soon.",
-    err: "Could not send. Check your details or message us on WhatsApp.",
+    ok: "We received your message. For the fastest reply, send it on WhatsApp in one tap:",
+    waSend: "Send the details on WhatsApp",
+    err: "The site could not send it — send the same details on WhatsApp and we will reply right away:",
     wa: "Or message us on WhatsApp",
     note: "We use your details only to reply to your request.",
     waMsg: "Hello, I'd like to ask about your services.",
@@ -45,6 +47,7 @@ export default function LeadForm({ locale, source = "contact" }: { locale: strin
   const lang: Lang = locale === "ar" ? "ar" : "en";
   const t = T[lang];
   const [state, setState] = useState<"idle" | "sending" | "ok" | "err">("idle");
+  const [waText, setWaText] = useState<string>("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -63,6 +66,8 @@ export default function LeadForm({ locale, source = "contact" }: { locale: strin
       "",
       `[source: ${source}, ${locale}]`,
     ].filter((x, i) => x !== "" || i > 3);
+    const hi = lang === "ar" ? `مرحبًا، أنا ${f.get("name") ?? ""}.` : `Hello, I'm ${f.get("name") ?? ""}.`;
+    setWaText([hi, ...lines.slice(0, -2)].join("\n"));
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -97,10 +102,10 @@ export default function LeadForm({ locale, source = "contact" }: { locale: strin
     <form className={styles.form} onSubmit={onSubmit} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className={styles.row}>
         <label className={styles.field}><span>{t.name}</span><input name="name" required maxLength={100} autoComplete="name" /></label>
-        <label className={styles.field}><span>{t.email}</span><input name="email" type="email" required maxLength={200} autoComplete="email" /></label>
+        <label className={styles.field}><span>{t.email}</span><input name="email" type="email" maxLength={200} autoComplete="email" /></label>
       </div>
       <div className={styles.row}>
-        <label className={styles.field}><span>{t.phone}</span><input name="phone" type="tel" inputMode="tel" maxLength={40} autoComplete="tel" dir="ltr" /></label>
+        <label className={styles.field}><span>{t.phone}</span><input name="phone" type="tel" inputMode="tel" required minLength={8} maxLength={40} autoComplete="tel" dir="ltr" /></label>
         <label className={styles.field}><span>{t.need}</span>
           <select name="need" defaultValue={t.needs[0]}>{t.needs.map((n) => <option key={n}>{n}</option>)}</select>
         </label>
@@ -114,8 +119,12 @@ export default function LeadForm({ locale, source = "contact" }: { locale: strin
       </div>
       <p className={styles.note}>{t.note}</p>
       <div role="status" aria-live="polite">
-        {state === "ok" && <p className={styles.ok}>{t.ok}</p>}
-        {state === "err" && <p className={styles.err}>{t.err}</p>}
+        {(state === "ok" || state === "err") && (
+          <div className={state === "ok" ? styles.ok : styles.err}>
+            <p style={{ margin: "0 0 12px" }}>{state === "ok" ? t.ok : t.err}</p>
+            <a className={styles.submit} style={{ display: "inline-flex", textDecoration: "none" }} href={getWhatsAppLink(waText)} target="_blank" rel="noopener noreferrer">{t.waSend}</a>
+          </div>
+        )}
       </div>
     </form>
   );

@@ -734,7 +734,7 @@ function ClassicTemplate({ invoice }: Props) {
           <div style={{ fontFamily: "Space Mono, monospace", fontSize: "7.5px", color: "#F0B100", letterSpacing: "0.25em", marginBottom: "6px", textTransform: "uppercase" }}>صادرة من</div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="logo" style={{ height: "20px", width: "auto", objectFit: "contain", display: "block", marginBottom: "2px" }} />
-          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9.5px", color: "#999", marginTop: "3px" }}>+201007835547</div>
+          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9.5px", color: "#999", marginTop: "3px" }}>+966541807586</div>
           <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9.5px", color: "#999" }}>info@solimanx.com</div>
         </div>
 
@@ -772,7 +772,7 @@ function ClassicTemplate({ invoice }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" style={{ height: "22px", objectFit: "contain", opacity: 0.4 }} />
           <div style={{ fontFamily: "Space Mono, monospace", fontSize: "8.5px", color: "#BBB", textAlign: "center" }}>
-            +201007835547 · info@solimanx.com
+            +966541807586 · info@solimanx.com
           </div>
           <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "#F0B100", fontWeight: 600 }}>{invoice.number}</div>
         </div>
@@ -846,7 +846,7 @@ function ModernTemplate({ invoice }: Props) {
         {/* Footer */}
         <div style={{ marginTop: "32px", paddingTop: "13px", borderTop: "1px solid #E0DAD0", display: "flex", justifyContent: "space-between", alignItems: "center", direction: "rtl" }}>
           <div style={{ fontFamily: "Space Mono, monospace", fontSize: "8.5px", color: "#CCC" }}>
-            +201007835547 · info@solimanx.com
+            +966541807586 · info@solimanx.com
           </div>
           <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "#F0B100", fontWeight: 600 }}>{invoice.number}</div>
         </div>

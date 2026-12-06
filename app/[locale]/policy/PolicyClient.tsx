@@ -171,7 +171,7 @@ export default function PolicyClient({ locale }: { locale: string }) {
                   <h3>{t.ctaTitle}</h3>
                   <p>{t.ctaBody}</p>
                 </div>
-                <a href="https://wa.me/201007835547" target="_blank" rel="noopener noreferrer">
+                <a href="https://wa.me/966541807586" target="_blank" rel="noopener noreferrer">
                   {t.ctaAction}
                   <span aria-hidden>{isRTL ? "←" : "→"}</span>
                 </a>

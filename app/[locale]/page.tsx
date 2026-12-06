@@ -45,11 +45,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      /* Where the business is and who it serves are two different
-         properties. Declaring a Saudi address for a Cairo operation is the
-         kind of thing that gets a listing suppressed, so `address` carries
-         the real location and `areaServed` carries the market. */
-      { "@type": "ProfessionalService", "@id": `${SITE_URL}/#agency`, name: "Solimanx", url: SITE_URL, logo: `${SITE_URL}/icon-512.png`, image: `${SITE_URL}/og.png`, telephone: "+201007835547", email: "mansoor77soliman@gmail.com", priceRange: "$$", hasOfferCatalog: { "@id": `${SITE_URL}/#offers` }, knowsLanguage: ["ar", "en", "fr"], address: { "@type": "PostalAddress", addressLocality: "Cairo", addressCountry: "EG" }, areaServed: [{ "@type": "Country", name: "Saudi Arabia" }, { "@type": "Country", name: "Egypt" }], sameAs: ["https://www.instagram.com/amdesign.ksa/", "https://x.com/am_designing", "https://www.tiktok.com/@amdesigne.sa"] },
+      /* The agency is declared by the market it serves (areaServed). */
+      { "@type": "ProfessionalService", "@id": `${SITE_URL}/#agency`, name: "Solimanx", url: SITE_URL, logo: `${SITE_URL}/icon-512.png`, image: `${SITE_URL}/og.png`, telephone: "+966541807586", email: "mansoor77soliman@gmail.com", priceRange: "$$", hasOfferCatalog: { "@id": `${SITE_URL}/#offers` }, knowsLanguage: ["ar", "en", "fr"], areaServed: [{ "@type": "Country", name: "Saudi Arabia" }, { "@type": "Country", name: "United Arab Emirates" }, { "@type": "Country", name: "Kuwait" }, { "@type": "Country", name: "Qatar" }, { "@type": "Country", name: "Bahrain" }, { "@type": "Country", name: "Oman" }], sameAs: ["https://www.instagram.com/amdesign.ksa/", "https://x.com/am_designing", "https://www.tiktok.com/@amdesigne.sa"] },
       { "@type": "OfferCatalog", "@id": `${SITE_URL}/#offers`, name: lang === "ar" ? "عروض سليمان" : "Solimanx offers", itemListElement: [{ "@type": "Offer", name: lang === "ar" ? "خصم 50% على تصميم متجر سلة أو زد" : "50% off Salla or Zid store design", url: `${SITE_URL}/${lang}`, seller: { "@id": `${SITE_URL}/#agency` }, areaServed: { "@type": "Country", name: "Saudi Arabia" }, itemOffered: { "@type": "Service", name: "Salla and Zid Store Design & Development", provider: { "@id": `${SITE_URL}/#agency` } } }] },
       { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: "Solimanx", publisher: { "@id": `${SITE_URL}/#agency` }, inLanguage: ["ar", "en", "fr"] },
       /* The service list now mirrors the eight tracks the page actually

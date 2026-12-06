@@ -290,9 +290,6 @@ export default function PublicInvoice({ invoice }: { invoice: PublicInvoiceData 
             <div>
               <p className={s.partyLabel}>{T.from[lang]}</p>
               <p className={s.partyName}>{AGENCY_INFO.name}</p>
-              <p className={s.partyDetail}>
-                {lang === "en" ? AGENCY_INFO.addressEn : AGENCY_INFO.address}
-              </p>
               <p className={s.partyDetail} dir="ltr">{AGENCY_INFO.email}</p>
               <p className={s.partyDetail} dir="ltr">{AGENCY_INFO.phone}</p>
             </div>

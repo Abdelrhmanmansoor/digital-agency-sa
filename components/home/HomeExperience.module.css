@@ -810,3 +810,5 @@
   .service, .market, .audit, .tile, .steps li { border-radius: 20px; }
 }
 .ticker { -webkit-mask-image: none; mask-image: none; }
+
+.work { overflow-x: clip; }

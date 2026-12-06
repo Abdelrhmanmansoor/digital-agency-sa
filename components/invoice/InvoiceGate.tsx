@@ -25,7 +25,7 @@ export function InvoiceUnavailable({ reason }: { reason: "not-found" | "disabled
           <br />
           يرجى التواصل معنا للحصول على رابط جديد.
         </p>
-        <a className={s.gateBtn} href="https://wa.me/201007835547" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>
+        <a className={s.gateBtn} href="https://wa.me/966541807586" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>
           تواصل عبر واتساب
         </a>
       </div>

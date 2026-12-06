@@ -58,7 +58,7 @@ export default function ContractDetailPage() {
     if (!contract) return;
     const phone = contract.clientPhone.replace(/\D/g, "");
     const text = encodeURIComponent(
-      `السلام عليكم ${contract.clientName}،\n\nيسعدنا إرسال عقد التعاون رقم ${contract.number} للخدمة: ${contract.serviceTitleAr}.\n\nالمبلغ الإجمالي: ${contract.totalAmount.toFixed(2)} ريال سعودي.\n\n+201007835547`
+      `السلام عليكم ${contract.clientName}،\n\nيسعدنا إرسال عقد التعاون رقم ${contract.number} للخدمة: ${contract.serviceTitleAr}.\n\nالمبلغ الإجمالي: ${contract.totalAmount.toFixed(2)} ريال سعودي.\n\n+966541807586`
     );
     window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
   };

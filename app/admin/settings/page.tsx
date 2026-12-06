@@ -8,7 +8,7 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState({
     siteName: "",
     siteNameEn: "",
-    whatsapp: "+201007835547",
+    whatsapp: "+966541807586",
     email: "info@digitalagency.sa",
     phone: "+966 5X XXX XXXX",
     address: "المملكة العربية السعودية",

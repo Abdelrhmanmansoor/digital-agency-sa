@@ -18,17 +18,17 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, email, phone, subject, message } = body;
 
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: "Name, email, and message are required" }, { status: 400 });
+    if (!name || !message || (!email && !phone)) {
+      return NextResponse.json({ error: "Name, message and a phone or email are required" }, { status: 400 });
     }
 
     // Length limits to prevent large payload injection
-    if (name.length > 100 || email.length > 200 || message.length > 5000) {
+    if (name.length > 100 || (email ?? "").length > 200 || String(phone ?? "").length > 40 || message.length > 5000) {
       return NextResponse.json({ error: "Input too long" }, { status: 400 });
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (email && !emailRegex.test(email)) {
       return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
     }
 

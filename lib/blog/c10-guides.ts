@@ -71,7 +71,7 @@ export const GUIDES: Article[] = [
 
       <h2>هل يمكن الانتقال لاحقًا؟</h2>
       <p>نعم، لكنه مكلف: نقل المنتجات والعملاء والروابط مع الحفاظ على ترتيبك في جوجل يحتاج تخطيطًا. الأفضل أن تختار صحيحًا من البداية.</p>
-      <p>نعمل على المنصتين يوميًا. إذا أردت رأيًا مبنيًا على نشاطك أنت، <a href="https://wa.me/201007835547">تحدث معنا على واتساب</a> — أو ابدأ مباشرة بـ<a href="/ar/store/salla-store-setup">تجهيز متجر سلة</a>.</p>
+      <p>نعمل على المنصتين يوميًا. إذا أردت رأيًا مبنيًا على نشاطك أنت، <a href="https://wa.me/966541807586">تحدث معنا على واتساب</a> — أو ابدأ مباشرة بـ<a href="/ar/store/salla-store-setup">تجهيز متجر سلة</a>.</p>
     `,
     contentEn: `
       <p>An updated 2026 comparison following a wave of updates on both platforms. Figures are as each platform states on its official site (Nov 2026).</p>
@@ -461,7 +461,7 @@ export const GUIDES: Article[] = [
 
       <h2>10. اختبار كامل قبل الإطلاق</h2>
       <p>اشترِ من متجرك بنفسك: من الجوال، بكل وسيلة دفع، حتى وصول الشحنة. هذا الاختبار الوحيد الذي يكشف المشاكل الحقيقية.</p>
-      <p>نجهز متاجر زد وسلة كاملة بنفس هذه المنهجية — <a href="https://wa.me/201007835547">تحدث معنا</a> أو اطلع على <a href="/ar/store/salla-store-setup">نطاق التجهيز الكامل</a>.</p>
+      <p>نجهز متاجر زد وسلة كاملة بنفس هذه المنهجية — <a href="https://wa.me/966541807586">تحدث معنا</a> أو اطلع على <a href="/ar/store/salla-store-setup">نطاق التجهيز الكامل</a>.</p>
     `,
     contentEn: `
       <p>The right order for a Zid store: choose a plan, complete store and merchant data, design the category tree before uploading products, upload products properly, enable every payment method, set shipping zones with two clear options, choose or build a Vitrin theme, add channels (POS, marketplaces, WhatsApp), install tracking, then buy from your own store end to end before launch.</p>
@@ -623,7 +623,7 @@ export const GUIDES: Article[] = [
         <li>اختبر على الجوال دائمًا — كثير من التعديلات تبدو جيدة على الكمبيوتر فقط.</li>
         <li>لا تخفِ عناصر ثقة (السياسات، التقييمات) لأجل الشكل.</li>
       </ul>
-      <p>نقدم تعديلات CSS كخدمة مستقلة — <a href="https://wa.me/201007835547?text=${encodeURIComponent("مرحبًا، أريد الاستفسار عن خدمة: برمجة CSS")}">اطلبها عبر واتساب</a>.</p>
+      <p>نقدم تعديلات CSS كخدمة مستقلة — <a href="https://wa.me/966541807586?text=${encodeURIComponent("مرحبًا، أريد الاستفسار عن خدمة: برمجة CSS")}">اطلبها عبر واتساب</a>.</p>
 
       <h2>المستوى 3: ثيم مخصص على توايلايت</h2>
       <p>ثيمات سلة الحديثة تُبنى بنظام <strong>توايلايت Twilight</strong>. الثيم المخصص يعني بناء الواجهة كاملة حول علامتك: صفحة رئيسية بتجربة مختلفة، وصفحة منتج مصممة لنوع منتجاتك، ومكونات قابلة للتحكم من لوحة سلة.</p>

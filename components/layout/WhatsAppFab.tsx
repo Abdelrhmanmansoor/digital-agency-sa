@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
+import { usePathname } from "next/navigation";
 import { getWhatsAppLink } from "@/lib/utils";
 import styles from "./WhatsAppFab.module.css";
 
@@ -21,18 +22,31 @@ export const WA_PATH =
 export default function WhatsAppFab() {
   const locale = useLocale();
   const t = copy[(locale in copy ? locale : "en") as keyof typeof copy];
+  const pathname = usePathname();
   const [shown, setShown] = useState(false);
+  const [page, setPage] = useState("");
+  /* Only the homepage hero carries its own WhatsApp button; every other
+     page gets the button almost at once. */
+  const isHome = /^\/(ar|en|fr)?\/?$/.test(pathname);
 
   useEffect(() => {
-    const onScroll = () => setShown(window.scrollY > 520);
+    /* The page title tells you which page the conversation started on. */
+    setPage(document.title.split("|")[0].trim());
+  }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setShown(window.scrollY > (isHome ? 520 : 120));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [isHome]);
+
+  const from = { ar: "من صفحة", en: "From page", fr: "Depuis la page" }[(locale in copy ? locale : "en") as keyof typeof copy];
+  const message = page && !isHome ? `${t.hello}\n(${from}: ${page})` : t.hello;
 
   return (
     <a
-      href={getWhatsAppLink(t.hello)}
+      href={getWhatsAppLink(message)}
       target="_blank"
       rel="noopener noreferrer"
       className={styles.fab}

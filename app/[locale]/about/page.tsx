@@ -14,7 +14,7 @@ import { AGENCY_INFO, getWhatsAppLink } from "@/lib/utils";
 const copy = {
   ar: {
     title: "من نحن | استوديو تصميم متاجر سلة وزد | سليمان",
-    description: "استوديو مقره القاهرة يخدم تجار سلة وزد في السعودية والخليج: تصميم وتطوير المتاجر، الهوية، السيو والتسويق. كيف نعمل، وما لا نفعله.",
+    description: "استوديو يخدم تجار سلة وزد في السعودية والخليج: تصميم وتطوير المتاجر، الهوية، السيو والتسويق. كيف نعمل، وما لا نفعله.",
     kicker: "من نحن",
     h1: "استوديو متخصص في متاجر سلة وزد",
     lead: "لا نعمل في كل شيء. نعمل في شيء واحد: أن يبدو المتجر محترمًا، وأن يعمل بلا أخطاء، وأن يأتي بطلبات.",
@@ -41,7 +41,7 @@ const copy = {
       "لا نستخدم محتوى أو صورًا من مواقع أخرى بدون حق.",
     ],
     whereTitle: "أين نعمل",
-    where: "مقرنا القاهرة، ونعمل مع تجار في السعودية والإمارات والكويت وقطر والبحرين وعُمان. نعمل بالعربية والإنجليزية والفرنسية، والدفع بعقد وفاتورة على مراحل.",
+    where: "نعمل مع تجار في السعودية والإمارات والكويت وقطر والبحرين وعُمان. نعمل بالعربية والإنجليزية والفرنسية، والدفع بعقد وفاتورة على مراحل.",
     faqTitle: "أسئلة سريعة",
     faq: [
       ["من ينفذ العمل؟", "الاستوديو يعمل مباشرة معك من أول رسالة إلى التسليم، ولا يمر مشروعك عبر وسطاء."],
@@ -55,7 +55,7 @@ const copy = {
   },
   en: {
     title: "About | A studio for Salla and Zid stores | Solimanx",
-    description: "A Cairo-based studio working with Salla and Zid merchants across Saudi Arabia and the Gulf: store design and build, identity, SEO and marketing. How we work, and what we will not do.",
+    description: "A studio working with Salla and Zid merchants across Saudi Arabia and the Gulf: store design and build, identity, SEO and marketing. How we work, and what we will not do.",
     kicker: "About",
     h1: "A studio that only works on Salla and Zid stores",
     lead: "We do not do everything. We do one thing: make the store look credible, work without faults, and bring orders.",
@@ -82,7 +82,7 @@ const copy = {
       "We do not use copy or images from other sites without the right to use them.",
     ],
     whereTitle: "Where we work",
-    where: "We are based in Cairo and work with merchants in Saudi Arabia, the UAE, Kuwait, Qatar, Bahrain and Oman. We work in Arabic, English and French, and payment runs on a contract and an invoice, in stages.",
+    where: "We work with merchants in Saudi Arabia, the UAE, Kuwait, Qatar, Bahrain and Oman. We work in Arabic, English and French, and payment runs on a contract and an invoice, in stages.",
     faqTitle: "Quick questions",
     faq: [
       ["Who does the work?", "The studio works with you directly, from the first message to handover. Your project does not pass through middlemen."],
@@ -199,7 +199,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </Section>
           <Section>
             <div className={ui.panel}>
-              <SectionHead kicker={ar ? "المقر والأسواق" : "Base and markets"} title={d.whereTitle} lead={`${d.where} ${ar ? AGENCY_INFO.address : AGENCY_INFO.addressEn}`} />
+              <SectionHead kicker={ar ? "الأسواق" : "Markets"} title={d.whereTitle} lead={d.where} />
               <div className={ui.grid}>
                 {d.faq.map(([q, a]) => (
                   <div key={q} className={ui.cardGrey}>

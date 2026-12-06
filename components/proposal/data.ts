@@ -25,6 +25,33 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
+    key: "sadena",
+    name: "سادينا",
+    note: "حناء ومنتجات عناية طبيعية",
+    url: "https://sadena.sa/",
+    domain: "sadena.sa",
+    logo: null,
+    shot: "/proposal/shots/sadena.jpg",
+  },
+  {
+    key: "marent",
+    name: "مارنت",
+    note: "عبايات سعودية",
+    url: "https://marent.sa/",
+    domain: "marent.sa",
+    logo: null,
+    shot: "/proposal/shots/marent.jpg",
+  },
+  {
+    key: "marfaalteeb",
+    name: "مرفأ الطيب",
+    note: "عود وأدهان",
+    url: "https://marfaalteeb.com/",
+    domain: "marfaalteeb.com",
+    logo: null,
+    shot: "/proposal/shots/marfaalteeb.jpg",
+  },
+  {
     key: "shaim",
     name: "شايم للمحاماة",
     note: "محاماة واستشارات قانونية — الرياض",
@@ -368,8 +395,8 @@ export const DOCUMENTS = [
 ];
 
 export const CONTACT = {
-  whatsapp: "+201007835547",
-  whatsappLabel: "+20 100 783 5547",
+  whatsapp: "+966541807586",
+  whatsappLabel: "+966 54 180 7586",
   email: "mansoorsoliman77@gmail.com",
   market: "السعودية · الخليج",
 };
