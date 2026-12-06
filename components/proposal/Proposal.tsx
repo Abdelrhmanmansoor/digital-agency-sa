@@ -582,7 +582,7 @@ export default function Proposal() {
                     className={s.projVisit}
                     href={p.url}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel={p.noSeo ? "nofollow noopener noreferrer" : "noopener noreferrer"}
                   >
                     زيارة الموقع <Ext />
                   </a>

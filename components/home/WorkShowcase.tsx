@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./WorkShowcase.module.css";
 
-export type ShowcaseItem = { key: string; name: string; note: string | null; url: string; domain: string; shot: string; fallback: string | null };
+export type ShowcaseItem = { key: string; name: string; note: string | null; url: string; domain: string; shot: string; fallback: string | null; noSeo?: boolean };
 
 export default function WorkShowcase({ items, lang, visit }: { items: ShowcaseItem[]; lang: string; visit: string }) {
   const [active, setActive] = useState(0);
@@ -68,7 +68,7 @@ export default function WorkShowcase({ items, lang, visit }: { items: ShowcaseIt
               key={p.key}
               href={isActive ? p.url : undefined}
               target={isActive ? "_blank" : undefined}
-              rel="noreferrer"
+              rel={p.noSeo ? "nofollow noopener noreferrer" : "noreferrer"}
               role={isActive ? undefined : "button"}
               tabIndex={isActive ? 0 : -1}
               aria-hidden={!isActive || undefined}
@@ -104,7 +104,7 @@ export default function WorkShowcase({ items, lang, visit }: { items: ShowcaseIt
                   {/* eslint-disable-next-line @next/next/no-img-element -- a live capture of the client's site */}
                   <img
                     src={p.shot}
-                    alt={p.name}
+                    alt={p.noSeo ? "" : p.name}
                     width={1440}
                     height={900}
                     loading={abs <= 1 ? "eager" : "lazy"}
@@ -132,7 +132,7 @@ export default function WorkShowcase({ items, lang, visit }: { items: ShowcaseIt
           <b>{current.name}</b>
           {current.note && <span>{current.note}</span>}
         </div>
-        <a href={current.url} target="_blank" rel="noreferrer" className={styles.visit}>
+        <a href={current.url} target="_blank" rel={current.noSeo ? "nofollow noopener noreferrer" : "noreferrer"} className={styles.visit}>
           {visit} <i aria-hidden>↗</i>
         </a>
       </div>

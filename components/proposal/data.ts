@@ -21,6 +21,8 @@ export type Project = {
   shot: string | null;
   /** الشعار مرسوم بلون فاتح ويحتاج خلفية داكنة داخل حاوية الشعار */
   logoOnDark?: boolean;
+  /** يُعرض ضمن الأعمال فقط: رابطه nofollow، ولا يدخل أي بيانات منظمة أو وصف للسيو */
+  noSeo?: boolean;
 };
 
 export const PROJECTS: Project[] = [
@@ -32,6 +34,16 @@ export const PROJECTS: Project[] = [
     domain: "sadena.sa",
     logo: null,
     shot: "/proposal/shots/sadena.jpg",
+  },
+  {
+    key: "waggy",
+    name: "واجي",
+    note: "مستلزمات الحيوانات الأليفة",
+    url: "https://waggy.sa/",
+    domain: "waggy.sa",
+    logo: null,
+    shot: "/proposal/shots/waggy.jpg",
+    noSeo: true,
   },
   {
     key: "marent",

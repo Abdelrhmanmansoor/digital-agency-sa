@@ -314,7 +314,7 @@ const LAW_LINKS = [
 
 const SECONDARY = ["product-import", "store-seo", "ai-product-photography", "landing-page-funnel", "custom-app-development", "automation-workflows", "social-media-management"];
 
-const WORK = ["sadena", "marent", "marfaalteeb", "oud1scent", "tafasil", "rikaz", "jogh", "essence", "lelast", "haraer", "jilanoud", "serdababaya"]
+const WORK = ["sadena", "waggy", "marent", "marfaalteeb", "oud1scent", "tafasil", "rikaz", "jogh", "essence", "lelast", "haraer", "jilanoud", "serdababaya"]
   .map((key) => PROJECTS.find((p) => p.key === key))
   .filter((p): p is (typeof PROJECTS)[number] => Boolean(p));
 
@@ -615,7 +615,7 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
           <WorkShowcase
             lang={lang}
             visit={t.visit}
-            items={WORK.map((p) => ({ key: p.key, name: p.name, note: p.note, url: p.url, domain: p.domain, shot: liveShot(p), fallback: p.shot }))}
+            items={WORK.map((p) => ({ key: p.key, name: p.name, note: p.note, url: p.url, domain: p.domain, shot: liveShot(p), fallback: p.shot, noSeo: p.noSeo }))}
           />
         </div>
       </section>
