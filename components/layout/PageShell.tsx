@@ -119,3 +119,19 @@ export function SectionHead({
 }
 
 export { styles as shellStyles };
+
+/* Class names for pages that compose cards themselves. */
+export const ui = {
+  grid: styles.grid,
+  grid2: `${styles.grid} ${styles.grid2}`,
+  card: styles.card,
+  cardGrey: `${styles.card} ${styles.cardGrey}`,
+  cardArrow: styles.cardArrow,
+  num: styles.num,
+  groupHead: styles.groupHead,
+  linkRow: styles.linkRow,
+  pillLink: styles.pillLink,
+  panel: styles.panel,
+  cta: styles.cta,
+  ctaActions: styles.ctaActions,
+};

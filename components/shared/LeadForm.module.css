@@ -1,18 +1,40 @@
-.form { position: relative; display: grid; gap: 14px; background: #fff; border: 1px solid #e6e2d8; padding: 24px; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-@media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
-.field { display: grid; gap: 6px; font-size: 14px; color: #2a2922; }
-.field span { font-weight: 600; }
-.field input, .field select, .field textarea {
-  width: 100%; border: 1px solid #d4cfc2; background: #fbfaf7; padding: 12px 14px;
-  font: inherit; color: #0b0c0e; border-radius: 0;
+.form {
+  position: relative; display: grid; gap: 18px;
+  max-width: 860px; margin-inline: auto;
+  background: #fff; border: 1px solid rgba(11, 12, 14, 0.06); border-radius: 28px;
+  padding: clamp(22px, 4vw, 44px);
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04), 0 24px 60px -34px rgba(11, 12, 14, 0.3);
 }
-.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #f2b705; outline-offset: 1px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+.field { display: grid; gap: 8px; font-size: 14px; color: #2a2922; }
+.field span { font-weight: 600; font-size: 13.5px; }
+.field input, .field select, .field textarea {
+  width: 100%; border: 1px solid transparent; background: #f4f2ec; padding: 14px 16px;
+  font: inherit; color: #0b0c0e; border-radius: 14px;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #6e6a61 50%), linear-gradient(135deg, #6e6a61 50%, transparent 50%); background-position: 18px 50%, 23px 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+:global([dir="ltr"]) .field select { background-position: calc(100% - 23px) 50%, calc(100% - 18px) 50%; }
+.field textarea { min-height: 130px; resize: vertical; }
+.field input:hover, .field select:hover, .field textarea:hover { background-color: #efece4; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; background-color: #fff; border-color: #0b0c0e; box-shadow: 0 0 0 4px rgba(242, 183, 5, 0.25);
+}
 .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; pointer-events: none; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.submit { background: #0b0c0e; color: #fff; border: 0; padding: 14px 28px; font: inherit; font-weight: 600; cursor: pointer; }
-.submit:disabled { opacity: .6; cursor: wait; }
-.wa { color: #0b0c0e; font-weight: 600; text-decoration: underline; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 4px; }
+.submit {
+  background: #0b0c0e; color: #fff; border: 0; padding: 15px 30px; border-radius: 999px;
+  font: inherit; font-weight: 700; cursor: pointer; transition: transform 0.2s, background 0.2s;
+}
+.submit:hover { background: #24252a; transform: translateY(-1px); }
+.submit:disabled { opacity: .6; cursor: wait; transform: none; }
+.wa {
+  display: inline-flex; align-items: center; padding: 14px 22px; border-radius: 999px;
+  border: 1px solid #e6e2d8; color: #0b0c0e; font-weight: 600; text-decoration: none;
+  transition: border-color 0.2s;
+}
+.wa:hover { border-color: #0b0c0e; }
 .note { font-size: 13px; color: #6e6a61; margin: 0; }
-.ok { background: #f1f8f3; border: 1px solid #b9dcc4; padding: 14px; color: #1d5a33; }
-.err { background: #fdf2f2; border: 1px solid #efc1c1; padding: 14px; color: #8a1f1f; }
+.ok { background: #f1f8f3; border: 1px solid #b9dcc4; border-radius: 14px; padding: 14px 16px; color: #1d5a33; }
+.err { background: #fdf2f2; border: 1px solid #efc1c1; border-radius: 14px; padding: 14px 16px; color: #8a1f1f; }

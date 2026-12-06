@@ -11,6 +11,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HOME_FAQ } from "@/lib/home-faq";
+import { STORE_PAY } from "@/lib/payments";
 import { PRODUCTS } from "@/lib/store-data";
 import { PROJECTS, RESULTS, liveShot } from "@/components/proposal/data";
 import { getWhatsAppLink } from "@/lib/utils";
@@ -18,7 +19,6 @@ import { SERVICE_CATEGORIES } from "@/lib/categories";
 import { MARKETS } from "@/lib/markets";
 import HomeFaq from "./HomeFaq";
 import CategorySlider from "./CategorySlider";
-import Principles from "./Principles";
 import AiPortfolio from "./AiPortfolio";
 import { homeFeed } from "@/lib/ai-portfolio";
 import styles from "./HomeExperience.module.css";
@@ -299,13 +299,6 @@ const FLAGSHIP = [
 
 /* What a handed-over store is already wired to. Payment marks are the
    site's own files; carriers and tools are set as words, not borrowed logos. */
-const PAY_LOGOS = [
-  { name: "mada", src: "/payments/mada.svg" },
-  { name: "Visa", src: "/payments/visa.svg" },
-  { name: "Mastercard", src: "/payments/mastercard.svg" },
-  { name: "Apple Pay", src: "/payments/applepay.svg" },
-  { name: "STC Pay", src: "/payments/pm-stc-pay.png" },
-];
 const CARRIERS = ["SMSA", "Aramex", "J&T", "SPL", "RedBox"];
 const TRACKING = ["GA4", "Meta Pixel", "Snap Pixel", "TikTok Pixel", "Merchant Center"];
 
@@ -320,7 +313,7 @@ const LAW_LINKS = [
 
 const SECONDARY = ["product-import", "store-seo", "ai-product-photography", "landing-page-funnel", "custom-app-development", "automation-workflows", "social-media-management"];
 
-const WORK = ["oud1scent", "tafasil", "rikaz", "jogh", "essence", "lelast", "haraer", "jilanoud", "tooz"]
+const WORK = ["oud1scent", "tafasil", "rikaz", "jogh", "essence", "lelast", "haraer", "jilanoud", "serdababaya"]
   .map((key) => PROJECTS.find((p) => p.key === key))
   .filter((p): p is (typeof PROJECTS)[number] => Boolean(p));
 
@@ -470,9 +463,6 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
         </div>
       </section>
 
-      {/* ═══ PRINCIPLES — the verses the work answers to ═══ */}
-      <Principles lang={lang} />
-
       {/* ═══ SERVICES ═══ */}
       <section id="services" className={styles.section} data-own-spacing>
         <div className={styles.shell}>
@@ -560,9 +550,10 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
               <span className={styles.tileLabel}>{t.readyPay[0]}</span>
               <p>{t.readyPay[1]}</p>
               <div className={styles.payRow}>
-                {PAY_LOGOS.map((l) => (
+                {STORE_PAY.map((l) => (
                   <span key={l.name}>
-                    <Image src={l.src} alt={l.name} width={56} height={22} />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={l.src} alt={l.name} style={{ height: l.h }} loading="lazy" />
                   </span>
                 ))}
               </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteShell from "@/components/layout/SiteShell";
-import { PageShell, PageHero, Section } from "@/components/layout/PageShell";
+import { PageShell, PageHero, Section, SectionHead, ui } from "@/components/layout/PageShell";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 import { AGENCY_INFO, getWhatsAppLink } from "@/lib/utils";
 
@@ -154,8 +154,8 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteShell>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <PageShell>
           <PageHero
             kicker={d.kicker}
@@ -164,62 +164,63 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             crumbs={[{ label: d.crumbs[0], href: `/${locale}` }, { label: d.crumbs[1] }]}
           />
           <Section tone="surface">
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.whatTitle}</h2>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
-              {d.what.map((x) => (
-                <li key={x} style={{ display: "flex", gap: 10, fontSize: 15, lineHeight: 1.85 }}>
-                  <span aria-hidden style={{ color: "#8A6400" }}>◆</span>
-                  <span>{x}</span>
+            <SectionHead kicker={d.kicker} title={d.whatTitle} />
+            <ul className={ui.grid2}>
+              {d.what.map((x, i) => (
+                <li key={x} className={ui.card}>
+                  <span className={ui.num}>{String(i + 1).padStart(2, "0")}</span>
+                  <p style={{ color: "inherit", fontSize: 15 }}>{x}</p>
                 </li>
               ))}
             </ul>
           </Section>
           <Section>
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.howTitle}</h2>
-            <ol style={{ paddingInlineStart: 20, display: "grid", gap: 14, lineHeight: 1.85 }}>
-              {d.how.map(([head, body]) => (
-                <li key={head}>
-                  <strong>{head}.</strong> {body}
+            <SectionHead kicker={ar ? "طريقة العمل" : "Process"} title={d.howTitle} />
+            <ol className={ui.grid}>
+              {d.how.map(([head, body], i) => (
+                <li key={head} className={ui.cardGrey}>
+                  <span className={ui.num}>{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{head}</h3>
+                  <p>{body}</p>
                 </li>
               ))}
             </ol>
           </Section>
           <Section tone="surface">
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.noTitle}</h2>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
+            <SectionHead kicker={ar ? "حدودنا" : "Our limits"} title={d.noTitle} />
+            <ul className={ui.grid2}>
               {d.no.map((x) => (
-                <li key={x} style={{ display: "flex", gap: 10, fontSize: 15, lineHeight: 1.85 }}>
-                  <span aria-hidden style={{ color: "#B4451F" }}>✕</span>
-                  <span>{x}</span>
+                <li key={x} className={ui.card} style={{ flexDirection: "row", alignItems: "flex-start", gap: 14 }}>
+                  <span aria-hidden style={{ flex: "none", width: 28, height: 28, borderRadius: "50%", display: "grid", placeItems: "center", background: "#FBEDE7", color: "#B4451F", fontSize: 12 }}>✕</span>
+                  <p style={{ color: "inherit", fontSize: 15 }}>{x}</p>
                 </li>
               ))}
             </ul>
           </Section>
           <Section>
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.whereTitle}</h2>
-            <p style={{ fontSize: 15, lineHeight: 1.9, maxWidth: 720 }}>{d.where}</p>
-            <p style={{ marginTop: 8, fontSize: 14, color: "#6e6a61" }}>{ar ? AGENCY_INFO.address : AGENCY_INFO.addressEn}</p>
-          </Section>
-          <Section tone="surface">
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.faqTitle}</h2>
-            <div style={{ display: "grid", gap: 18 }}>
-              {d.faq.map(([q, a]) => (
-                <div key={q}>
-                  <h3 style={{ fontSize: 16, margin: "0 0 6px" }}>{q}</h3>
-                  <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.85, color: "#4a463f" }}>{a}</p>
-                </div>
-              ))}
+            <div className={ui.panel}>
+              <SectionHead kicker={ar ? "المقر والأسواق" : "Base and markets"} title={d.whereTitle} lead={`${d.where} ${ar ? AGENCY_INFO.address : AGENCY_INFO.addressEn}`} />
+              <div className={ui.grid}>
+                {d.faq.map(([q, a]) => (
+                  <div key={q} className={ui.cardGrey}>
+                    <h3>{q}</h3>
+                    <p>{a}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </Section>
-          <Section>
-            <p style={{ margin: 0 }}>
-              <a href={getWhatsAppLink(d.msg)} target="_blank" rel="noopener noreferrer" className="btn-gold">{d.cta}</a>
-            </p>
-            <p style={{ marginTop: 16, fontSize: 14 }}>
-              <Link href={`/${locale}/services`} style={{ textDecoration: "underline" }}>{d.services}</Link>
-              {" · "}
-              <Link href={`/${locale}/contact`} style={{ textDecoration: "underline" }}>{d.contact}</Link>
-            </p>
+          <Section tight>
+            <div className={ui.cta}>
+              <div>
+                <h2>{ar ? "جاهز نبدأ؟" : "Ready to start?"}</h2>
+                <p>{d.lead}</p>
+              </div>
+              <div className={ui.ctaActions}>
+                <a href={getWhatsAppLink(d.msg)} target="_blank" rel="noopener noreferrer" className="btn-gold">{d.cta}</a>
+                <Link href={`/${locale}/services`} className={ui.pillLink}>{d.services}</Link>
+              </div>
+            </div>
           </Section>
         </PageShell>
       </SiteShell>

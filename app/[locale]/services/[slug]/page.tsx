@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteShell from "@/components/layout/SiteShell";
-import { PageShell, PageHero, Section } from "@/components/layout/PageShell";
+import { PageShell, PageHero, Section, SectionHead, ui } from "@/components/layout/PageShell";
 import { CATALOG, CATALOG_CATEGORIES, type CatalogService } from "@/lib/services-catalog";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 import { getWhatsAppLink } from "@/lib/utils";
@@ -141,51 +141,54 @@ export default async function CatalogServicePage({ params }: Props) {
             ]}
           />
           <Section tone="surface">
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{t.get}</h2>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12 }}>
-              {deliverables.map((d) => (
-                <li key={d} style={{ display: "flex", gap: 10, fontSize: 15, lineHeight: 1.8 }}>
-                  <span aria-hidden style={{ color: "#8A6400" }}>◆</span>
-                  <span>{d}</span>
-                </li>
-              ))}
-            </ul>
-            <p style={{ marginTop: 22, fontSize: 15, lineHeight: 1.85, color: "#4a463f" }}>
-              <strong>{t.who}: </strong>
-              {ar ? s.forAr : s.forEn}
-            </p>
+            <div className={ui.panel}>
+              <SectionHead kicker={ar ? "النطاق" : "Scope"} title={t.get} lead={`${t.who}: ${ar ? s.forAr : s.forEn}`} />
+              <ul className={ui.grid}>
+                {deliverables.map((d, i) => (
+                  <li key={d} className={ui.cardGrey}>
+                    <span className={ui.num}>{String(i + 1).padStart(2, "0")}</span>
+                    <h3>{d}</h3>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </Section>
           <Section>
-            <h2 style={{ fontSize: 24, marginTop: 0 }}>{t.how}</h2>
-            <ol style={{ paddingInlineStart: 20, display: "grid", gap: 12, lineHeight: 1.8 }}>
-              {t.steps.map(([step, body]) => (
-                <li key={step}>
-                  <strong>{step}.</strong> {body}
+            <SectionHead kicker={ar ? "طريقة العمل" : "Process"} title={t.how} />
+            <ol className={ui.grid}>
+              {t.steps.map(([step, body], i) => (
+                <li key={step} className={ui.card}>
+                  <span className={ui.num}>{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{step}</h3>
+                  <p>{body}</p>
                 </li>
               ))}
             </ol>
-            <p style={{ marginTop: 26 }}>
-              <a href={getWhatsAppLink(t.msg(name))} target="_blank" rel="noopener noreferrer" className="btn-gold">
-                {t.cta}
-              </a>
-            </p>
-            <p style={{ marginTop: 12, fontSize: 14, lineHeight: 1.8, color: "#6e6a61" }}>{t.ctaNote}</p>
-            <p style={{ marginTop: 18, fontSize: 14 }}>
-              <Link href={`/${locale}/salla-store-cost`} style={{ textDecoration: "underline" }}>{t.cost}</Link>
-              {" · "}
-              <Link href={`/${locale}/contact`} style={{ textDecoration: "underline" }}>{t.contact}</Link>
-            </p>
+            <div className={ui.cta} style={{ marginTop: 40 }}>
+              <div>
+                <h2>{ar ? "جاهز نبدأ؟" : "Ready to start?"}</h2>
+                <p>{t.ctaNote}</p>
+              </div>
+              <div className={ui.ctaActions}>
+                <a href={getWhatsAppLink(t.msg(name))} target="_blank" rel="noopener noreferrer" className="btn-gold">
+                  {t.cta}
+                </a>
+                <Link href={`/${locale}/salla-store-cost`} className={ui.pillLink}>{t.cost}</Link>
+                <Link href={`/${locale}/contact`} className={ui.pillLink}>{t.contact}</Link>
+              </div>
+            </div>
           </Section>
           {related.length > 0 && (
             <Section tone="surface">
-              <h2 style={{ fontSize: 22, marginTop: 0 }}>{t.related}</h2>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}>
+              <SectionHead kicker={ar ? "قد يهمك" : "Related"} title={t.related} />
+              <ul className={ui.grid}>
                 {related.map((r) => (
-                  <li key={r.slug} style={{ border: "1px solid #e6e2d8", background: "#fff", padding: 18 }}>
-                    <h3 style={{ fontSize: 16, margin: "0 0 6px" }}>
+                  <li key={r.slug} className={ui.card}>
+                    <h3>
                       <Link href={`/${locale}/services/${r.slug}`}>{ar ? r.ar : r.en}</Link>
                     </h3>
-                    <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, color: "#6e6a61" }}>{ar ? r.promiseAr : r.promiseEn}</p>
+                    <p>{ar ? r.promiseAr : r.promiseEn}</p>
+                    <span className={ui.cardArrow} aria-hidden>{ar ? "←" : "→"}</span>
                   </li>
                 ))}
               </ul>

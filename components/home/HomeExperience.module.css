@@ -421,13 +421,14 @@
 .payRow span {
   display: grid;
   place-items: center;
-  width: 72px;
+  min-width: 68px;
+  padding: 0 12px;
   height: 44px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: #fff;
 }
-.payRow img { max-width: 52px; max-height: 22px; width: auto; height: auto; object-fit: contain; }
+.payRow img { width: auto; max-width: 72px; object-fit: contain; display: block; }
 
 /* ═════════ CLOSING CTA ═════════ */
 .closing { padding-block: 0 clamp(72px, 10vw, 120px); }
@@ -677,3 +678,135 @@
 [dir="rtl"] .workShot::before { box-shadow: -14px 0 0 #febc2e, -28px 0 0 #28c840; }
 .workShot img { border-radius: 0; }
 .workCard:hover .workShot { box-shadow: 0 44px 80px -36px rgba(11, 12, 14, 0.6); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN PASS — Framer-style surfaces. One rhythm for every section: pill
+   kickers, balanced headings at a calmer size, soft cards with no hard
+   hairlines, and tighter vertical spacing so the page reads as one flow.
+═══════════════════════════════════════════════════════════════════════════ */
+.section { padding-block: clamp(64px, 8vw, 104px); }
+.work, .readyWrap, .faq, .ticker { border-top: 0; }
+
+.kicker {
+  gap: 8px;
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgba(11, 12, 14, 0.08);
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+[dir="rtl"] .kicker { padding: 6px 12px 6px 14px; }
+.kicker::before { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); }
+.night .kicker, .lawCard .kicker { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: none; }
+
+.head h2, .headSplit h2, .faqGrid h2 {
+  margin-top: 14px;
+  font-size: clamp(28px, 3.6vw, 46px);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.headSplit { gap: 16px 56px; }
+.headSplit > p { font-size: 15.5px; }
+
+/* Soft cards */
+.service, .market, .audit {
+  background: #fff;
+  border: 1px solid rgba(11, 12, 14, 0.06);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.03), 0 18px 40px -28px rgba(11, 12, 14, 0.18);
+}
+.service:first-child { border-color: var(--yellow); box-shadow: 0 0 0 1px var(--yellow), 0 24px 48px -28px rgba(242, 183, 5, 0.45); }
+.serviceTop { border-bottom-color: rgba(11, 12, 14, 0.06); }
+.serviceNum {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg-card2);
+  color: var(--ink);
+  font-size: 12px;
+}
+.serviceDays { padding: 4px 10px; border-radius: 999px; background: var(--yellow-tint); }
+.secondary { border-top: 0; padding-top: 0; }
+.secondary a { background: #fff; border-color: rgba(11, 12, 14, 0.1); }
+
+/* Ready-to-sell bento: soft grey tiles, the instalment tile in ink */
+.tile { background: var(--bg-card2); border: 0; border-radius: 24px; }
+.tile.tileBnpl { background: #0b0c0e; color: #fff; }
+.tileBnpl > p { color: rgba(255, 255, 255, 0.7); }
+.tileBnpl .tileLabel { color: var(--yellow); }
+.tileBig strong { font-size: clamp(64px, 7vw, 104px); }
+.tileLabel {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.tileBnpl .tileLabel { background: rgba(242, 183, 5, 0.14); }
+.chips span { background: #fff; border-color: transparent; }
+.tileBnpl .chips span { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); }
+.payRow span { border-color: transparent; border-radius: 12px; }
+
+/* Ticker: a quiet band, not a billboard */
+.ticker { padding-block: clamp(18px, 2.4vw, 28px); background: #0b0c0e; }
+.tickerRow span { font-size: clamp(22px, 2.8vw, 36px); font-weight: 600; color: #fff; }
+.tickerRow .tickerOutline { color: rgba(255, 255, 255, 0.4); -webkit-text-stroke: 0; }
+
+/* Work: framed cards */
+.workGrid { gap: 22px; }
+.workShot { border-radius: 18px; }
+.workMeta { padding-top: 12px; }
+
+/* Markets */
+.marketCode {
+  justify-self: start;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--bg-card2);
+  color: var(--ink);
+}
+.market em { border-top-color: rgba(11, 12, 14, 0.06); }
+
+/* Process: numbered cards */
+.steps { gap: 14px; }
+.steps li {
+  padding: 26px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--bg-card2);
+}
+.steps span {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--yellow);
+}
+.audit { margin-top: 20px; }
+
+/* Statement + logos */
+.statement h2 { font-weight: 700; }
+.logos { border-color: rgba(11, 12, 14, 0.06); }
+
+/* FAQ */
+.faqList { border-top-color: rgba(11, 12, 14, 0.1); }
+.faqItem { border-bottom-color: rgba(11, 12, 14, 0.1); }
+
+/* Night stats: lighter weight numbers */
+.night .stats strong { font-weight: 700; }
+
+@media (max-width: 760px) {
+  .service, .market, .audit, .tile, .steps li { border-radius: 20px; }
+}
+.ticker { -webkit-mask-image: none; mask-image: none; }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteShell from "@/components/layout/SiteShell";
-import { PageShell, PageHero, Section } from "@/components/layout/PageShell";
+import { PageHero, PageShell, Section, SectionHead, ui } from "@/components/layout/PageShell";
 import { PRODUCTS } from "@/lib/store-data";
 import { CATALOG, CATALOG_CATEGORIES } from "@/lib/services-catalog";
 import { SITE_URL, hreflangMap } from "@/lib/site";
@@ -73,48 +73,49 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
           crumbs={[{ label: d.crumbs[0], href: `/${locale}` }, { label: d.crumbs[1] }]}
         />
         <Section tone="surface">
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>
+          <ul className={ui.grid}>
             {items.map((p) => (
-              <li key={p.slug} style={{ border: "1px solid #e6e2d8", padding: 20, background: "#fff" }}>
-                <h2 style={{ fontSize: 18, margin: "0 0 8px" }}>
+              <li key={p.slug} className={ui.card}>
+                <h2>
                   <Link href={`/${locale}/store/${p.slug}`}>{ar ? p.nameAr : p.nameEn}</Link>
                 </h2>
-                <p style={{ margin: 0, color: "#6e6a61", fontSize: 14, lineHeight: 1.7 }}>{ar ? p.shortDescAr : p.shortDescEn}</p>
+                <p>{ar ? p.shortDescAr : p.shortDescEn}</p>
+                <span className={ui.cardArrow} aria-hidden>{ar ? "←" : "→"}</span>
               </li>
             ))}
           </ul>
-          <p style={{ marginTop: 28 }}>
-            <Link href={`/${locale}/contact`} style={{ fontWeight: 600, textDecoration: "underline" }}>{d.cta}</Link>
-            {" · "}
-            <Link href={`/${locale}/salla-store-cost`} style={{ textDecoration: "underline" }}>{d.cost}</Link>
-          </p>
+          <div className={ui.linkRow}>
+            <Link href={`/${locale}/contact`} className={ui.pillLink}>{d.cta}</Link>
+            <Link href={`/${locale}/salla-store-cost`} className={ui.pillLink}>{d.cost}</Link>
+          </div>
+        </Section>
+
+        <Section>
+          <SectionHead kicker={ar ? "الدليل" : "Catalog"} title={d.catalogTitle} lead={d.catalogLead} />
+          {CATALOG_CATEGORIES.map((cat) => {
+            const catItems = CATALOG.filter((x) => x.cat === cat.id);
+            if (!catItems.length) return null;
+            return (
+              <div key={cat.id}>
+                <div className={ui.groupHead}>
+                  <h3>{ar ? cat.ar : cat.en}</h3>
+                  <p>{ar ? cat.blurbAr : cat.blurbEn}</p>
+                </div>
+                <ul className={ui.grid2}>
+                  {catItems.map((x) => (
+                    <li key={x.slug} className={ui.cardGrey}>
+                      <h4>
+                        <Link href={`/${locale}/services/${x.slug}`}>{ar ? x.ar : x.en}</Link>
+                      </h4>
+                      <p>{ar ? x.promiseAr : x.promiseEn}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </Section>
       </PageShell>
-
-      <Section>
-        <h2 style={{ fontSize: 28, marginTop: 0 }}>{d.catalogTitle}</h2>
-        <p style={{ maxWidth: 720, lineHeight: 1.85, color: "#4a463f" }}>{d.catalogLead}</p>
-        {CATALOG_CATEGORIES.map((cat) => {
-          const catItems = CATALOG.filter((x) => x.cat === cat.id);
-          if (!catItems.length) return null;
-          return (
-            <div key={cat.id} style={{ marginTop: 40 }}>
-              <h3 style={{ fontSize: 20, margin: "0 0 6px" }}>{ar ? cat.ar : cat.en}</h3>
-              <p style={{ margin: "0 0 16px", fontSize: 14, lineHeight: 1.7, color: "#6e6a61" }}>{ar ? cat.blurbAr : cat.blurbEn}</p>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
-                {catItems.map((x) => (
-                  <li key={x.slug} style={{ border: "1px solid #e6e2d8", background: "#fff", padding: 18 }}>
-                    <h4 style={{ fontSize: 16, margin: "0 0 6px" }}>
-                      <Link href={`/${locale}/services/${x.slug}`}>{ar ? x.ar : x.en}</Link>
-                    </h4>
-                    <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, color: "#6e6a61" }}>{ar ? x.promiseAr : x.promiseEn}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-      </Section>
     </SiteShell>
   );
 }

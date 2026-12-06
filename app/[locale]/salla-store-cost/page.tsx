@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteShell from "@/components/layout/SiteShell";
-import { PageShell, PageHero, Section } from "@/components/layout/PageShell";
+import { PageShell, PageHero, Section, SectionHead, ui } from "@/components/layout/PageShell";
 import LeadForm from "@/components/shared/LeadForm";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 
@@ -94,24 +94,33 @@ export default async function CostGuidePage({ params }: { params: Promise<{ loca
           crumbs={[{ label: d.crumbs[0], href: `/${locale}` }, { label: d.crumbs[1] }]}
         />
         <Section tone="surface">
-          <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.factorsTitle}</h2>
-          <ol style={{ paddingInlineStart: 22, display: "grid", gap: 14, lineHeight: 1.8 }}>
-            {d.factors.map(([t, x]) => (
-              <li key={t}><strong>{t}.</strong> {x}</li>
+          <SectionHead kicker={locale === "ar" ? "عوامل السعر" : "Price factors"} title={d.factorsTitle} />
+          <ol className={ui.grid}>
+            {d.factors.map(([t, x], i) => (
+              <li key={t} className={ui.cardGrey}>
+                <span className={ui.num}>{String(i + 1).padStart(2, "0")}</span>
+                <h3>{t}</h3>
+                <p>{x}</p>
+              </li>
             ))}
           </ol>
-          <p><Link href={`/${locale}/store`} style={{ fontWeight: 600, textDecoration: "underline" }}>{d.priceCta}</Link></p>
+          <div className={ui.linkRow}>
+            <Link href={`/${locale}/store`} className={ui.pillLink}>{d.priceCta} <span aria-hidden>{locale === "ar" ? "←" : "→"}</span></Link>
+          </div>
         </Section>
         <Section>
-          <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.faqTitle}</h2>
-          <div style={{ display: "grid", gap: 16 }}>
+          <SectionHead kicker={locale === "ar" ? "أسئلة شائعة" : "FAQ"} title={d.faqTitle} />
+          <div className={ui.grid2}>
             {d.faq.map(([q, a]) => (
-              <div key={q}><h3 style={{ fontSize: 17, margin: "0 0 6px" }}>{q}</h3><p style={{ margin: 0, lineHeight: 1.8 }}>{a}</p></div>
+              <div key={q} className={ui.card}>
+                <h3>{q}</h3>
+                <p>{a}</p>
+              </div>
             ))}
           </div>
         </Section>
         <Section tone="surface">
-          <h2 style={{ fontSize: 24, marginTop: 0 }}>{d.formTitle}</h2>
+          <SectionHead kicker={locale === "ar" ? "عرض سعر" : "Get a quote"} title={d.formTitle} centered />
           <LeadForm locale={locale} source="cost-guide" />
         </Section>
       </PageShell>
