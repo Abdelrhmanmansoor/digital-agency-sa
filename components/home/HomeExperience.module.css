@@ -643,3 +643,27 @@
   text-decoration: none;
 }
 .lawGhost:hover { border-color: #fff; }
+
+/* Work cards read as live browser windows */
+.workShot {
+  position: relative;
+  padding-top: 30px;
+  background: #15171b;
+  border-color: #15171b;
+  box-shadow: 0 30px 60px -36px rgba(11, 12, 14, 0.45);
+  transition: box-shadow 0.5s var(--ease-out-expo);
+}
+.workShot::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  inset-inline-start: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 14px 0 0 #febc2e, 28px 0 0 #28c840;
+}
+[dir="rtl"] .workShot::before { box-shadow: -14px 0 0 #febc2e, -28px 0 0 #28c840; }
+.workShot img { border-radius: 0; }
+.workCard:hover .workShot { box-shadow: 0 44px 80px -36px rgba(11, 12, 14, 0.6); }

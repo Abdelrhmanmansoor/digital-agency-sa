@@ -19,6 +19,7 @@ import { MARKETS } from "@/lib/markets";
 import HomeFaq from "./HomeFaq";
 import CategorySlider from "./CategorySlider";
 import Principles from "./Principles";
+import AiPortfolio from "./AiPortfolio";
 import styles from "./HomeExperience.module.css";
 
 type Lang = "ar" | "en" | "fr";
@@ -44,7 +45,7 @@ const copy = {
     title: ["متاجر تبيع،", "وعلامات لا تُنسى"],
     intro: "نصمم ونبني متاجر سلة وزد وهويات العلامات بعناية التفاصيل التي تمنح عميلك الثقة ليكمل الطلب.",
     primary: "ابدأ على واتساب",
-    secondary: "تصفّح المنتجات",
+    secondary: "شاهد بورتفوليو AI",
     builtOn: "نبني على",
     statement: "أكثر من 300 مشروع لعلامات سعودية وخليجية — بعقد وفاتورة ودعم بعد التسليم.",
     statementSide: "نختصر عليك الطريق: سعر معلن، مدة معلنة، وتواصل مباشر مع من ينفّذ.",
@@ -120,7 +121,7 @@ const copy = {
     title: ["Stores that sell,", "brands that stay"],
     intro: "We design and build Salla and Zid stores and brand identities with the kind of detail that gives your customer the confidence to complete the order.",
     primary: "Start on WhatsApp",
-    secondary: "Browse products",
+    secondary: "See the AI portfolio",
     builtOn: "We build on",
     statement: "300+ projects for Saudi and Gulf brands — each with a contract, an invoice and support after handover.",
     statementSide: "The short route: a published price, a published timeline, and a direct line to the people doing the work.",
@@ -196,7 +197,7 @@ const copy = {
     title: ["Des boutiques qui vendent,", "des marques qui restent"],
     intro: "Nous concevons des boutiques Salla et Zid et des identités de marque avec le soin du détail qui donne au client la confiance de commander.",
     primary: "Démarrer sur WhatsApp",
-    secondary: "Voir les produits",
+    secondary: "Voir le portfolio IA",
     builtOn: "Nous construisons sur",
     statement: "Plus de 300 projets pour des marques saoudiennes et du Golfe — avec contrat, facture et support après livraison.",
     statementSide: "Le chemin court : un prix affiché, un délai affiché, et un contact direct avec ceux qui réalisent.",
@@ -397,9 +398,9 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
                 <span className={styles.dot} aria-hidden />
                 {t.primary}
               </a>
-              <Link href={`/${lang}/store`} className="btn-secondary">
-                {t.secondary}
-              </Link>
+              <a href="#ai-portfolio" className="btn-secondary">
+                {t.secondary} <span aria-hidden>↓</span>
+              </a>
             </div>
             <ul className={styles.trust}>
               {t.trust.map((item) => (
@@ -417,6 +418,9 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
           </div>
         </div>
       </section>
+
+      {/* ═══ AI PORTFOLIO — the work leads the page ═══ */}
+      <AiPortfolio lang={lang} />
 
       <section className={styles.statementWrap} data-own-spacing>
         <div className={`${styles.shell} ${styles.statement}`}>
