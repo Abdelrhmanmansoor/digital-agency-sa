@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import { PAY_MARKS } from "@/lib/payments";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
@@ -22,7 +20,6 @@ const copy = {
     solutions: "حلول ومنتجات",
     markets: "أسواق الخليج",
     lawyers: "للمحامين",
-    pay: "طرق الدفع المتاحة",
     contact: "تواصل",
     phone: "واتساب",
     email: "البريد",
@@ -42,7 +39,6 @@ const copy = {
     solutions: "Solutions & products",
     markets: "Gulf markets",
     lawyers: "For law firms",
-    pay: "Ways to pay",
     contact: "Contact",
     phone: "WhatsApp",
     email: "Email",
@@ -62,7 +58,6 @@ const copy = {
     solutions: "Solutions & produits",
     markets: "Marchés du Golfe",
     lawyers: "Cabinets d’avocats",
-    pay: "Moyens de paiement",
     contact: "Contact",
     phone: "WhatsApp",
     email: "E-mail",
@@ -123,8 +118,7 @@ export default function SiteFooter() {
 
   return (
     <footer className={styles.root}>
-      {/* ── The sky returns: the page fades into the same clouds the banner
-          opened with, and the last call to action sits in the open sky. ── */}
+      {/* ── Last call: the page warms from cream through amber into black ── */}
       <section className={styles.sky} data-own-spacing>
         <div className={styles.skyInner}>
           <p className={styles.kicker}>
@@ -166,11 +160,10 @@ export default function SiteFooter() {
         </div>
       </section>
 
-      {/* ── Directory: one white panel on the cream floor ── */}
+      {/* ── Directory on the dark floor ── */}
       <div className={styles.floor}>
         <div className={styles.panel}>
           <div className={styles.brand}>
-            <Image src="/logo-ink.png" alt="Solimanx" width={240} height={86} sizes="140px" style={{ width: 140, height: "auto" }} />
             <p className={styles.brandText}>{t.description}</p>
             <div className={styles.social}>
               {SOCIAL.filter((x) => x.href).map((x) => (
@@ -201,24 +194,6 @@ export default function SiteFooter() {
             </li>
           ))}
         </ul>
-
-        {/* ── Payment methods ── */}
-        <div className={styles.pay}>
-          <span className={styles.payLabel}>{t.pay}</span>
-          <ul>
-            {PAY_MARKS.map((p) => (
-              <li key={p.name} title={p.name}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.src} alt={p.name} style={{ height: p.h }} loading="lazy" decoding="async" />
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* ── The wordmark, set at full width and cut by the floor ── */}
-        <div className={styles.signature} aria-hidden>
-          <Image src="/logo-ink.png" alt="" width={1600} height={572} sizes="(max-width: 1240px) 92vw, 1160px" />
-        </div>
 
         <div className={styles.bottom}>
           <span>
