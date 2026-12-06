@@ -5,7 +5,7 @@
    tab per project plays each film on hover and opens it in a lightbox.
    The data comes from the /ai-media library, flattened on the server. */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { FeedGroup, FeedItem } from "@/lib/ai-portfolio";
@@ -65,7 +65,6 @@ const copy = {
   },
 } as const;
 
-const PAGE = 12;
 
 /* A poster that turns into its film while hovered (fine pointers only). */
 function Media({ item, sizes, eager }: { item: FeedItem; sizes: string; eager?: boolean }) {
@@ -105,14 +104,9 @@ export default function AiPortfolio({
   const lang: Lang = rawLang === "ar" ? "ar" : "en";
   const t = copy[lang];
   const arrow = lang === "ar" ? "←" : "→";
-  const [tab, setTab] = useState("all");
-  const [limit, setLimit] = useState(PAGE);
   const [box, setBox] = useState<{ list: FeedItem[]; i: number } | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  const group = groups.find((g) => g.id === tab);
-  const list = useMemo(() => (group ? group.items : all), [group, all]);
-  const shown = list.slice(0, limit);
 
   const step = useCallback((d: number) => setBox((b) => (b ? { ...b, i: (b.i + d + b.list.length) % b.list.length } : b)), []);
 
@@ -170,8 +164,8 @@ export default function AiPortfolio({
               <a href={getWhatsAppLink(t.msg)} target="_blank" rel="noreferrer" className="btn-primary">
                 {t.primary}
               </a>
-              <a href="#ai-wall" className="btn-secondary">
-                {t.secondary} <span aria-hidden>↓</span>
+              <a href={`/${lang}/ai-media`} className="btn-secondary">
+                {t.secondary} <span aria-hidden>{arrow}</span>
               </a>
             </div>
             <dl className={styles.stats}>
@@ -192,75 +186,31 @@ export default function AiPortfolio({
         </div>
       </section>
 
-      <section id="ai-wall" className={styles.wallWrap} aria-labelledby="ai-wall-title" data-own-spacing>
+      {/* Compact strip: one card per project, each opening its section on /ai-media */}
+      <section id="ai-wall" className={styles.strip} aria-label={t.wallKicker} data-own-spacing>
         <div className={styles.shell}>
-          <div className={styles.wallHead}>
-            <div>
-              <p className={styles.kicker}>{t.wallKicker}</p>
-              <h2 id="ai-wall-title">{t.wallTitle}</h2>
-            </div>
-            <p>{t.wallLead}</p>
-          </div>
-
-          <div className={styles.filters} role="tablist" aria-label={t.wallKicker}>
-            {[{ id: "all", label: t.all, items: all }, ...groups].map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === g.id}
-                className={styles.filter}
-                onClick={() => {
-                  setTab(g.id);
-                  setLimit(PAGE);
-                }}
-              >
-                {g.label} <small>{g.items.length}</small>
-              </button>
-            ))}
-          </div>
-
-          <div className={styles.wall} key={tab}>
-            {shown.map((p, i) => (
-              <button
-                key={p.key}
-                type="button"
-                className={styles.tile}
-                style={{ "--d": `${Math.min(i % PAGE, 10) * 40}ms` } as React.CSSProperties}
-                onClick={() => setBox({ list, i })}
-                aria-label={p.alt}
-              >
-                <Media item={p} sizes="(max-width: 700px) 50vw, (max-width: 1000px) 33vw, 280px" />
-                <span className={styles.tileMeta}>
-                  <b>{p.project}</b>
-                  <span>{p.alt}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className={styles.wallCta}>
-            {limit < list.length && (
-              <button type="button" className={styles.ghost} onClick={() => setLimit((l) => l + PAGE)}>
-                {t.more} <small>({list.length - limit})</small>
-              </button>
-            )}
-            {group?.href && (
-              <Link href={`/${lang}${group.href}`} className={styles.ghost}>
-                {group.label} — {t.project} <span aria-hidden>{arrow}</span>
-              </Link>
-            )}
-          </div>
-          <div className={styles.wallCta}>
-            <a href={getWhatsAppLink(t.msg)} target="_blank" rel="noreferrer" className="btn-gold">
-              {t.primary}
-            </a>
-            <Link href={`/${lang}/ai-media`} className={styles.ghost}>
+          <div className={styles.stripHead}>
+            <p>
+              <b>{t.wallKicker}</b> · {groups.filter((g) => g.href).length} {lang === "ar" ? "مجالًا" : "fields"}
+            </p>
+            <Link href={`/${lang}/ai-media`} className={styles.stripAll}>
               {t.media} <span aria-hidden>{arrow}</span>
             </Link>
-            <Link href={`/${lang}/store/ai-product-photography`} className={styles.ghost}>
-              {t.product}
-            </Link>
+          </div>
+          <div className={styles.stripRow}>
+            {groups
+              .filter((g) => g.href)
+              .map((g) => (
+                <Link key={g.id} href={`/${lang}${g.href}`} className={styles.chip}>
+                  <span className={styles.chipThumb}>
+                    <Image src={g.items[0].poster} alt="" width={g.items[0].w} height={g.items[0].h} sizes="56px" />
+                  </span>
+                  <span>
+                    <b>{g.label}</b>
+                    <small>{g.items.length} {lang === "ar" ? "عمل" : "pieces"}</small>
+                  </span>
+                </Link>
+              ))}
           </div>
         </div>
       </section>

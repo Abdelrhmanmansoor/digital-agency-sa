@@ -407,3 +407,40 @@
   .wheel, .ring, .spark { animation: none; }
   .card, .tile { animation: none; }
 }
+
+/* ═════════ PROJECT STRIP — replaces the dark wall on the homepage ═════════ */
+.strip { background: var(--bg-base); padding-block: 8px 56px; }
+.stripHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.stripHead p { font-size: 14px; color: var(--muted); }
+.stripHead b { color: var(--ink); font-weight: 600; }
+.stripAll { font-size: 14px; font-weight: 600; color: var(--yellow-deep); text-decoration: none; white-space: nowrap; }
+.stripAll:hover { text-decoration: underline; }
+.stripRow {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+.stripRow::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.3s var(--ease-out-expo), border-color 0.3s, box-shadow 0.3s;
+}
+[dir="rtl"] .chip { padding: 6px 6px 6px 14px; }
+.chip:hover { transform: translateY(-2px); border-color: var(--yellow); box-shadow: 0 12px 24px -16px rgba(11, 12, 14, 0.35); }
+.chipThumb { width: 40px; height: 52px; border-radius: 9px; overflow: hidden; flex-shrink: 0; background: #15171b; }
+.chipThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.chip b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.chip small { display: block; font-size: 12px; color: var(--muted); }
