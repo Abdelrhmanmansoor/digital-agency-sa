@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -128,7 +128,37 @@
         <p>بعض إعدادات الثيم تطلب <b>رابط</b> فيديو وليس ملفًا، مثل فيديو السلايدر وصفحة التحميل. ارفع ملفك هنا، وانسخ الرابط، والصقه في الإعداد. ملفاتك تُحفظ في مستودع وسائط مستقل عن الثيم، ويخدمها CDN سريع.</p>
       </div>
 
-      <div class="upload-grid">
+      
+      <ol class="flow" aria-label="خطوات الرفع">
+        <li><figure><svg class="illus" viewBox="0 0 300 180" role="img" aria-label="منطقة الرفع وشريط التقدم" style="direction:rtl" font-family="inherit">
+  <rect x="40" y="14" width="220" height="104" rx="16" fill="#f3f6fe" stroke="#1f53dc" stroke-opacity=".45" stroke-width="2" stroke-dasharray="7 6"/>
+  <circle cx="150" cy="52" r="21" fill="#fff"/>
+  <path d="M150 62V42M141 50l9-9 9 9" stroke="#1f53dc" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="150" y="100" text-anchor="middle" font-size="17" font-weight="600" fill="#18202f">اسحب الملف هنا</text>
+  <rect x="40" y="130" width="220" height="40" rx="11" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+  <rect x="224" y="140" width="26" height="20" rx="5" fill="#e8eefd"/><path d="M233 145v10l8-5z" fill="#1f53dc"/>
+  <text x="54" y="148" direction="ltr" text-anchor="start" font-size="13" fill="#5b6577">hero.mp4</text>
+  <rect x="54" y="156" width="160" height="6" rx="3" fill="#e8eefd"/><rect x="54" y="156" width="112" height="6" rx="3" fill="#1f53dc"/></svg></figure><b><span>1</span> ارفع الملف</b><small>اسحبه أو اختره من جهازك، وانتظر شريط التقدم.</small></li>
+        <li><figure><svg class="illus" viewBox="0 0 300 180" role="img" aria-label="رابط جاهز وزر نسخ" style="direction:rtl" font-family="inherit">
+  <rect x="96" y="10" width="108" height="30" rx="15" fill="#e3f6ec"/>
+  <text x="150" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="#12a150">تم الرفع ✓</text>
+  <rect x="20" y="54" width="260" height="46" rx="12" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+  <text x="34" y="82" direction="ltr" text-anchor="start" font-size="14" fill="#18202f">cdn.jsdelivr.net/…/hero.mp4</text>
+  <rect x="85" y="116" width="130" height="44" rx="12" fill="#1f53dc"/>
+  <text x="150" y="144" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">نسخ الرابط</text>
+  <path d="M206 158l14 14M206 158v12M206 158h12" stroke="#18202f" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></figure><b><span>2</span> انسخ الرابط</b><small>يُنسخ تلقائيًا بعد الرفع، وتجده أيضًا في «ملفاتك الأخيرة».</small></li>
+        <li><figure><svg class="illus" viewBox="0 0 300 180" role="img" aria-label="حقل رابط الفيديو في إعدادات الثيم" style="direction:rtl" font-family="inherit">
+  <text x="278" y="34" text-anchor="start" font-size="15" font-weight="600" fill="#1f53dc">رابط الفيديو المباشر</text>
+  <rect x="16" y="44" width="268" height="54" rx="14" fill="none" stroke="#e8eefd" stroke-width="6"/>
+  <rect x="20" y="48" width="260" height="46" rx="12" fill="#fff" stroke="#1f53dc" stroke-width="2"/>
+  <text x="34" y="76" direction="ltr" text-anchor="start" font-size="13" fill="#18202f">https://cdn.jsdelivr.net/…</text>
+  <line x1="214" y1="60" x2="214" y2="82" stroke="#1f53dc" stroke-width="2"/>
+  <rect x="60" y="112" width="180" height="58" rx="12" fill="#e8eefd"/>
+  <path d="M60 158l40-26 30 18 26-14 84 34v0H60z" fill="#c9d6fa" opacity=".8"/>
+  <circle cx="150" cy="138" r="15" fill="#fff"/><path d="M146 131v14l11-7z" fill="#1f53dc"/>
+  <circle cx="236" cy="114" r="12" fill="#12a150"/><path d="M230 114l4 4 8-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></figure><b><span>3</span> الصقه في الثيم</b><small>في حقل «رابط الفيديو» بالقسم الذي تريده، ثم احفظ.</small></li>
+      </ol>
+<div class="upload-grid">
         <div class="card upload-card">
           <div class="upload-off" data-upload-off hidden>
             <b>الرفع المباشر غير متاح الآن.</b>
@@ -171,6 +201,40 @@
             <ul data-recent></ul>
           </div>
         </aside>
+      <figure class="card fig">
+        <svg class="illus" viewBox="0 0 640 400" role="img" aria-label="محرر الثيم: مكان لصق رابط الفيديو في السلايدر الرئيسي" style="direction:rtl" font-family="inherit">
+  <defs><linearGradient id="il-p-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbe5fd"/><stop offset="1" stop-color="#fdf1e2"/></linearGradient></defs>
+  
+  <rect x="1" y="1" width="638" height="398" rx="18" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+  <path d="M1 37V19A18 18 0 0 1 19 1h602a18 18 0 0 1 18 18v18z" fill="#f6f8fc"/>
+  <line x1="1" y1="37" x2="639" y2="37" stroke="#dfe4ef"/>
+  <circle cx="24" cy="19" r="5" fill="#e3e7ef"/><circle cx="42" cy="19" r="5" fill="#e3e7ef"/><circle cx="60" cy="19" r="5" fill="#e3e7ef"/>
+  <text x="320" y="24" text-anchor="middle" font-size="14" fill="#5b6577">محرر الثيم</text>
+  <line x1="360" y1="37" x2="360" y2="399" stroke="#eef1f6" stroke-width="1.5"/>
+  <text x="616" y="72" text-anchor="start" font-size="14" fill="#5b6577">الصفحة الرئيسية ‹ السلايدر الرئيسي</text>
+  <text x="616" y="108" text-anchor="start" font-size="18" font-weight="700" fill="#18202f">الشريحة 1</text>
+  <text x="616" y="142" text-anchor="start" font-size="14" fill="#5b6577">نوع الخلفية</text>
+  <rect x="384" y="150" width="232" height="40" rx="10" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+  <text x="602" y="176" text-anchor="start" font-size="15" fill="#18202f">فيديو</text>
+  <path d="M398 166l6 6 6-6" stroke="#5b6577" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <text x="616" y="224" text-anchor="start" font-size="14" font-weight="600" fill="#1f53dc">رابط الفيديو المباشر</text>
+  <rect x="380" y="230" width="240" height="48" rx="13" fill="none" stroke="#e8eefd" stroke-width="6"/>
+  <rect x="384" y="234" width="232" height="40" rx="10" fill="#fff" stroke="#1f53dc" stroke-width="2"/>
+  <text x="396" y="259" direction="ltr" text-anchor="start" font-size="13" fill="#18202f">https://cdn.jsdelivr.net/…</text>
+  <text x="616" y="306" text-anchor="start" font-size="14" fill="#5b6577">صورة الغلاف (يُنصح بها)</text>
+  <rect x="384" y="314" width="232" height="58" rx="10" fill="#f6f8fc" stroke="#dfe4ef" stroke-dasharray="5 5"/>
+  <rect x="487" y="330" width="26" height="22" rx="4" fill="none" stroke="#5b6577" stroke-width="1.8"/><path d="M489 348l8-7 6 5 4-3 6 5" stroke="#5b6577" stroke-width="1.8" fill="none"/>
+  <g><circle cx="370" cy="67" r="12" fill="#1f53dc"/><circle cx="370" cy="67" r="16" fill="none" stroke="#1f53dc" stroke-opacity=".2" stroke-width="4"/><text x="370" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text></g><g><circle cx="370" cy="170" r="12" fill="#1f53dc"/><circle cx="370" cy="170" r="16" fill="none" stroke="#1f53dc" stroke-opacity=".2" stroke-width="4"/><text x="370" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text></g><g><circle cx="370" cy="254" r="12" fill="#1f53dc"/><circle cx="370" cy="254" r="16" fill="none" stroke="#1f53dc" stroke-opacity=".2" stroke-width="4"/><text x="370" y="259" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text></g>
+  <rect x="24" y="58" width="312" height="200" rx="14" fill="url(#il-p-g)"/>
+  <path d="M24 230l70-50 54 34 60-44 128 82v6a14 14 0 0 1-14 14H38a14 14 0 0 1-14-14z" fill="#c4d2fa" opacity=".75"/>
+  <rect x="196" y="88" width="116" height="13" rx="6.5" fill="#1f53dc" opacity=".85"/>
+  <rect x="228" y="110" width="84" height="10" rx="5" fill="#8fa8ee"/>
+  <rect x="240" y="212" width="72" height="28" rx="14" fill="#1f53dc"/>
+  <circle cx="140" cy="150" r="26" fill="#fff"/><path d="M133 138v24l20-12z" fill="#1f53dc"/>
+  <rect x="24" y="276" width="96" height="100" rx="12" fill="#f3f6fe"/><rect x="132" y="276" width="96" height="100" rx="12" fill="#f3f6fe"/><rect x="240" y="276" width="96" height="100" rx="12" fill="#f3f6fe"/>
+  <path d="M378 286 C 352 300, 330 250, 300 236" stroke="#1f53dc" stroke-width="2" stroke-dasharray="5 5" fill="none"/><path d="M300 236l10 0M300 236l5 8" stroke="#1f53dc" stroke-width="2" stroke-linecap="round"/></svg>
+        <figcaption><b>مثال: فيديو في السلايدر الرئيسي.</b> ١ افتح القسم من «الصفحة الرئيسية» ← ٢ اختر «فيديو» في نوع الخلفية ← ٣ الصق الرابط في «رابط الفيديو المباشر»، وأضف صورة غلاف، ثم احفظ.</figcaption>
+      </figure>
       </div>
     </div>
   </section>
@@ -269,6 +333,35 @@
       <div class="card tool" role="tabpanel" id="t-sizes" aria-labelledby="tt-sizes" data-panel="sizes" hidden>
         <h3>دليل مقاسات الصور والفيديو</h3>
         <p class="muted">مقاسات تعطي صورة حادة دون إبطاء المتجر. استخدم WebP أو JPG مضغوطًا.</p>
+        <figure class="fig"><svg class="illus" viewBox="0 0 640 310" role="img" aria-label="نفس الصورة على الكمبيوتر والجوال مع الجزء الأهم في المنتصف" style="direction:rtl" font-family="inherit">
+  <defs><linearGradient id="il-s-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eefd"/><stop offset="1" stop-color="#fff3df"/></linearGradient></defs>
+  <rect x="246" y="20" width="378" height="216" rx="14" fill="#fff" stroke="#c9d2e6" stroke-width="2"/>
+  
+  <clipPath id="il-s-d"><rect x="254" y="28" width="362" height="200" rx="8"/></clipPath>
+  <g clip-path="url(#il-s-d)">
+    <rect x="254" y="28" width="362" height="200" fill="url(#il-s-g)"/>
+    <circle cx="326.4" cy="78" r="18" fill="#ffd38a"/>
+    <path d="M254 228L333.64 144L398.8 188L478.44 128L561.7 184L616 160V228z" fill="#b9c8f3"/>
+    <rect x="415" y="114" width="40" height="52" rx="8" fill="#1f53dc"/><rect x="423" y="126" width="24" height="5" rx="2.5" fill="#fff" opacity=".8"/>
+  </g>
+  <circle cx="435" cy="140" r="38" fill="none" stroke="#12a150" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <path d="M435 94v10M435 176v10M389 140h10M471 140h10" stroke="#12a150" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="410" y="238" width="50" height="16" fill="#dfe4ef"/><rect x="378" y="254" width="114" height="8" rx="4" fill="#c9d2e6"/>
+  <text x="435" y="292" text-anchor="middle" font-size="16" font-weight="600" fill="#18202f">الكمبيوتر · 1920 × 1080</text>
+  <rect x="44" y="8" width="180" height="262" rx="26" fill="#fff" stroke="#c9d2e6" stroke-width="2"/>
+  
+  <clipPath id="il-s-m"><rect x="56" y="36" width="156" height="195" rx="8"/></clipPath>
+  <g clip-path="url(#il-s-m)">
+    <rect x="56" y="36" width="156" height="195" fill="url(#il-s-g)"/>
+    <circle cx="87.2" cy="84.75" r="14.04" fill="#ffd38a"/>
+    <path d="M56 231L90.32 149.1L118.4 192L152.72 133.5L188.6 188.1L212 164.70000000000002V231z" fill="#b9c8f3"/>
+    <rect x="114" y="114" width="40" height="52" rx="8" fill="#1f53dc"/><rect x="122" y="126" width="24" height="5" rx="2.5" fill="#fff" opacity=".8"/>
+  </g>
+  <circle cx="134" cy="140" r="38" fill="none" stroke="#12a150" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <path d="M134 94v10M134 176v10M88 140h10M170 140h10" stroke="#12a150" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="112" y="246" width="44" height="6" rx="3" fill="#dfe4ef"/>
+  <text x="134" y="292" text-anchor="middle" font-size="16" font-weight="600" fill="#18202f">الجوال · 1080 × 1350</text>
+  <rect x="268" y="40" width="120" height="30" rx="15" fill="#e3f6ec"/><text x="328" y="60" text-anchor="middle" font-size="13" font-weight="600" fill="#12a150">الجزء الأهم</text></svg><figcaption>الجوال يقص أطراف الصورة العريضة. ضع الجزء الأهم في المنتصف، أو ارفع صورة مخصصة للجوال واضبط «الجزء الأهم في الصورة».</figcaption></figure>
         <div class="table-wrap">
           <table>
             <thead><tr><th>المكان</th><th>الكمبيوتر</th><th>الجوال</th><th>ملاحظات</th></tr></thead>
@@ -364,12 +457,64 @@
         <h2>كل إعداد: ماذا يفعل وأين تجده</h2>
         <p>افتح الثيم من لوحة سلة ← المتجر ← الثيمات ← «تخصيص» على وكالتي. الإعدادات العامة في «إعدادات الثيم»، والأقسام في «الصفحة الرئيسية». أعلى إعدادات الثيم قائمة «انتقل إلى قسم» تنقلك لأي مجموعة.</p>
       </div>
+        <figure class="card fig fig-wide"><svg class="illus" viewBox="0 0 640 360" role="img" aria-label="محرر الثيم: تبويب إعدادات الثيم وقائمة انتقل إلى قسم" style="direction:rtl" font-family="inherit">
+  
+  <rect x="1" y="1" width="638" height="358" rx="18" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+  <path d="M1 37V19A18 18 0 0 1 19 1h602a18 18 0 0 1 18 18v18z" fill="#f6f8fc"/>
+  <line x1="1" y1="37" x2="639" y2="37" stroke="#dfe4ef"/>
+  <circle cx="24" cy="19" r="5" fill="#e3e7ef"/><circle cx="42" cy="19" r="5" fill="#e3e7ef"/><circle cx="60" cy="19" r="5" fill="#e3e7ef"/>
+  <text x="320" y="24" text-anchor="middle" font-size="14" fill="#5b6577">محرر الثيم</text>
+  <line x1="330" y1="37" x2="330" y2="359" stroke="#eef1f6" stroke-width="1.5"/>
+  <rect x="484" y="50" width="140" height="36" rx="10" fill="#1f53dc"/><text x="554" y="73" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">إعدادات الثيم</text>
+  <rect x="346" y="50" width="130" height="36" rx="10" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/><text x="411" y="73" text-anchor="middle" font-size="14" fill="#18202f">الصفحة الرئيسية</text>
+  <rect x="346" y="100" width="278" height="40" rx="10" fill="#fff" stroke="#1f53dc" stroke-width="2"/>
+  <text x="610" y="126" text-anchor="start" font-size="15" font-weight="600" fill="#1f53dc">انتقل إلى قسم ▾</text>
+  <rect x="346" y="146" width="278" height="200" rx="12" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+  <text x="606" y="171" text-anchor="start" font-size="14" fill="#18202f" font-weight="400">الهوية والخلفية</text><text x="606" y="203" text-anchor="start" font-size="14" fill="#18202f" font-weight="400">الهيدر</text><text x="606" y="235" text-anchor="start" font-size="14" fill="#18202f" font-weight="400">بطاقة المنتج</text><text x="606" y="267" text-anchor="start" font-size="14" fill="#18202f" font-weight="400">صفحة المنتج</text><rect x="354" y="280" width="262" height="28" rx="8" fill="#e8eefd"/><text x="606" y="299" text-anchor="start" font-size="14" fill="#1f53dc" font-weight="600">زر واتساب</text><text x="606" y="331" text-anchor="start" font-size="14" fill="#18202f" font-weight="400">الفوتر</text>
+  <g><circle cx="340" cy="68" r="12" fill="#1f53dc"/><circle cx="340" cy="68" r="16" fill="none" stroke="#1f53dc" stroke-opacity=".2" stroke-width="4"/><text x="340" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text></g><g><circle cx="340" cy="120" r="12" fill="#1f53dc"/><circle cx="340" cy="120" r="16" fill="none" stroke="#1f53dc" stroke-opacity=".2" stroke-width="4"/><text x="340" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text></g>
+  <rect x="24" y="52" width="290" height="30" rx="8" fill="#f3f6fe"/><rect x="250" y="62" width="50" height="10" rx="5" fill="#1f53dc" opacity=".7"/>
+  <rect x="24" y="92" width="290" height="120" rx="12" fill="#e8eefd"/><rect x="190" y="118" width="110" height="12" rx="6" fill="#1f53dc" opacity=".8"/><rect x="220" y="138" width="80" height="9" rx="4.5" fill="#8fa8ee"/>
+  <rect x="24" y="222" width="90" height="80" rx="10" fill="#f3f6fe"/><rect x="124" y="222" width="90" height="80" rx="10" fill="#f3f6fe"/><rect x="224" y="222" width="90" height="80" rx="10" fill="#f3f6fe"/>
+  <rect x="24" y="312" width="290" height="34" rx="8" fill="#f3f6fe"/>
+  <circle cx="44" cy="290" r="15" fill="#1fb855"/><path d="M38 296l1.6-4.4a6.5 6.5 0 1 1 2.6 2.6z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><figcaption>١ «إعدادات الثيم» للإعدادات العامة، و«الصفحة الرئيسية» للأقسام. ٢ قائمة «انتقل إلى قسم» تفتح أي مجموعة مباشرة.</figcaption></figure>
 
       <div class="guides" data-guides>
 
         <details class="guide" id="g-install">
           <summary><span class="gi"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span class="gt"><b>تفعيل الثيم وفتح المحرر</b><small>أول مرة</small></span></summary>
           <div class="gbody">
+            <figure class="fig"><svg class="illus" viewBox="0 0 640 330" role="img" aria-label="لوحة التحكم: المتجر ثم الثيمات ثم تخصيص" style="direction:rtl" font-family="inherit">
+  <defs><linearGradient id="il-o-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbe5fd"/><stop offset="1" stop-color="#eef2fb"/></linearGradient></defs>
+  
+  <rect x="1" y="1" width="638" height="328" rx="18" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+  <path d="M1 37V19A18 18 0 0 1 19 1h602a18 18 0 0 1 18 18v18z" fill="#f6f8fc"/>
+  <line x1="1" y1="37" x2="639" y2="37" stroke="#dfe4ef"/>
+  <circle cx="24" cy="19" r="5" fill="#e3e7ef"/><circle cx="42" cy="19" r="5" fill="#e3e7ef"/><circle cx="60" cy="19" r="5" fill="#e3e7ef"/>
+  <text x="320" y="24" text-anchor="middle" font-size="14" fill="#5b6577">لوحة التحكم</text>
+  <path d="M470 37h169v274a18 18 0 0 1-18 18H470z" fill="#f8f9fc"/>
+  <line x1="470" y1="37" x2="470" y2="329" stroke="#eef1f6" stroke-width="1.5"/>
+  <text x="616" y="82" text-anchor="start" font-size="15" fill="#5b6577">الرئيسية</text>
+  <text x="616" y="120" text-anchor="start" font-size="15" fill="#5b6577">الطلبات</text>
+  <text x="616" y="158" text-anchor="start" font-size="15" fill="#5b6577">المنتجات</text>
+  <rect x="484" y="178" width="144" height="36" rx="10" fill="#e8eefd"/>
+  <text x="616" y="202" text-anchor="start" font-size="15" font-weight="600" fill="#1f53dc">المتجر</text>
+  <rect x="494" y="224" width="128" height="34" rx="10" fill="#1f53dc"/>
+  <text x="604" y="246" text-anchor="start" font-size="15" font-weight="600" fill="#fff">الثيمات</text>
+  <g><circle cx="476" cy="196" r="12" fill="#1f53dc"/><circle cx="476" cy="196" r="16" fill="none" stroke="#1f53dc" stroke-opacity=".2" stroke-width="4"/><text x="476" y="201" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text></g><g><circle cx="484" cy="241" r="12" fill="#1f53dc"/><circle cx="484" cy="241" r="16" fill="none" stroke="#1f53dc" stroke-opacity=".2" stroke-width="4"/><text x="484" y="246" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text></g>
+  <text x="446" y="78" text-anchor="start" font-size="20" font-weight="700" fill="#18202f">الثيمات</text>
+  <rect x="200" y="96" width="246" height="216" rx="16" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+  <rect x="212" y="108" width="222" height="110" rx="10" fill="url(#il-o-g)"/>
+  <rect x="380" y="122" width="40" height="8" rx="4" fill="#1f53dc" opacity=".7"/><rect x="226" y="122" width="90" height="8" rx="4" fill="#b9c8f3"/>
+  <rect x="300" y="146" width="120" height="12" rx="6" fill="#1f53dc"/><rect x="330" y="166" width="90" height="8" rx="4" fill="#8fa8ee"/>
+  <rect x="226" y="186" width="56" height="22" rx="6" fill="#fff"/><rect x="290" y="186" width="56" height="22" rx="6" fill="#fff"/><rect x="354" y="186" width="66" height="22" rx="6" fill="#fff"/>
+  <text x="434" y="248" text-anchor="start" font-size="18" font-weight="700" fill="#18202f">وكالتي</text>
+  <rect x="212" y="232" width="92" height="24" rx="12" fill="#e3f6ec"/><text x="258" y="249" text-anchor="middle" font-size="12" font-weight="600" fill="#12a150">الثيم الحالي</text>
+  <rect x="330" y="266" width="104" height="36" rx="13" fill="none" stroke="#1f53dc" stroke-opacity=".25" stroke-width="5"/>
+  <rect x="334" y="270" width="96" height="28" rx="9" fill="#1f53dc"/><text x="382" y="289" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">تخصيص</text>
+  <rect x="212" y="270" width="110" height="28" rx="9" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/><text x="267" y="289" text-anchor="middle" font-size="14" fill="#18202f">معاينة</text>
+  <g><circle cx="436" cy="268" r="12" fill="#1f53dc"/><circle cx="436" cy="268" r="16" fill="none" stroke="#1f53dc" stroke-opacity=".2" stroke-width="4"/><text x="436" y="273" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text></g>
+  <rect x="24" y="96" width="160" height="216" rx="16" fill="#f6f8fc" stroke="#eef1f6"/>
+  <rect x="36" y="108" width="136" height="110" rx="10" fill="#eef1f6"/><rect x="92" y="236" width="80" height="10" rx="5" fill="#dfe4ef"/></svg><figcaption>١ المتجر ← ٢ الثيمات ← ٣ «تخصيص» على وكالتي.</figcaption></figure>
             <ol class="steps">
               <li>ثبّت الثيم من متجر ثيمات سلة، أو من الرابط الذي وصلك بعد الشراء.</li>
               <li>افتح لوحة سلة ← <b>المتجر ← الثيمات</b>، واضغط <b>«تخصيص»</b> على ثيم وكالتي.</li>
@@ -511,6 +656,31 @@
         <details class="guide" id="g-whatsapp">
           <summary><span class="gi gi-wa"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg></span><span class="gt"><b>زر واتساب</b><small>إعدادات الثيم ← زر واتساب</small></span></summary>
           <div class="gbody">
+            <figure class="fig"><svg class="illus" viewBox="0 0 640 350" role="img" aria-label="زر واتساب: الشكل التفاعلي ببطاقة محادثة والشكل البسيط" style="direction:rtl" font-family="inherit">
+  <defs><filter id="il-w-sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1f2d50" flood-opacity=".14"/></filter></defs>
+  <rect x="360" y="10" width="220" height="300" rx="30" fill="#fff" stroke="#c9d2e6" stroke-width="2"/><rect x="372" y="32" width="196" height="258" rx="18" fill="#f6f8fc"/><rect x="448" y="18" width="44" height="6" rx="3" fill="#dfe4ef"/>
+  <g filter="url(#il-w-sh)">
+    <rect x="382" y="56" width="176" height="196" rx="14" fill="#fff"/>
+  </g>
+  <path d="M382 104V70a14 14 0 0 1 14-14h148a14 14 0 0 1 14 14v34z" fill="#e2f7ea"/>
+  <circle cx="536" cy="80" r="14" fill="#fff" stroke="#1fb855" stroke-width="2"/><rect x="530" y="74" width="12" height="12" rx="3" fill="#1f53dc" opacity=".6"/>
+  <text x="514" y="78" text-anchor="start" font-size="14" font-weight="700" fill="#18202f">متجرك</text>
+  <text x="514" y="96" text-anchor="start" font-size="11" fill="#12a150">متصل الآن</text>
+  <rect x="404" y="114" width="142" height="32" rx="10" fill="#f2f4f8"/>
+  <text x="536" y="135" text-anchor="start" font-size="12" fill="#18202f">مرحبًا! كيف نخدمك؟</text>
+  <rect x="434" y="156" width="112" height="24" rx="12" fill="#fff" stroke="#1fb855" stroke-width="1.5"/><text x="490" y="172" text-anchor="middle" font-size="11" fill="#1fb855">كم سعر الباقة؟</text>
+  <rect x="462" y="186" width="84" height="24" rx="12" fill="#fff" stroke="#1fb855" stroke-width="1.5"/><text x="504" y="202" text-anchor="middle" font-size="11" fill="#1fb855">طرق الدفع</text>
+  <rect x="394" y="218" width="152" height="26" rx="13" fill="#1fb855"/><text x="470" y="235" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">ابدأ المحادثة</text>
+  <circle cx="538" cy="270" r="15" fill="#1fb855"/><path transform="translate(538 270) scale(1)" d="M-6 6l1.5-4.2a6.6 6.6 0 1 1 2.7 2.7z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>
+  <text x="470" y="336" text-anchor="middle" font-size="16" font-weight="700" fill="#18202f">تفاعلي</text>
+  <rect x="80" y="10" width="220" height="300" rx="30" fill="#fff" stroke="#c9d2e6" stroke-width="2"/><rect x="92" y="32" width="196" height="258" rx="18" fill="#f6f8fc"/><rect x="168" y="18" width="44" height="6" rx="3" fill="#dfe4ef"/>
+  <rect x="104" y="52" width="172" height="70" rx="10" fill="#e8eefd"/><rect x="170" y="72" width="90" height="10" rx="5" fill="#1f53dc" opacity=".8"/>
+  <rect x="104" y="132" width="82" height="70" rx="10" fill="#eef1f6"/><rect x="194" y="132" width="82" height="70" rx="10" fill="#eef1f6"/>
+  <rect x="104" y="212" width="172" height="20" rx="6" fill="#eef1f6"/>
+  <circle cx="254" cy="262" r="34" fill="none" stroke="#1fb855" stroke-opacity=".18" stroke-width="3"/>
+  <circle cx="254" cy="262" r="26" fill="none" stroke="#1fb855" stroke-opacity=".35" stroke-width="3"/>
+  <circle cx="254" cy="262" r="18" fill="#1fb855"/><path transform="translate(254 262) scale(1.2)" d="M-6 6l1.5-4.2a6.6 6.6 0 1 1 2.7 2.7z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>
+  <text x="190" y="336" text-anchor="middle" font-size="16" font-weight="700" fill="#18202f">بسيط</text></svg><figcaption>«تفاعلي» يعرض بطاقة محادثة بترحيبك وأسئلتك السريعة، و«بسيط» يفتح واتساب مباشرة.</figcaption></figure>
             <p>زر عائم يفتح محادثة مع متجرك. إن تركت الرقم فارغًا يستخدم الثيم رقم واتساب المسجّل في سلة، وإن لم يوجد رقم لا يظهر الزر.</p>
             <ol class="steps">
               <li>فعّل <b>«إظهار زر واتساب»</b>، واكتب الرقم مع رمز الدولة (اختياري)، مثل 9665XXXXXXXX.</li>
@@ -620,6 +790,35 @@
         <details class="guide" id="g-home">
           <summary><span class="gi"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg></span><span class="gt"><b>إضافة أقسام الرئيسية وترتيبها</b><small>الصفحة الرئيسية ← إضافة قسم</small></span></summary>
           <div class="gbody">
+            <figure class="fig"><svg class="illus" viewBox="0 0 640 350" role="img" aria-label="ترتيب أقسام الصفحة الرئيسية بالسحب وزر إضافة قسم" style="direction:rtl" font-family="inherit">
+  <defs><filter id="il-h-sh" x="-10%" y="-30%" width="120%" height="180%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#1f2d50" flood-opacity=".16"/></filter></defs>
+  <text x="620" y="54" text-anchor="start" font-size="18" font-weight="700" fill="#18202f">الصفحة الرئيسية</text>
+  <g transform="translate(0 0)">
+    <rect x="330" y="78" width="290" height="44" rx="12" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+    <g fill="#5b6577"><circle cx="602" cy="94" r="2"/><circle cx="610" cy="94" r="2"/><circle cx="602" cy="100" r="2"/><circle cx="610" cy="100" r="2"/><circle cx="602" cy="106" r="2"/><circle cx="610" cy="106" r="2"/></g>
+    <text x="588" y="106" text-anchor="start" font-size="15" fill="#18202f" font-weight="400">السلايدر الرئيسي</text>
+    <rect x="342" y="89" width="22" height="22" rx="6" fill="#e8eefd"/></g><g transform="translate(-14 -4)" filter="url(#il-h-sh)">
+    <rect x="330" y="130" width="290" height="44" rx="12" fill="#fff" stroke="#1f53dc" stroke-width="2"/>
+    <g fill="#5b6577"><circle cx="602" cy="146" r="2"/><circle cx="610" cy="146" r="2"/><circle cx="602" cy="152" r="2"/><circle cx="610" cy="152" r="2"/><circle cx="602" cy="158" r="2"/><circle cx="610" cy="158" r="2"/></g>
+    <text x="588" y="158" text-anchor="start" font-size="15" fill="#18202f" font-weight="600">تبويبات الخدمات</text>
+    <rect x="342" y="141" width="22" height="22" rx="6" fill="#e8eefd"/></g><g transform="translate(0 0)">
+    <rect x="330" y="182" width="290" height="44" rx="12" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+    <g fill="#5b6577"><circle cx="602" cy="198" r="2"/><circle cx="610" cy="198" r="2"/><circle cx="602" cy="204" r="2"/><circle cx="610" cy="204" r="2"/><circle cx="602" cy="210" r="2"/><circle cx="610" cy="210" r="2"/></g>
+    <text x="588" y="210" text-anchor="start" font-size="15" fill="#18202f" font-weight="400">أعمالنا ودراسات الحالة</text>
+    <rect x="342" y="193" width="22" height="22" rx="6" fill="#e8eefd"/></g><g transform="translate(0 0)">
+    <rect x="330" y="234" width="290" height="44" rx="12" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+    <g fill="#5b6577"><circle cx="602" cy="250" r="2"/><circle cx="610" cy="250" r="2"/><circle cx="602" cy="256" r="2"/><circle cx="610" cy="256" r="2"/><circle cx="602" cy="262" r="2"/><circle cx="610" cy="262" r="2"/></g>
+    <text x="588" y="262" text-anchor="start" font-size="15" fill="#18202f" font-weight="400">آراء العملاء</text>
+    <rect x="342" y="245" width="22" height="22" rx="6" fill="#e8eefd"/></g>
+  <rect x="330" y="294" width="290" height="40" rx="12" fill="#f3f6fe" stroke="#1f53dc" stroke-opacity=".5" stroke-dasharray="6 5"/>
+  <text x="475" y="320" text-anchor="middle" font-size="15" font-weight="600" fill="#1f53dc">+ إضافة قسم</text>
+  <path d="M310 126 C 296 126, 300 150, 284 152" stroke="#1f53dc" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+  <rect x="30" y="30" width="250" height="300" rx="16" fill="#fff" stroke="#dfe4ef" stroke-width="1.5"/>
+  <rect x="44" y="44" width="222" height="70" rx="10" fill="#e8eefd"/><rect x="150" y="62" width="100" height="10" rx="5" fill="#1f53dc" opacity=".8"/>
+  <rect x="44" y="124" width="222" height="56" rx="10" fill="#fff" stroke="#1f53dc" stroke-width="2"/>
+  <rect x="190" y="136" width="62" height="18" rx="9" fill="#1f53dc"/><rect x="122" y="136" width="62" height="18" rx="9" fill="#e8eefd"/><rect x="54" y="136" width="62" height="18" rx="9" fill="#e8eefd"/><rect x="104" y="162" width="148" height="7" rx="3.5" fill="#dfe4ef"/>
+  <rect x="44" y="190" width="108" height="66" rx="10" fill="#f3f6fe"/><rect x="158" y="190" width="108" height="66" rx="10" fill="#f3f6fe"/>
+  <rect x="44" y="266" width="222" height="50" rx="10" fill="#f3f6fe"/><circle cx="246" cy="291" r="10" fill="#dfe4ef"/><rect x="120" y="286" width="110" height="8" rx="4" fill="#dfe4ef"/></svg><figcaption>اسحب القسم من النقاط لتغيير ترتيبه، والمعاينة تتغيّر فورًا. الزر المنقّط يضيف قسمًا جديدًا.</figcaption></figure>
             <ol class="steps">
               <li>في محرر الثيم افتح <b>الصفحة الرئيسية</b>.</li>
               <li>اضغط <b>إضافة قسم</b> واختر من القائمة. <a href="#sections">شرح كل قسم</a></li>

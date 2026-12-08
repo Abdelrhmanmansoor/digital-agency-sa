@@ -451,3 +451,31 @@ td:first-child { font-weight: 600; min-width: 130px; }
   .gbody td:first-child { margin-bottom: 2px; }
   .gbody td + td + td { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
 }
+
+/* Drawn illustrations */
+.illus { display: block; width: 100%; height: auto; fill: #18202f; stroke: none; stroke-width: 1.5; }
+.fig { margin: 0 0 14px; }
+.fig .illus { border-radius: 14px; }
+.fig figcaption { color: var(--muted); font-size: 0.86rem; margin-top: 8px; line-height: 1.7; }
+.card.fig { padding: 14px; }
+.upload-grid > .fig { grid-column: 1 / -1; margin: 0; }
+.sec-head + .fig-wide { margin-bottom: 18px; }
+.gbody > .fig { background: var(--surface-solid); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+.flow { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.flow li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px 14px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.flow figure { margin: 0 0 8px; background: var(--surface-solid); border-radius: 12px; border: 1px solid var(--line); }
+.flow b { display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+.flow b span { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.8rem; display: grid; place-items: center; }
+.flow small { display: block; color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
+@media (min-width: 640px) { .flow { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .guides > .fig-wide { grid-column: 1 / -1; } }
+.fig > .illus { max-width: 760px; margin-inline: auto; }
+.fig figcaption { text-align: center; }
+@media (max-width: 639px) {
+  .upload-grid > .fig, .fig-wide, #g-install .fig, #g-home .fig { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .upload-grid > .fig > .illus, .fig-wide > .illus, #g-install .fig > .illus, #g-home .fig > .illus { width: 580px; max-width: none; }
+  .upload-grid > .fig figcaption, .fig-wide figcaption, #g-install .fig figcaption, #g-home .fig figcaption { position: sticky; inset-inline-start: 0; width: calc(100vw - 64px); }
+  .upload-grid > .fig figcaption::before, .fig-wide figcaption::before, #g-install .fig figcaption::before, #g-home .fig figcaption::before { content: '← اسحب لرؤية الرسم كاملًا'; display: block; color: var(--accent); font-size: 0.78rem; }
+}
+.fig, .upload-grid > * { min-width: 0; max-width: 100%; }
+.guides > *, .gbody { min-width: 0; }
