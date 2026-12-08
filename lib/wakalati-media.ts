@@ -13,7 +13,7 @@
  *
  * The write token lives only in server env vars:
  *   WAKALATI_MEDIA_TOKEN   fine-grained token, Contents: read & write, media repo only
- *   WAKALATI_MEDIA_REPO    owner/name, e.g. Abdelrhmanmansoor/wakalati-media
+ *   WAKALATI_MEDIA_REPO    optional owner/name, default Abdelrhmanmansoor/wakalati-media (public, branch main)
  *   WAKALATI_MEDIA_BRANCH  optional, default "main"
  *   WAKALATI_UPLOAD_CODES  optional, comma-separated access codes; when set, one is required
  *   WAKALATI_UPLOAD_SECRET optional, HMAC key for chunk signatures (default: derived from the token)
@@ -45,7 +45,7 @@ export function maxBytesFor(mime: string) {
 
 export function mediaConfig() {
   const token = process.env.WAKALATI_MEDIA_TOKEN?.trim() || "";
-  const repo = process.env.WAKALATI_MEDIA_REPO?.trim() || "";
+  const repo = process.env.WAKALATI_MEDIA_REPO?.trim() || "Abdelrhmanmansoor/wakalati-media";
   const branch = process.env.WAKALATI_MEDIA_BRANCH?.trim() || "main";
   const codes = (process.env.WAKALATI_UPLOAD_CODES || "")
     .split(",")
