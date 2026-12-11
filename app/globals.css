@@ -108,7 +108,7 @@
 
   /* Text */
   --white:      #FFFFFF;
-  --cream:      #0B0C0E;
+  --cream:      #0B0C0E;   /* legacy name: holds INK, not cream. Use --bg-base for the ivory paper. */
   --muted:      rgba(11,12,14,0.62);
   --subtle:     rgba(11,12,14,0.08);
   --warm-gray:  #6E6A61;
@@ -290,8 +290,8 @@ body { font-feature-settings:"kern","liga"; text-rendering:optimizeLegibility; }
   outline:none;
   border-radius:var(--radius);
 }
-.form-input:focus { border-color:var(--yellow); box-shadow:0 0 0 3px var(--yellow-tint); }
-.form-input::placeholder { color:rgba(17,17,17,0.35); }
+.form-input:focus { border-color:var(--ink); box-shadow:0 0 0 4px var(--yellow-glow); }
+.form-input::placeholder { color:rgba(17,17,17,0.5); }
 .form-input[aria-invalid="true"] { border-color:var(--alert); }
 .form-label {
   display:block;
@@ -408,7 +408,8 @@ body { font-feature-settings:"kern","liga"; text-rendering:optimizeLegibility; }
 .service-image-reveal { position:relative; overflow:hidden; aspect-ratio:16/10; background:var(--bg-card2); }
 .service-image-reveal img { width:100%; height:100%; object-fit:cover; transform:scale(1.1); transition:transform 0.6s var(--ease-out-expo); }
 .service-row.is-open .service-image-reveal img { transform:scale(1); }
-.service-image-mask { position:absolute; inset:0; background:var(--bg-base); transform-origin:right; transition:transform 0.5s var(--ease-out-expo); }
+.service-image-mask { position:absolute; inset:0; background:var(--bg-base); transform-origin:left; transition:transform 0.5s var(--ease-out-expo); }
+[dir="rtl"] .service-image-mask { transform-origin:right; }
 .service-row.is-open .service-image-mask { transform:scaleX(0); }
 
 /* ===== PORTFOLIO ===== */

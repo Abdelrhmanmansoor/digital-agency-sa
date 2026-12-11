@@ -83,7 +83,7 @@ export default function InvoiceDetailPage() {
     return (
       <div>
         <AdminSidebar />
-        <div className="admin-main" style={{ background: "#0A0A0A", display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.3)", fontFamily: "Space Mono, monospace" }}>
+        <div className="admin-main" style={{ background: "#0A0A0A", display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace" }}>
           جارٍ التحميل...
         </div>
       </div>
@@ -111,7 +111,7 @@ export default function InvoiceDetailPage() {
         >
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <Link href="/admin/invoices" style={{ color: "rgba(255,255,255,0.4)", textDecoration: "none", fontFamily: "Space Mono, monospace", fontSize: "12px" }}>
+              <Link href="/admin/invoices" style={{ color: "rgba(255,255,255,0.62)", textDecoration: "none", fontFamily: "Space Mono, monospace", fontSize: "12px" }}>
                 ← الفواتير
               </Link>
               <span style={{ color: "rgba(255,255,255,0.15)" }}>/</span>
@@ -263,7 +263,7 @@ export default function InvoiceDetailPage() {
             display: "flex",
             gap: "32px",
             fontSize: "13px",
-            color: "rgba(255,255,255,0.4)",
+            color: "rgba(255,255,255,0.62)",
             fontFamily: "Space Mono, monospace",
           }}
         >

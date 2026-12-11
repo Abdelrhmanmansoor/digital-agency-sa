@@ -68,7 +68,7 @@ export default function ContractsPage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "32px" }}>
           <div>
             <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>العقود</h1>
-            <p style={{ fontSize: "14px", color: "rgba(255,255,255,0.4)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
+            <p style={{ fontSize: "14px", color: "rgba(255,255,255,0.62)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
               إنشاء وإدارة عقود العملاء حسب القانون السعودي
             </p>
           </div>
@@ -103,16 +103,16 @@ export default function ContractsPage() {
 
         {/* Table */}
         {loading ? (
-          <div style={{ color: "rgba(255,255,255,0.3)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>جارٍ التحميل...</div>
+          <div style={{ color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>جارٍ التحميل...</div>
         ) : filtered.length === 0 ? (
-          <div style={{ color: "rgba(255,255,255,0.3)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>لا توجد عقود</div>
+          <div style={{ color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>لا توجد عقود</div>
         ) : (
           <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "14px", overflow: "hidden" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
                   {["رقم العقد", "العميل", "نوع الخدمة", "المبلغ", "تاريخ البدء", "الحالة", "إجراءات"].map((h) => (
-                    <th key={h} style={{ padding: "14px 20px", textAlign: "right", fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.3)", letterSpacing: "0.1em", fontWeight: 400 }}>
+                    <th key={h} style={{ padding: "14px 20px", textAlign: "right", fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.1em", fontWeight: 400 }}>
                       {h}
                     </th>
                   ))}
@@ -126,7 +126,7 @@ export default function ContractsPage() {
                     </td>
                     <td style={{ padding: "16px 20px" }}>
                       <div style={{ fontSize: "14px", fontWeight: 600, color: "#FAFAF7" }}>{c.clientName}</div>
-                      {c.clientCompany && <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", marginTop: "2px" }}>{c.clientCompany}</div>}
+                      {c.clientCompany && <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "2px" }}>{c.clientCompany}</div>}
                     </td>
                     <td style={{ padding: "16px 20px" }}>
                       <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.6)", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>

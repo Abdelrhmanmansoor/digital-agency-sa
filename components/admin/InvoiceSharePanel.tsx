@@ -137,13 +137,13 @@ export default function InvoiceSharePanel({ invoice }: { invoice: Invoice }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap", marginBottom: "18px" }}>
         <div>
           <div style={{ fontSize: "16px", fontWeight: 700, color: "#F0B100" }}>الرابط الخاص للعميل</div>
-          <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", marginTop: "4px", lineHeight: 1.8 }}>
+          <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "4px", lineHeight: 1.8 }}>
             معرّف عشوائي غير قابل للتخمين، غير مفهرس، وخارج خريطة الموقع. من يملك الرابط يفتحه — أضف كلمة مرور
             إن كانت الفاتورة حسّاسة.
           </div>
         </div>
         {state.publicId && (
-          <span style={{ fontFamily: "Space Mono, monospace", fontSize: "11px", color: "rgba(255,255,255,0.35)" }}>
+          <span style={{ fontFamily: "Space Mono, monospace", fontSize: "11px", color: "rgba(255,255,255,0.62)" }}>
             {state.viewCount} مشاهدة
             {state.lastViewedAt && ` · آخرها ${new Date(state.lastViewedAt).toLocaleDateString("ar-EG")}`}
           </span>

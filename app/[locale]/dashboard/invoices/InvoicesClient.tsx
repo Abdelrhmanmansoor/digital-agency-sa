@@ -26,7 +26,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
           <h1 style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "28px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>
             {isRTL ? "فواتيري" : "My Invoices"}
           </h1>
-          <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.35)", marginTop: "8px" }}>
+          <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.62)", marginTop: "8px" }}>
             {invoices.length} {isRTL ? "فاتورة" : "invoice(s)"}
           </p>
         </div>
@@ -69,7 +69,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
           <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "18px", fontWeight: 700, color: "#FAFAF7", marginBottom: "8px" }}>
             {isRTL ? "لا توجد فواتير بعد" : "No invoices yet"}
           </div>
-          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.35)" }}>
+          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.62)" }}>
             {isRTL ? "ستظهر فواتيرك هنا بعد إصدارها من فريقنا" : "Your invoices will appear here once issued by our team"}
           </div>
         </div>
@@ -129,7 +129,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                       <div style={{ fontFamily: "Space Mono, monospace", fontSize: "18px", fontWeight: 700, color: "#FAFAF7" }}>
                         {inv.total.toLocaleString(isRTL ? "ar-SA" : "en-US")}
                       </div>
-                      <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.3)" }}>
+                      <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.62)" }}>
                         {inv.currency} {isRTL ? "(شامل الضريبة)" : "(incl. VAT)"}
                       </div>
                     </div>
@@ -142,7 +142,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                 {/* Bottom row — dates + items */}
                 <div style={{ display: "flex", gap: "32px", flexWrap: "wrap" }}>
                   <div>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "3px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                       {isRTL ? "تاريخ الإصدار" : "Issue Date"}
                     </div>
                     <div style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
@@ -150,7 +150,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "3px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                       {isRTL ? "تاريخ الاستحقاق" : "Due Date"}
                     </div>
                     <div style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
@@ -158,7 +158,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "3px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                       {isRTL ? "البنود" : "Items"}
                     </div>
                     <div style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
@@ -167,7 +167,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                   </div>
                   {inv.vatRate > 0 && (
                     <div>
-                      <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "3px" }}>
+                      <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                         {isRTL ? "الضريبة" : "VAT"}
                       </div>
                       <div style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
@@ -197,7 +197,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                             {isRTL ? item.descAr : item.descEn}
                           </div>
                           {item.qty > 1 && (
-                            <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.3)", marginTop: "2px" }}>
+                            <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.62)", marginTop: "2px" }}>
                               {item.qty} × {item.unitPrice.toLocaleString(isRTL ? "ar-SA" : "en-US")} {inv.currency}
                             </div>
                           )}
@@ -210,7 +210,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                     {/* Totals */}
                     <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", padding: "10px 16px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                        <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.4)" }}>
+                        <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)" }}>
                           {isRTL ? "المجموع قبل الضريبة" : "Subtotal"}
                         </span>
                         <span style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.6)" }}>
@@ -219,7 +219,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                       </div>
                       {inv.vat > 0 && (
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                          <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.4)" }}>
+                          <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)" }}>
                             {isRTL ? `ضريبة القيمة المضافة (${inv.vatRate}%)` : `VAT (${inv.vatRate}%)`}
                           </span>
                           <span style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.6)" }}>
@@ -242,7 +242,7 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                 {/* Notes */}
                 {(inv.notesAr || inv.notes) && (
                   <div style={{ marginTop: "14px", padding: "12px 14px", background: "rgba(240,177,0,0.05)", borderRadius: "8px", borderInlineStart: "3px solid rgba(240,177,0,0.3)" }}>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.4)", marginBottom: "4px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)", marginBottom: "4px" }}>
                       {isRTL ? "ملاحظات" : "Notes"}
                     </div>
                     <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.7)" }}>
@@ -254,24 +254,24 @@ export default function InvoicesClient({ invoices, locale }: Props) {
                 {/* Bank info */}
                 {inv.iban && (
                   <div style={{ marginTop: "14px", padding: "12px 14px", background: "rgba(255,255,255,0.02)", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.05)" }}>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "8px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "8px" }}>
                       {isRTL ? "بيانات الدفع" : "Payment Details"}
                     </div>
                     <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
                       {inv.bankName && (
                         <div>
-                          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "10px", color: "rgba(255,255,255,0.3)" }}>{isRTL ? "البنك" : "Bank"}</div>
+                          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "10px", color: "rgba(255,255,255,0.62)" }}>{isRTL ? "البنك" : "Bank"}</div>
                           <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "#FAFAF7" }}>{inv.bankName}</div>
                         </div>
                       )}
                       {inv.accountHolder && (
                         <div>
-                          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "10px", color: "rgba(255,255,255,0.3)" }}>{isRTL ? "اسم الحساب" : "Account Name"}</div>
+                          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "10px", color: "rgba(255,255,255,0.62)" }}>{isRTL ? "اسم الحساب" : "Account Name"}</div>
                           <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "#FAFAF7" }}>{inv.accountHolder}</div>
                         </div>
                       )}
                       <div>
-                        <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "10px", color: "rgba(255,255,255,0.3)" }}>IBAN</div>
+                        <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "10px", color: "rgba(255,255,255,0.62)" }}>IBAN</div>
                         <div style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "#F0B100", letterSpacing: "0.05em" }}>{inv.iban}</div>
                       </div>
                     </div>

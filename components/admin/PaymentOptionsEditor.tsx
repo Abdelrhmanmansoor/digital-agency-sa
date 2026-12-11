@@ -108,7 +108,7 @@ export default function PaymentOptionsEditor({
       </div>
 
       {options.length === 0 && (
-        <p style={{ color: "rgba(255,255,255,0.35)", fontSize: "13px", fontFamily: "Space Mono, monospace" }}>
+        <p style={{ color: "rgba(255,255,255,0.62)", fontSize: "13px", fontFamily: "Space Mono, monospace" }}>
           لم تُضف أي وسيلة دفع بعد — العميل لن يرى قسم السداد.
         </p>
       )}
@@ -136,7 +136,7 @@ export default function PaymentOptionsEditor({
                 {option.enabled ? "تظهر للعميل" : "مخفية"}
               </label>
 
-              <span style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", letterSpacing: "0.1em", color: "rgba(255,255,255,0.35)", textTransform: "uppercase" }}>
+              <span style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", letterSpacing: "0.1em", color: "rgba(255,255,255,0.62)", textTransform: "uppercase" }}>
                 {option.kind}
               </span>
 

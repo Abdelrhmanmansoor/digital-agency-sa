@@ -86,7 +86,7 @@ export default function DashboardLoginPage() {
     logoSub: {
       fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
       fontSize: "13px",
-      color: "rgba(255,255,255,0.3)",
+      color: "rgba(255,255,255,0.62)",
       marginTop: "4px",
     },
     tabs: {
@@ -114,7 +114,7 @@ export default function DashboardLoginPage() {
       display: "block",
       fontFamily: "Space Mono, monospace",
       fontSize: "10px",
-      color: "rgba(255,255,255,0.35)",
+      color: "rgba(255,255,255,0.62)",
       letterSpacing: "0.1em",
       textTransform: "uppercase" as const,
       marginBottom: "8px",
@@ -165,7 +165,7 @@ export default function DashboardLoginPage() {
     homeLinkA: {
       fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
       fontSize: "13px",
-      color: "rgba(255,255,255,0.3)",
+      color: "rgba(255,255,255,0.62)",
       textDecoration: "none",
       cursor: "pointer",
     },

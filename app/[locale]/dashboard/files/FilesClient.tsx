@@ -36,7 +36,7 @@ export default function FilesClient({ files, locale }: Props) {
         <h1 style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "28px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>
           {isRTL ? "ملفاتي المستلمة" : "My Delivered Files"}
         </h1>
-        <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.35)", marginTop: "8px" }}>
+        <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.62)", marginTop: "8px" }}>
           {files.length} {isRTL ? "ملف مستلم" : "files received"}
         </p>
       </div>
@@ -53,7 +53,7 @@ export default function FilesClient({ files, locale }: Props) {
           <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "18px", fontWeight: 700, color: "#FAFAF7", marginBottom: "8px" }}>
             {isRTL ? "لا توجد ملفات بعد" : "No files yet"}
           </div>
-          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.35)", marginBottom: "24px" }}>
+          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.62)", marginBottom: "24px" }}>
             {isRTL ? "ستظهر ملفاتك هنا عند تسليمها من فريقنا" : "Your files will appear here once our team delivers them"}
           </div>
           <a
@@ -111,7 +111,7 @@ export default function FilesClient({ files, locale }: Props) {
                     {f.name}
                   </div>
                   {f.description && (
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.35)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                       {f.description}
                     </div>
                   )}
@@ -120,7 +120,7 @@ export default function FilesClient({ files, locale }: Props) {
 
               {/* Order link */}
               <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "12px" }}>
-                <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.35)", marginBottom: "3px" }}>
+                <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                   {isRTL ? "من طلب:" : "From order:"}
                 </div>
                 <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "#F0B100" }}>
@@ -130,7 +130,7 @@ export default function FilesClient({ files, locale }: Props) {
 
               {/* Date + download */}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.2)" }}>
+                <span style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)" }}>
                   {new Date(f.addedAt).toLocaleDateString(isRTL ? "ar-SA" : "en-US")}
                 </span>
                 <span style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "#F0B100", display: "flex", alignItems: "center", gap: "4px" }}>

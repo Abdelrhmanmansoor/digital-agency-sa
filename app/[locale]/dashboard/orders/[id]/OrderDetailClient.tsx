@@ -47,10 +47,10 @@ export default function OrderDetailClient({ order, locale }: Props) {
           <h1 style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "clamp(22px, 3vw, 30px)", fontWeight: 800, color: "#FAFAF7", margin: 0, marginBottom: "8px" }}>
             {order.title}
           </h1>
-          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.4)" }}>
+          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.62)" }}>
             {isRTL ? order.serviceNameAr : order.serviceNameEn} · {new Date(order.createdAt).toLocaleDateString(isRTL ? "ar-SA" : "en-US")}
           </div>
-          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.2)", marginTop: "4px" }}>
+          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)", marginTop: "4px" }}>
             {order.id}
           </div>
         </div>
@@ -62,7 +62,7 @@ export default function OrderDetailClient({ order, locale }: Props) {
       {/* Status timeline */}
       {!isCancelled && (
         <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "16px", padding: "28px 32px", marginBottom: "28px" }}>
-          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "20px" }}>
+          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "20px" }}>
             {isRTL ? "مسار الطلب" : "Order Timeline"}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "0", position: "relative" }}>
@@ -115,7 +115,7 @@ export default function OrderDetailClient({ order, locale }: Props) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
         {/* Order details */}
         <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "14px", padding: "24px" }}>
-          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "16px" }}>
+          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "16px" }}>
             {isRTL ? "تفاصيل الطلب" : "Order Details"}
           </div>
           <Section label={isRTL ? "الوصف" : "Description"} value={order.description} />
@@ -140,7 +140,7 @@ export default function OrderDetailClient({ order, locale }: Props) {
           {/* Status history */}
           {order.statusHistory && order.statusHistory.length > 0 && (
             <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "14px", padding: "24px" }}>
-              <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "12px" }}>
+              <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "12px" }}>
                 {isRTL ? "سجل الحالات" : "Status history"}
               </div>
               {[...order.statusHistory].reverse().map((h, i) => {
@@ -149,7 +149,7 @@ export default function OrderDetailClient({ order, locale }: Props) {
                   <div key={i} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
                     <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: m.color, flexShrink: 0 }} />
                     <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: m.color }}>{isRTL ? m.ar : m.en}</div>
-                    <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.25)" }}>
+                    <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)" }}>
                       {new Date(h.changedAt).toLocaleDateString(isRTL ? "ar-SA" : "en-US")}
                     </div>
                   </div>
@@ -198,11 +198,11 @@ export default function OrderDetailClient({ order, locale }: Props) {
                     {f.name}
                   </div>
                   {f.description && (
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.35)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                       {f.description}
                     </div>
                   )}
-                  <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.2)", marginTop: "2px" }}>
+                  <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)", marginTop: "2px" }}>
                     {new Date(f.addedAt).toLocaleDateString(isRTL ? "ar-SA" : "en-US")}
                   </div>
                 </div>
@@ -221,7 +221,7 @@ export default function OrderDetailClient({ order, locale }: Props) {
 function Section({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ marginBottom: "16px" }}>
-      <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.3)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "5px" }}>
+      <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "5px" }}>
         {label}
       </div>
       <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.6)", lineHeight: 1.7, margin: 0 }}>

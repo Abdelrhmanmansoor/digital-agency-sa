@@ -129,7 +129,7 @@ export default function NewContractPage() {
     fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", boxSizing: "border-box", outline: "none",
   };
   const lbl: React.CSSProperties = {
-    display: "block", fontSize: "11px", color: "rgba(255,255,255,0.4)",
+    display: "block", fontSize: "11px", color: "rgba(255,255,255,0.62)",
     fontFamily: "Space Mono, monospace", letterSpacing: "0.1em", marginBottom: "5px",
   };
   const sec: React.CSSProperties = {
@@ -157,7 +157,7 @@ export default function NewContractPage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "32px" }}>
           <div>
             <h1 style={{ fontSize: "26px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>عقد جديد</h1>
-            <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.35)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
+            <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.62)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
               وفق نظام المعاملات المدنية السعودي
             </p>
           </div>
@@ -312,7 +312,7 @@ export default function NewContractPage() {
             <div><label style={lbl}>تاريخ البدء</label><input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={inp} /></div>
             <div><label style={lbl}>مدة التنفيذ (أيام عمل)</label><input type="number" value={deliveryDays} onChange={e => setDeliveryDays(e.target.value)} style={{ ...inp, direction: "ltr", fontFamily: "Space Mono, monospace" }} /></div>
           </div>
-          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "11px", color: "rgba(255,255,255,0.35)", marginBottom: "10px", letterSpacing: "0.08em" }}>قائمة التسليمات</div>
+          <div style={{ fontFamily: "Space Mono, monospace", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "10px", letterSpacing: "0.08em" }}>قائمة التسليمات</div>
           {deliverables.map((d, i) => (
             <div key={i} style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
               <input value={d} onChange={e => updateDeliverable(i, e.target.value)} style={{ ...inp, flex: 1 }} placeholder={`التسليم ${i + 1}`} />

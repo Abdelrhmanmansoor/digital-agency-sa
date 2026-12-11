@@ -71,14 +71,14 @@ export default function ProfilePage() {
 
   const S = {
     inputStyle: { width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)", borderRadius: "10px", padding: "12px 16px", color: "#FAFAF7", fontSize: "15px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", outline: "none", boxSizing: "border-box" as const, marginBottom: "20px" },
-    labelStyle: { display: "block", fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.35)", letterSpacing: "0.1em", textTransform: "uppercase" as const, marginBottom: "8px" },
+    labelStyle: { display: "block", fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.1em", textTransform: "uppercase" as const, marginBottom: "8px" },
     btn: { background: "#F0B100", color: "#0A0A0A", border: "none", borderRadius: "10px", padding: "12px 28px", cursor: "pointer", fontFamily: "Space Mono, monospace", fontSize: "12px", fontWeight: 700 } as React.CSSProperties,
     card: { background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "16px", padding: "28px 32px", marginBottom: "24px" } as React.CSSProperties,
   };
 
   if (loading) return (
     <div style={{ padding: "40px", direction: isRTL ? "rtl" : "ltr" }}>
-      <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", color: "rgba(255,255,255,0.3)" }}>{isRTL ? "جاري التحميل..." : "Loading..."}</div>
+      <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", color: "rgba(255,255,255,0.62)" }}>{isRTL ? "جاري التحميل..." : "Loading..."}</div>
     </div>
   );
 
@@ -92,7 +92,7 @@ export default function ProfilePage() {
 
       {/* Profile info */}
       <div style={S.card}>
-        <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "24px" }}>
+        <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "24px" }}>
           {isRTL ? "المعلومات الشخصية" : "Personal Information"}
         </div>
         <form onSubmit={handleSave}>
@@ -101,7 +101,7 @@ export default function ProfilePage() {
 
           <label style={S.labelStyle}>{isRTL ? "البريد الإلكتروني" : "Email"}</label>
           <input style={{ ...S.inputStyle, opacity: 0.5, cursor: "not-allowed" }} type="email" value={email} disabled />
-          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.25)", marginTop: "-16px", marginBottom: "20px" }}>
+          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginTop: "-16px", marginBottom: "20px" }}>
             {isRTL ? "لا يمكن تغيير البريد الإلكتروني" : "Email cannot be changed"}
           </div>
 
@@ -122,7 +122,7 @@ export default function ProfilePage() {
 
       {/* Change password */}
       <div style={S.card}>
-        <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "24px" }}>
+        <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "24px" }}>
           {isRTL ? "تغيير كلمة المرور" : "Change Password"}
         </div>
         <form onSubmit={handlePassChange}>

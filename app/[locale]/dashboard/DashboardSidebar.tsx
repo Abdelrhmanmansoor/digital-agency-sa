@@ -148,12 +148,12 @@ export default function DashboardSidebar({ user, locale }: Props) {
           <div style={{ fontFamily: "Space Mono, monospace", fontSize: "11px", color: "#F0B100", letterSpacing: "0.2em", textTransform: "uppercase" }}>
             DIGITAL AGENCY
           </div>
-          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.3)", marginTop: "3px" }}>
+          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "3px" }}>
             {isRTL ? "بوابة العملاء" : "Client Portal"}
           </div>
         </a>
         {isMobile && (
-          <button onClick={() => setMobileOpen(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.4)", padding: "4px", display: "flex" }}>
+          <button onClick={() => setMobileOpen(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.62)", padding: "4px", display: "flex" }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         )}
@@ -250,7 +250,7 @@ export default function DashboardSidebar({ user, locale }: Props) {
             <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", fontWeight: 700, color: "#FAFAF7", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {user.name}
             </div>
-            <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.3)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.62)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {user.email}
             </div>
           </div>
@@ -264,7 +264,7 @@ export default function DashboardSidebar({ user, locale }: Props) {
             border: "1px solid rgba(255,255,255,0.08)",
             borderRadius: "8px",
             padding: "9px",
-            color: "rgba(255,255,255,0.35)",
+            color: "rgba(255,255,255,0.62)",
             fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
             fontSize: "13px",
             cursor: "pointer",

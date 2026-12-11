@@ -360,7 +360,7 @@ export default function NewInvoicePage() {
             <h1 style={{ fontSize: "26px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>
               فاتورة جديدة
             </h1>
-            <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.35)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
+            <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.62)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
               سيتم توليد رقم الفاتورة تلقائياً
             </p>
           </div>
@@ -429,7 +429,7 @@ export default function NewInvoicePage() {
                   <div style={{ fontSize: "15px", fontWeight: 700, color: template === t ? "#F0B100" : "#FAFAF7", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>
                     {labels[t]}
                   </div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", marginTop: "4px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "4px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>
                     {descs[t]}
                   </div>
                 </button>
@@ -555,7 +555,7 @@ export default function NewInvoicePage() {
                   <div style={{ fontSize: "15px", fontWeight: 700, color: "#FAFAF7" }}>
                     ضريبة القيمة المضافة (VAT)
                   </div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)" }}>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)" }}>
                     {vatEnabled ? "مُفعّلة" : "معطّلة"}
                   </div>
                 </div>
@@ -592,7 +592,7 @@ export default function NewInvoicePage() {
 
           <div style={{ marginBottom: "8px", display: "grid", gridTemplateColumns: "1fr 80px 110px 110px 40px", gap: "8px" }}>
             {["الخدمة / الوصف", "الكمية", `سعر الوحدة (${currencySymbol})`, "الإجمالي", ""].map((h, i) => (
-              <div key={i} style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", fontFamily: "Space Mono, monospace", letterSpacing: "0.05em", padding: "0 4px" }}>
+              <div key={i} style={{ fontSize: "11px", color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace", letterSpacing: "0.05em", padding: "0 4px" }}>
                 {h}
               </div>
             ))}
@@ -934,7 +934,7 @@ export default function NewInvoicePage() {
         {/* وسائل الدفع التي يراها العميل في الرابط الخاص */}
         <div style={sectionStyle}>
           {sectionTitle("وسائل الدفع الظاهرة للعميل", "🔗")}
-          <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.4)", margin: "-12px 0 20px", lineHeight: 1.8 }}>
+          <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.62)", margin: "-12px 0 20px", lineHeight: 1.8 }}>
             هذه هي الوسائل التي ستظهر في صفحة الفاتورة الخاصة بالعميل. الوسيلة المُطفأة لا تصل إلى المتصفح إطلاقًا.
             قسم «طريقة الدفع» أعلاه يخصّ نموذج الطباعة الداخلي فقط.
           </p>
@@ -946,14 +946,14 @@ export default function NewInvoicePage() {
           {sectionTitle("المدفوعات السابقة", "📋")}
           
           {payments.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "20px", color: "rgba(255,255,255,0.3)" }}>
+            <div style={{ textAlign: "center", padding: "20px", color: "rgba(255,255,255,0.62)" }}>
               لا توجد مدفوعات سابقة مسجلة
             </div>
           ) : (
             <div style={{ marginBottom: "16px" }}>
               <div style={{ display: "grid", gridTemplateColumns: "140px 1fr 130px 150px 40px", gap: "8px", marginBottom: "8px" }}>
                 {["التاريخ", "المبلغ", "الطريقة", "رقم الحوالة", ""].map((h, i) => (
-                  <div key={i} style={{ fontSize: "11px", color: "rgba(255,255,255,0.3)", fontFamily: "Space Mono, monospace" }}>{h}</div>
+                  <div key={i} style={{ fontSize: "11px", color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace" }}>{h}</div>
                 ))}
               </div>
               {payments.map((payment, i) => (
@@ -1041,15 +1041,15 @@ export default function NewInvoicePage() {
             <div style={{ marginTop: "20px", padding: "16px", background: "rgba(34,197,94,0.05)", borderRadius: "10px", border: "1px solid rgba(34,197,94,0.2)" }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px", textAlign: "center" }}>
                 <div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", marginBottom: "4px" }}>إجمالي الفاتورة</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", marginBottom: "4px" }}>إجمالي الفاتورة</div>
                   <div style={{ fontSize: "16px", fontWeight: 700, color: "#FAFAF7", fontFamily: "Space Mono, monospace" }}>{total.toFixed(2)} {currencySymbol}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", marginBottom: "4px" }}>المدفوع</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", marginBottom: "4px" }}>المدفوع</div>
                   <div style={{ fontSize: "16px", fontWeight: 700, color: "#22C55E", fontFamily: "Space Mono, monospace" }}>{totalPaid.toFixed(2)} {currencySymbol}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", marginBottom: "4px" }}>المتبقي</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", marginBottom: "4px" }}>المتبقي</div>
                   <div style={{ fontSize: "16px", fontWeight: 700, color: remainingBalance > 0 ? "#EF4444" : "#22C55E", fontFamily: "Space Mono, monospace" }}>
                     {remainingBalance.toFixed(2)} {currencySymbol}
                   </div>

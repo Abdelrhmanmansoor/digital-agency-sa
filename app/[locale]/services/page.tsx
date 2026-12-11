@@ -5,6 +5,8 @@ import { PageHero, PageShell, Section, SectionHead, ui } from "@/components/layo
 import { PRODUCTS } from "@/lib/store-data";
 import { CATALOG, CATALOG_CATEGORIES } from "@/lib/services-catalog";
 import { SITE_URL, hreflangMap } from "@/lib/site";
+import { getWhatsAppLink } from "@/lib/utils";
+import CatalogBrowser from "@/components/services/CatalogBrowser";
 
 const seo = {
   ar: {
@@ -12,12 +14,12 @@ const seo = {
     description: "كل خدماتنا في مكان واحد: تجهيز متجر سلة، ثيم مخصص، تحسين التحويل وSEO، هوية بصرية، تسويق وأتمتة. اطلب مباشرة أو راسلنا.",
     kicker: "الخدمات",
     h1: "خدمات متاجر سلة وزد",
-    lead: "اختر الخدمة التي تحتاجها وافتح صفحتها لتعرف ما تشمله وسعرها ومدتها. وإن لم تكن متأكدًا، أرسل لنا مشروعك ونقترح عليك الأنسب.",
+    lead: "ابدأ بالخدمات ذات السعر المعلن، أو انزل إلى الدليل الكامل وابحث فيه بالكلمة أو الفئة. وإن لم تكن متأكدًا، أرسل لنا مشروعك ونقترح عليك الأنسب.",
     cta: "لم تجد ما تبحث عنه؟ أرسل لنا طلبك",
     crumbs: ["الرئيسية", "الخدمات"],
     cost: "كم تكلفة تصميم متجر سلة؟ اقرأ الدليل",
     catalogTitle: "دليل الخدمات الكامل",
-    catalogLead: "١٠٠ خدمة مرتبة كما يبحث عنها التاجر. الخدمات ذات السعر المعلن في القائمة أعلاه، وهذه تُسعَّر بعرض مكتوب بعد معرفة النطاق.",
+    catalogLead: (n: number) => `${n.toLocaleString("ar-SA")} خدمة مرتبة كما يبحث عنها التاجر. ابحث باسم ما تحتاجه أو اختر فئة. الخدمات ذات السعر المعلن في القائمة أعلاه، وهذه تُسعَّر بعرض مكتوب بعد معرفة النطاق.`,
     quote: "اطلب عرض سعر",
   },
   en: {
@@ -25,12 +27,12 @@ const seo = {
     description: "All our services in one place: Salla store setup, custom themes, conversion and SEO, branding, marketing and automation. Order directly or message us.",
     kicker: "Services",
     h1: "Salla and Zid store services",
-    lead: "Pick the service you need and open its page to see what it includes, its price and turnaround. Not sure? Send us your project and we will suggest the right fit.",
+    lead: "Start with the priced services, or go down to the full catalogue and search it by word or category. Not sure? Send us your project and we will suggest the right fit.",
     cta: "Can't find what you need? Send us your request",
     crumbs: ["Home", "Services"],
     cost: "How much does a Salla store cost? Read the guide",
     catalogTitle: "The full service catalogue",
-    catalogLead: "One hundred services, grouped the way merchants look for them. The services with a listed price are above; these are quoted in writing once the scope is known.",
+    catalogLead: (n: number) => `${n} services, grouped the way merchants look for them. Search for what you need or pick a category. The services with a listed price are above; these are quoted in writing once the scope is known.`,
     quote: "Request a quote",
   },
 } as const;
@@ -71,6 +73,12 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
           title={d.h1}
           lead={d.lead}
           crumbs={[{ label: d.crumbs[0], href: `/${locale}` }, { label: d.crumbs[1] }]}
+          crumbsLabel={ar ? "مسار التنقل" : "Breadcrumb"}
+          aside={
+            <a href="#catalog" className={ui.pillLink}>
+              {ar ? `تصفّح الدليل الكامل (${CATALOG.length.toLocaleString("ar-SA")} خدمة)` : `Browse the full catalogue (${CATALOG.length} services)`}
+            </a>
+          }
         />
         <Section tone="surface">
           <ul className={ui.grid}>
@@ -90,30 +98,20 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
           </div>
         </Section>
 
-        <Section>
-          <SectionHead kicker={ar ? "الدليل" : "Catalog"} title={d.catalogTitle} lead={d.catalogLead} />
-          {CATALOG_CATEGORIES.map((cat) => {
-            const catItems = CATALOG.filter((x) => x.cat === cat.id);
-            if (!catItems.length) return null;
-            return (
-              <div key={cat.id}>
-                <div className={ui.groupHead}>
-                  <h3>{ar ? cat.ar : cat.en}</h3>
-                  <p>{ar ? cat.blurbAr : cat.blurbEn}</p>
-                </div>
-                <ul className={ui.grid2}>
-                  {catItems.map((x) => (
-                    <li key={x.slug} className={ui.cardGrey}>
-                      <h4>
-                        <Link href={`/${locale}/services/${x.slug}`}>{ar ? x.ar : x.en}</Link>
-                      </h4>
-                      <p>{ar ? x.promiseAr : x.promiseEn}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
+        <Section id="catalog">
+          <SectionHead kicker={ar ? "الدليل" : "Catalog"} title={d.catalogTitle} lead={d.catalogLead(CATALOG.length)} />
+          <CatalogBrowser
+            locale={ar ? "ar" : "en"}
+            whatsappBase={getWhatsAppLink()}
+            categories={CATALOG_CATEGORIES.map((c) => ({ id: c.id, name: ar ? c.ar : c.en, blurb: ar ? c.blurbAr : c.blurbEn }))}
+            services={CATALOG.map((x) => ({
+              slug: x.slug,
+              cat: x.cat,
+              name: ar ? x.ar : x.en,
+              promise: ar ? x.promiseAr : x.promiseEn,
+              forWho: ar ? x.forAr : x.forEn,
+            }))}
+          />
         </Section>
       </PageShell>
     </SiteShell>
