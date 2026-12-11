@@ -40,7 +40,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
           <h1 style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "28px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>
             {isRTL ? "عقودي" : "My Contracts"}
           </h1>
-          <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.35)", marginTop: "8px" }}>
+          <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.62)", marginTop: "8px" }}>
             {contracts.length} {isRTL ? "عقد" : "contract(s)"}
           </p>
         </div>
@@ -81,7 +81,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
           <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "18px", fontWeight: 700, color: "#FAFAF7", marginBottom: "8px" }}>
             {isRTL ? "لا توجد عقود بعد" : "No contracts yet"}
           </div>
-          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.35)" }}>
+          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.62)" }}>
             {isRTL ? "ستظهر عقودك هنا بعد إعدادها من فريقنا" : "Your contracts will appear here once set up by our team"}
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
                       <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "17px", fontWeight: 800, color: "#FAFAF7", marginTop: "2px" }}>
                         {isRTL ? c.serviceTitleAr : c.serviceTitle}
                       </div>
-                      <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.35)", marginTop: "2px" }}>
+                      <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "2px" }}>
                         {isRTL ? type.ar : type.en}
                       </div>
                     </div>
@@ -145,7 +145,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
                       <div style={{ fontFamily: "Space Mono, monospace", fontSize: "18px", fontWeight: 700, color: "#FAFAF7" }}>
                         {c.totalAmount.toLocaleString(isRTL ? "ar-SA" : "en-US")}
                       </div>
-                      <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.3)" }}>SAR</div>
+                      <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.62)" }}>SAR</div>
                     </div>
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
                 {/* Info grid */}
                 <div style={{ display: "flex", gap: "28px", flexWrap: "wrap", marginBottom: "14px" }}>
                   <div>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "3px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                       {isRTL ? "تاريخ البداية" : "Start Date"}
                     </div>
                     <div style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
@@ -164,7 +164,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "3px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                       {isRTL ? "تاريخ التسليم" : "Delivery"}
                     </div>
                     <div style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
@@ -172,7 +172,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "3px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                       {isRTL ? "مدة التنفيذ" : "Duration"}
                     </div>
                     <div style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
@@ -180,7 +180,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "3px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                       {isRTL ? "شروط الدفع" : "Payment Terms"}
                     </div>
                     <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.7)" }}>
@@ -189,7 +189,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
                   </div>
                   {c.revisions != null && (
                     <div>
-                      <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "3px" }}>
+                      <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "3px" }}>
                         {isRTL ? "جولات المراجعة" : "Revisions"}
                       </div>
                       <div style={{ fontFamily: "Space Mono, monospace", fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
@@ -202,7 +202,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
                 {/* Service description */}
                 {(c.serviceDescriptionAr || c.serviceDescription) && (
                   <div style={{ marginBottom: "14px", padding: "12px 14px", background: "rgba(255,255,255,0.02)", borderRadius: "8px" }}>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.3)", marginBottom: "6px" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "6px" }}>
                       {isRTL ? "نطاق العمل" : "Scope of Work"}
                     </div>
                     <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.7)", lineHeight: "1.6" }}>
@@ -234,7 +234,7 @@ export default function ContractsClient({ contracts, locale }: Props) {
 
                 {/* Jurisdiction */}
                 {c.jurisdiction && (
-                  <div style={{ marginTop: "12px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.25)" }}>
+                  <div style={{ marginTop: "12px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "11px", color: "rgba(255,255,255,0.62)" }}>
                     {isRTL ? `الاختصاص القضائي: ${c.jurisdiction}` : `Jurisdiction: ${c.jurisdiction}`}
                     {c.useArbitration != null && (
                       <span style={{ marginInlineStart: "12px" }}>

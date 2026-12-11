@@ -89,7 +89,7 @@ export default function NewInvoicePage() {
   const label: React.CSSProperties = {
     display: "block", fontFamily: "Space Mono, monospace",
     fontSize: "10px", letterSpacing: "0.12em",
-    textTransform: "uppercase", color: "rgba(255,255,255,0.35)",
+    textTransform: "uppercase", color: "rgba(255,255,255,0.62)",
     marginBottom: "6px",
   };
 
@@ -98,7 +98,7 @@ export default function NewInvoicePage() {
       {/* Back */}
       <Link href={`/${locale}/dashboard/invoices`} style={{
         display: "inline-flex", alignItems: "center", gap: "6px",
-        color: "rgba(255,255,255,0.4)", fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
+        color: "rgba(255,255,255,0.62)", fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
         fontSize: "13px", textDecoration: "none", marginBottom: "24px",
       }}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -110,7 +110,7 @@ export default function NewInvoicePage() {
       <h1 style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "26px", fontWeight: 800, color: "#FAFAF7", marginBottom: "4px" }}>
         {isRTL ? "إنشاء فاتورة جديدة" : "New Invoice"}
       </h1>
-      <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.35)", marginBottom: "32px" }}>
+      <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.62)", marginBottom: "32px" }}>
         {isRTL ? "ستُرسل الفاتورة للمراجعة وتفعيلها من فريقنا" : "Invoice will be reviewed and activated by our team"}
       </p>
 
@@ -143,7 +143,7 @@ export default function NewInvoicePage() {
                 borderRadius: "12px", padding: "16px",
               }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
-                  <span style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.25)" }}>
+                  <span style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.62)" }}>
                     {isRTL ? `البند ${idx + 1}` : `Item ${idx + 1}`}
                   </span>
                   {items.length > 1 && (
@@ -201,7 +201,7 @@ export default function NewInvoicePage() {
             alignItems: "flex-end",
           }}>
             <div style={{ display: "flex", gap: "32px" }}>
-              <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.4)" }}>
+              <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.62)" }}>
                 {isRTL ? "المجموع" : "Subtotal"}
               </span>
               <span style={{ fontFamily: "Space Mono, monospace", fontSize: "13px", color: "rgba(255,255,255,0.7)", minWidth: "80px", textAlign: "end" }}>
@@ -209,7 +209,7 @@ export default function NewInvoicePage() {
               </span>
             </div>
             <div style={{ display: "flex", gap: "32px" }}>
-              <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.4)" }}>
+              <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.62)" }}>
                 {isRTL ? "ضريبة 15%" : "VAT 15%"}
               </span>
               <span style={{ fontFamily: "Space Mono, monospace", fontSize: "13px", color: "rgba(255,255,255,0.7)", minWidth: "80px", textAlign: "end" }}>

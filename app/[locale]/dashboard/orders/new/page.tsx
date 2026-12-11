@@ -67,7 +67,7 @@ export default function NewOrderPage() {
     display: "block",
     fontFamily: "Space Mono, monospace",
     fontSize: "10px",
-    color: "rgba(255,255,255,0.35)",
+    color: "rgba(255,255,255,0.62)",
     letterSpacing: "0.1em",
     textTransform: "uppercase",
     marginBottom: "8px",
@@ -96,7 +96,7 @@ export default function NewOrderPage() {
               {s < 3 && <div style={{ width: "32px", height: "2px", background: step > s ? "#F0B100" : "rgba(255,255,255,0.08)" }} />}
             </div>
           ))}
-          <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.4)", marginInlineStart: "8px" }}>
+          <span style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.62)", marginInlineStart: "8px" }}>
             {step === 1 ? (isRTL ? "اختر الخدمة" : "Choose service") : step === 2 ? (isRTL ? "تفاصيل الطلب" : "Order details") : (isRTL ? "مراجعة وإرسال" : "Review & submit")}
           </span>
         </div>
@@ -124,7 +124,7 @@ export default function NewOrderPage() {
                 <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "15px", fontWeight: 700, color: serviceType === s.id ? "#F0B100" : "#FAFAF7", marginBottom: "4px" }}>
                   {isRTL ? s.ar : s.en}
                 </div>
-                <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.35)" }}>
+                <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)" }}>
                   {isRTL ? s.desc_ar : s.desc_en}
                 </div>
               </button>
@@ -179,7 +179,7 @@ export default function NewOrderPage() {
           </div>
 
           <div style={{ display: "flex", gap: "12px" }}>
-            <button onClick={() => setStep(1)} style={{ background: "transparent", color: "rgba(255,255,255,0.4)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "10px", padding: "12px 24px", cursor: "pointer", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px" }}>
+            <button onClick={() => setStep(1)} style={{ background: "transparent", color: "rgba(255,255,255,0.62)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "10px", padding: "12px 24px", cursor: "pointer", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px" }}>
               {isRTL ? "→ السابق" : "← Back"}
             </button>
             <button
@@ -215,7 +215,7 @@ export default function NewOrderPage() {
               referenceLinks ? { label_ar: "روابط مرجعية", label_en: "Reference links", value: referenceLinks } : null,
             ].filter(Boolean).map((item, i) => (
               <div key={i} style={{ marginBottom: "16px" }}>
-                <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.3)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "4px" }}>
+                <div style={{ fontFamily: "Space Mono, monospace", fontSize: "9px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "4px" }}>
                   {isRTL ? item!.label_ar : item!.label_en}
                 </div>
                 <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "#FAFAF7", lineHeight: 1.6 }}>{item!.value}</div>
@@ -230,7 +230,7 @@ export default function NewOrderPage() {
           )}
 
           <div style={{ display: "flex", gap: "12px" }}>
-            <button onClick={() => setStep(2)} style={{ background: "transparent", color: "rgba(255,255,255,0.4)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "10px", padding: "12px 24px", cursor: "pointer", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px" }}>
+            <button onClick={() => setStep(2)} style={{ background: "transparent", color: "rgba(255,255,255,0.62)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "10px", padding: "12px 24px", cursor: "pointer", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px" }}>
               {isRTL ? "→ تعديل" : "← Edit"}
             </button>
             <button onClick={handleSubmit} disabled={loading} style={{ background: loading ? "rgba(240,177,0,0.5)" : "#F0B100", color: "#0A0A0A", border: "none", borderRadius: "10px", padding: "12px 32px", cursor: loading ? "not-allowed" : "pointer", fontFamily: "Space Mono, monospace", fontSize: "13px", fontWeight: 700 }}>

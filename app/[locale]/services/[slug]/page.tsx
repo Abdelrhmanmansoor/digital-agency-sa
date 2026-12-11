@@ -36,6 +36,10 @@ const copy = {
     cost: "كم تكلفة تصميم متجر سلة أو زد؟ اقرأ دليل الأسعار",
     contact: "أو أرسل تفاصيل مشروعك من صفحة التواصل",
     msg: (name: string) => `مرحبًا، أريد عرض سعر لخدمة: ${name}.`,
+    heroCta: "اطلب عرض سعر",
+    heroNote: "يصلك العرض مكتوبًا بالنطاق والمدة والسعر قبل أي التزام.",
+    allInCat: (c: string) => `كل خدمات ${c}`,
+    crumbsLabel: "مسار التنقل",
   },
   en: {
     brand: "Solimanx",
@@ -55,6 +59,10 @@ const copy = {
     cost: "How much does a Salla or Zid store cost? Read the pricing guide",
     contact: "Or send your project details from the contact page",
     msg: (name: string) => `Hello, I would like a quote for: ${name}.`,
+    heroCta: "Request a quote",
+    heroNote: "You get the scope, timeline and price in writing before you commit.",
+    allInCat: (c: string) => `All ${c} services`,
+    crumbsLabel: "Breadcrumb",
   },
 } as const;
 
@@ -93,7 +101,13 @@ export default async function CatalogServicePage({ params }: Props) {
   const cat = CATALOG_CATEGORIES.find((c) => c.id === s.cat)!;
   const name = ar ? s.ar : s.en;
   const deliverables = ar ? s.getAr : s.getEn;
-  const related = CATALOG.filter((x) => x.cat === s.cat && x.slug !== s.slug).slice(0, 3);
+  const catName = ar ? cat.ar : cat.en;
+  const catHref = `/${locale}/services#cat-${cat.id}`;
+  /* Neighbours in the catalogue first (the services listed around this one
+     are the closest in scope), then the rest of the category. */
+  const siblings = CATALOG.filter((x) => x.cat === s.cat && x.slug !== s.slug);
+  const at = CATALOG.filter((x) => x.cat === s.cat).findIndex((x) => x.slug === s.slug);
+  const related = [...siblings.slice(at), ...siblings.slice(0, at)].slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -131,7 +145,7 @@ export default async function CatalogServicePage({ params }: Props) {
       <SiteShell>
         <PageShell>
           <PageHero
-            kicker={ar ? cat.ar : cat.en}
+            kicker={catName}
             title={name}
             lead={ar ? s.promiseAr : s.promiseEn}
             crumbs={[
@@ -139,6 +153,16 @@ export default async function CatalogServicePage({ params }: Props) {
               { label: t.services, href: `/${locale}/services` },
               { label: name },
             ]}
+            crumbsLabel={t.crumbsLabel}
+            aside={
+              <>
+                <a href={getWhatsAppLink(t.msg(name))} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                  {t.heroCta}
+                </a>
+                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, color: "#5c5850" }}>{t.heroNote}</p>
+                <Link href={catHref} className={ui.pillLink}>{t.allInCat(catName)}</Link>
+              </>
+            }
           />
           <Section tone="surface">
             <div className={ui.panel}>
@@ -192,6 +216,10 @@ export default async function CatalogServicePage({ params }: Props) {
                   </li>
                 ))}
               </ul>
+              <div className={ui.linkRow}>
+                <Link href={catHref} className={ui.pillLink}>{t.allInCat(catName)}</Link>
+                <Link href={`/${locale}/services#catalog`} className={ui.pillLink}>{ar ? "الدليل الكامل للخدمات" : "The full service catalogue"}</Link>
+              </div>
             </Section>
           )}
         </PageShell>

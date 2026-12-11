@@ -90,7 +90,7 @@ export default function InvoicesPage() {
             <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>
               الفواتير
             </h1>
-            <p style={{ fontSize: "14px", color: "rgba(255,255,255,0.4)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
+            <p style={{ fontSize: "14px", color: "rgba(255,255,255,0.62)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
               إنشاء وإدارة فواتير العملاء
             </p>
           </div>
@@ -157,11 +157,11 @@ export default function InvoicesPage() {
 
         {/* Table */}
         {loading ? (
-          <div style={{ color: "rgba(255,255,255,0.3)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>
+          <div style={{ color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>
             جارٍ التحميل...
           </div>
         ) : filtered.length === 0 ? (
-          <div style={{ color: "rgba(255,255,255,0.3)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>
+          <div style={{ color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>
             لا توجد فواتير
           </div>
         ) : (
@@ -177,7 +177,7 @@ export default function InvoicesPage() {
                         textAlign: "right",
                         fontFamily: "Space Mono, monospace",
                         fontSize: "10px",
-                        color: "rgba(255,255,255,0.3)",
+                        color: "rgba(255,255,255,0.62)",
                         letterSpacing: "0.1em",
                         fontWeight: 400,
                       }}
@@ -203,7 +203,7 @@ export default function InvoicesPage() {
                         {inv.clientName}
                       </div>
                       {inv.clientCompany && (
-                        <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.4)", marginTop: "2px" }}>
+                        <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "2px" }}>
                           {inv.clientCompany}
                         </div>
                       )}
@@ -233,7 +233,7 @@ export default function InvoicesPage() {
                     </td>
                     <td style={{ padding: "16px 20px" }}>
                       {!inv.publicId ? (
-                        <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.25)", fontFamily: "Space Mono, monospace" }}>
+                        <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace" }}>
                           — لم يُنشأ
                         </span>
                       ) : (

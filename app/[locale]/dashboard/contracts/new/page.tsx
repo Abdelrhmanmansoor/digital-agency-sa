@@ -85,7 +85,7 @@ export default function NewContractPage() {
   const label: React.CSSProperties = {
     display: "block", fontFamily: "Space Mono, monospace",
     fontSize: "10px", letterSpacing: "0.12em",
-    textTransform: "uppercase", color: "rgba(255,255,255,0.35)",
+    textTransform: "uppercase", color: "rgba(255,255,255,0.62)",
     marginBottom: "6px",
   };
   const selectStyle: React.CSSProperties = {
@@ -97,7 +97,7 @@ export default function NewContractPage() {
       {/* Back */}
       <Link href={`/${locale}/dashboard/contracts`} style={{
         display: "inline-flex", alignItems: "center", gap: "6px",
-        color: "rgba(255,255,255,0.4)", fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
+        color: "rgba(255,255,255,0.62)", fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
         fontSize: "13px", textDecoration: "none", marginBottom: "24px",
       }}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -109,7 +109,7 @@ export default function NewContractPage() {
       <h1 style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "26px", fontWeight: 800, color: "#FAFAF7", marginBottom: "4px" }}>
         {isRTL ? "طلب عقد جديد" : "New Contract Request"}
       </h1>
-      <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.35)", marginBottom: "32px" }}>
+      <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.62)", marginBottom: "32px" }}>
         {isRTL ? "سيُراجع فريقنا الطلب ويتواصل معك" : "Our team will review the request and contact you"}
       </p>
 

@@ -17,7 +17,13 @@ export type ServiceCat =
   | "automation"
   | "development"
   | "content"
-  | "operations";
+  | "operations"
+  | "growth"
+  | "ai"
+  | "marketplaces"
+  | "websites"
+  | "consulting"
+  | "care";
 
 export interface CatalogService {
   slug: string;
@@ -31,6 +37,8 @@ export interface CatalogService {
   forAr: string;
   forEn: string;
 }
+
+import { CATALOG_MORE } from "./services-catalog-more";
 
 export interface CatalogCategory {
   id: ServiceCat;
@@ -48,10 +56,16 @@ export const CATALOG_CATEGORIES: CatalogCategory[] = [
   { id: "automation", ar: "الأتمتة والربط", en: "Automation and integrations", blurbAr: "أنظمة تتكلم مع بعضها، حتى يتوقف الفريق عن نسخ الأرقام بين الشاشات.", blurbEn: "Systems that talk to each other, so your team stops copying numbers between screens." },
   { id: "development", ar: "البرمجة والأنظمة", en: "Development", blurbAr: "ما لا يوجد جاهزًا: تطبيق، لوحة، نظام حجز، أو أداة داخلية.", blurbEn: "What is not off the shelf: an app, a dashboard, a booking system, an internal tool." },
   { id: "content", ar: "المحتوى والترجمة", en: "Content and translation", blurbAr: "كلمات تبيع وتُفهم: أوصاف المنتجات، المقالات، الترجمة، نصوص الفيديو.", blurbEn: "Words that sell and read well: product copy, articles, translation, video scripts." },
+  { id: "growth", ar: "تحسين التحويل والنمو", en: "Conversion and growth", blurbAr: "طلبات أكثر من الزيارات نفسها: صفحات أوضح، دفع أسهل، وتجارب تُقاس.", blurbEn: "More orders from the same traffic: clearer pages, easier checkout, and experiments that get measured." },
+  { id: "ai", ar: "الذكاء الاصطناعي", en: "AI for business", blurbAr: "أدوات ذكاء اصطناعي تختصر وقت الفريق وتنتج المحتوى، مع مراجعة بشرية قبل أي نشر.", blurbEn: "AI tools that save the team time and produce content, with a human check before anything is published." },
+  { id: "marketplaces", ar: "الأسواق والبيع متعدد القنوات", en: "Marketplaces and multichannel", blurbAr: "أمازون ونون وتيك توك وكتالوجات التواصل: قنوات بيع إضافية تُدار من مخزون واحد.", blurbEn: "Amazon, Noon, TikTok and social catalogues: extra sales channels run from one stock." },
+  { id: "websites", ar: "مواقع الشركات والقطاعات", en: "Business and sector websites", blurbAr: "مواقع لغير المتاجر: عيادات، مطاعم، عقار، تدريب، شركات، ومختصون.", blurbEn: "Sites for businesses that are not shops: clinics, restaurants, real estate, training, companies and professionals." },
+  { id: "consulting", ar: "الاستشارات والتخطيط", en: "Consulting and planning", blurbAr: "قرارات قبل التنفيذ: المنصة، الخطة، الأرقام، والأولويات، مكتوبة وقابلة للمراجعة.", blurbEn: "Decisions before execution: platform, plan, numbers and priorities, written down and open to review." },
+  { id: "care", ar: "الصيانة والحماية والدعم", en: "Maintenance, security and support", blurbAr: "ما يبقي الموقع يعمل وآمنًا بعد الإطلاق: متابعة، نسخ احتياطي، وإصلاح سريع.", blurbEn: "What keeps the site running and safe after launch: monitoring, backups and quick fixes." },
   { id: "operations", ar: "التشغيل والتدريب", en: "Operations and training", blurbAr: "ما يجعل المتجر يعمل بعد التسليم: الفريق، السياسات، الاسترجاع، المتابعة.", blurbEn: "What keeps the store running after handover: the team, the policies, returns, follow-up." },
 ];
 
-export const CATALOG: CatalogService[] = [
+const BASE_CATALOG: CatalogService[] = [
   /* ── تأسيس المتجر ── */
   { slug: "salla-store-launch", cat: "setup", ar: "إطلاق متجر سلة من الصفر", en: "Launch a Salla store from scratch", promiseAr: "متجر جاهز للبيع فعلًا: منتجات، دفع، شحن، وسياسات مكتوبة.", promiseEn: "A store that is actually ready to sell: products, payments, shipping and written policies.", getAr: ["إعداد الحساب والوثائق الأساسية", "رفع المنتجات مع أوصاف وكتالوج", "تفعيل الدفع والشحن", "فحص قبل الإطلاق بقائمة تحقق"], getEn: ["Account and core documents set up", "Products uploaded with descriptions and a catalogue", "Payments and shipping live", "Pre-launch check against a checklist"], forAr: "تاجر يفتح متجره الأول ويريد أن يبدأ صح.", forEn: "A merchant opening a first store who wants to start correctly." },
   { slug: "zid-store-launch", cat: "setup", ar: "إطلاق متجر زد من الصفر", en: "Launch a Zid store from scratch", promiseAr: "نفس التجهيز الكامل، على منصة زد بدل سلة.", promiseEn: "The same complete setup, on Zid instead of Salla.", getAr: ["إعداد المتجر وربط الدومين", "ترتيب الأقسام والمنتجات", "تفعيل الدفع والشحن", "فحص قبل الإطلاق"], getEn: ["Store set up and domain connected", "Sections and products organised", "Payments and shipping live", "Pre-launch check"], forAr: "من اختار زد ويريد متجرًا جاهزًا لا مسودة.", forEn: "Anyone who chose Zid and wants a finished store, not a draft." },
@@ -161,3 +175,7 @@ export const CATALOG: CatalogService[] = [
   { slug: "customer-segmentation", cat: "operations", ar: "تحليل العملاء وتقسيمهم", en: "Customer segmentation", promiseAr: "معرفة من يشتري مرة، ومن يعود، ومن يستحق رسالة مختلفة.", promiseEn: "Knowing who buys once, who returns, and who deserves a different message.", getAr: ["تقسيم العملاء بحسب الشراء والتكرار", "قيمة العميل على مدى تعاملاته", "قائمة لكل شريحة ورسالة مناسبة", "متابعة انتقال العملاء بين الشرائح"], getEn: ["Customers split by purchase and frequency", "Customer value across their history", "A list per segment with a fitting message", "Tracking of how customers move between segments"], forAr: "من يخاطب كل عملائه بالرسالة نفسها.", forEn: "Anyone sending the same message to every customer." },
   { slug: "team-roles-and-hiring", cat: "operations", ar: "مهام الفريق والتوظيف", en: "Team roles and hiring", promiseAr: "وصف واضح لمهمة كل دور في المتجر، وما يُطلب ممن يأتي بعده.", promiseEn: "A clear description of each role in the store, and what to ask of the next hire.", getAr: ["خريطة المهام الحالية ومن يقوم بها", "وصف مكتوب لكل دور", "أسئلة مقابلة واختبار عملي قصير", "خطة تسليم المهام عند التوسع"], getEn: ["A map of current tasks and who does them", "A written description per role", "Interview questions and a short practical test", "A handover plan for when the team grows"], forAr: "من يوظّف أول شخص في المتجر.", forEn: "Anyone hiring their first person for the store." },
 ];
+
+/* The original hundred, then the 150 added in December 2026 (see
+   lib/services-catalog-more). Order inside a category is the order shown. */
+export const CATALOG: CatalogService[] = [...BASE_CATALOG, ...CATALOG_MORE];

@@ -40,7 +40,7 @@ export default function OrdersListClient({ orders, locale }: Props) {
           <h1 style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "28px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>
             {isRTL ? "طلباتي" : "My Orders"}
           </h1>
-          <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.35)", marginTop: "6px" }}>
+          <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.62)", marginTop: "6px" }}>
             {orders.length} {isRTL ? "طلب إجمالي" : "total orders"}
           </p>
         </div>
@@ -97,7 +97,7 @@ export default function OrdersListClient({ orders, locale }: Props) {
       {filtered.length === 0 ? (
         <div style={{ textAlign: "center", padding: "60px 0" }}>
           <div style={{ fontSize: "40px", marginBottom: "12px" }}>📭</div>
-          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "16px", color: "rgba(255,255,255,0.3)" }}>
+          <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "16px", color: "rgba(255,255,255,0.62)" }}>
             {isRTL ? "لا توجد طلبات في هذه الفئة" : "No orders in this category"}
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function OrdersListClient({ orders, locale }: Props) {
             >
               <div style={{ flex: 1 }}>
                 <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "16px", fontWeight: 700, color: "#FAFAF7", marginBottom: "5px" }}>{o.title}</div>
-                <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.4)" }}>
+                <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.62)" }}>
                   {isRTL ? o.serviceNameAr : o.serviceNameEn} · {new Date(o.createdAt).toLocaleDateString(isRTL ? "ar-SA" : "en-US")}
                 </div>
                 {o.deliveredFiles?.length > 0 && (

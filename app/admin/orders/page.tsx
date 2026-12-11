@@ -81,7 +81,7 @@ export default function AdminOrdersPage() {
     badge: (s: OrderStatus) => ({ display: "inline-block", padding: "4px 12px", borderRadius: "20px", fontSize: "12px", fontFamily: "Space Mono, monospace", color: STATUS_LABELS[s].color, background: STATUS_LABELS[s].bg }),
     overlay: { position: "fixed" as const, inset: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "20px" },
     modal: { background: "#111318", border: "1px solid rgba(240,177,0,0.2)", borderRadius: "16px", padding: "32px", width: "100%", maxWidth: "640px", maxHeight: "90vh", overflowY: "auto" as const },
-    label: { display: "block", fontSize: "11px", fontFamily: "Space Mono, monospace", color: "rgba(255,255,255,0.4)", letterSpacing: "0.1em", textTransform: "uppercase" as const, marginBottom: "8px" },
+    label: { display: "block", fontSize: "11px", fontFamily: "Space Mono, monospace", color: "rgba(255,255,255,0.62)", letterSpacing: "0.1em", textTransform: "uppercase" as const, marginBottom: "8px" },
     input: { width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", padding: "10px 14px", color: "#FAFAF7", fontSize: "14px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", boxSizing: "border-box" as const },
     select: { width: "100%", background: "#1A1D26", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", padding: "10px 14px", color: "#FAFAF7", fontSize: "14px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", boxSizing: "border-box" as const },
     saveBtn: { background: "#F0B100", color: "#0A0A0A", border: "none", borderRadius: "8px", padding: "12px 28px", cursor: "pointer", fontFamily: "Space Mono, monospace", fontSize: "13px", fontWeight: 700 },
@@ -93,7 +93,7 @@ export default function AdminOrdersPage() {
       <div style={S.header}>
         <div>
           <div style={S.title}>CLIENT ORDERS</div>
-          <div style={{ fontSize: "13px", color: "rgba(255,255,255,0.35)", marginTop: "4px" }}>
+          <div style={{ fontSize: "13px", color: "rgba(255,255,255,0.62)", marginTop: "4px" }}>
             {orders.length} طلب إجمالي
           </div>
         </div>
@@ -114,9 +114,9 @@ export default function AdminOrdersPage() {
 
       {/* Orders list */}
       {loading ? (
-        <div style={{ textAlign: "center", color: "rgba(255,255,255,0.3)", padding: "60px 0" }}>جاري التحميل...</div>
+        <div style={{ textAlign: "center", color: "rgba(255,255,255,0.62)", padding: "60px 0" }}>جاري التحميل...</div>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign: "center", color: "rgba(255,255,255,0.3)", padding: "60px 0" }}>لا توجد طلبات</div>
+        <div style={{ textAlign: "center", color: "rgba(255,255,255,0.62)", padding: "60px 0" }}>لا توجد طلبات</div>
       ) : (
         filtered.map(o => (
           <div key={o.id} style={S.card} onClick={() => openOrder(o)}
@@ -128,7 +128,7 @@ export default function AdminOrdersPage() {
               <div style={{ fontSize: "13px", color: "rgba(255,255,255,0.45)", marginBottom: "8px" }}>
                 {o.serviceNameAr} — {o.userName} ({o.userEmail})
               </div>
-              <div style={{ fontSize: "11px", fontFamily: "Space Mono, monospace", color: "rgba(255,255,255,0.25)" }}>
+              <div style={{ fontSize: "11px", fontFamily: "Space Mono, monospace", color: "rgba(255,255,255,0.62)" }}>
                 {new Date(o.createdAt).toLocaleDateString("ar-SA")} · {o.id}
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function AdminOrdersPage() {
       {selected && (
         <div style={S.overlay} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           <div style={S.modal}>
-            <div style={{ fontFamily: "Space Mono, monospace", fontSize: "11px", color: "rgba(255,255,255,0.35)", marginBottom: "4px" }}>
+            <div style={{ fontFamily: "Space Mono, monospace", fontSize: "11px", color: "rgba(255,255,255,0.62)", marginBottom: "4px" }}>
               {selected.id}
             </div>
             <h2 style={{ fontWeight: 800, fontSize: "20px", marginBottom: "4px" }}>{selected.title}</h2>
@@ -205,7 +205,7 @@ export default function AdminOrdersPage() {
                 {selected.deliveredFiles.map(f => (
                   <div key={f.id} style={{ background: "rgba(240,177,0,0.06)", border: "1px solid rgba(240,177,0,0.15)", borderRadius: "8px", padding: "10px 14px", marginBottom: "8px" }}>
                     <div style={{ fontSize: "13px", fontWeight: 700, color: "#F0B100" }}>{f.name}</div>
-                    <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", wordBreak: "break-all" }}>{f.url}</div>
+                    <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.62)", wordBreak: "break-all" }}>{f.url}</div>
                   </div>
                 ))}
               </div>

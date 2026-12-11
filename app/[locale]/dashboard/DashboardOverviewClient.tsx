@@ -33,13 +33,13 @@ export default function DashboardOverviewClient({ userName, stats, recentOrders,
     <div style={{ padding: "40px", direction: isRTL ? "rtl" : "ltr", maxWidth: "1100px" }}>
       {/* Welcome */}
       <div style={{ marginBottom: "40px" }}>
-        <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.3)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "8px" }}>
+        <div style={{ fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "8px" }}>
           {isRTL ? "مرحباً بك" : "Welcome back"}
         </div>
         <h1 style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>
           {isRTL ? `مرحباً، ${userName}` : `Hello, ${userName}`}
         </h1>
-        <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "15px", color: "rgba(255,255,255,0.4)", marginTop: "8px" }}>
+        <p style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "15px", color: "rgba(255,255,255,0.62)", marginTop: "8px" }}>
           {isRTL ? "هنا يمكنك متابعة طلباتك واستلام ملفاتك" : "Track your orders and receive your delivered files"}
         </p>
       </div>
@@ -60,7 +60,7 @@ export default function DashboardOverviewClient({ userName, stats, recentOrders,
             <div style={{ fontFamily: "Space Mono, monospace", fontSize: "28px", fontWeight: 700, color: s.color, lineHeight: 1 }}>
               {s.num}
             </div>
-            <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.4)", marginTop: "6px" }}>
+            <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.62)", marginTop: "6px" }}>
               {isRTL ? s.labelAr : s.labelEn}
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function DashboardOverviewClient({ userName, stats, recentOrders,
         {recentOrders.length === 0 ? (
           <div style={{ textAlign: "center", padding: "40px 0" }}>
             <div style={{ fontSize: "36px", marginBottom: "12px" }}>📭</div>
-            <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "15px", color: "rgba(255,255,255,0.3)" }}>
+            <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "15px", color: "rgba(255,255,255,0.62)" }}>
               {isRTL ? "لا توجد طلبات بعد" : "No orders yet"}
             </div>
             <a
@@ -126,7 +126,7 @@ export default function DashboardOverviewClient({ userName, stats, recentOrders,
                 >
                   <div>
                     <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "15px", fontWeight: 700, color: "#FAFAF7", marginBottom: "3px" }}>{o.title}</div>
-                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.35)" }}>
+                    <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)" }}>
                       {isRTL ? o.serviceNameAr : o.serviceNameEn} · {new Date(o.createdAt).toLocaleDateString(isRTL ? "ar-SA" : "en-US")}
                     </div>
                   </div>
@@ -161,7 +161,7 @@ export default function DashboardOverviewClient({ userName, stats, recentOrders,
           </div>
           <div>
             <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "15px", fontWeight: 700, color: "#F0B100" }}>{isRTL ? "طلب خدمة جديدة" : "New Service Order"}</div>
-            <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.35)", marginTop: "2px" }}>{isRTL ? "8 خدمات متاحة" : "8 services available"}</div>
+            <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "2px" }}>{isRTL ? "8 خدمات متاحة" : "8 services available"}</div>
           </div>
         </a>
         <a
@@ -183,7 +183,7 @@ export default function DashboardOverviewClient({ userName, stats, recentOrders,
           </div>
           <div>
             <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "15px", fontWeight: 700, color: "#F0B100" }}>{isRTL ? "ملفاتي المستلمة" : "My Delivered Files"}</div>
-            <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.35)", marginTop: "2px" }}>
+            <div style={{ fontFamily: "'ThmanyahSans', 'Zain', sans-serif", fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "2px" }}>
               {stats.files > 0 ? (isRTL ? `${stats.files} ملف جاهز للتحميل` : `${stats.files} files ready`) : (isRTL ? "لا توجد ملفات بعد" : "No files yet")}
             </div>
           </div>

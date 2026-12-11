@@ -20,7 +20,7 @@
   --line: #e6e2d8;
   --line-strong: #d4cfc2;
   --muted: #6e6a61;
-  --muted-soft: #8d8a82;
+  --muted-soft: #77736a; /* was #8d8a82 (3.3:1 on paper); now 4.6:1 */
   --accent: #f2b705;
   --accent-ink: #8b6900;
 
@@ -79,8 +79,10 @@
 
 .crumbs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
+  gap: 4px 9px;
+  line-height: 1.6;
   font-size: 13px;
   color: var(--muted);
   margin-bottom: 26px;
@@ -94,7 +96,7 @@
   color: var(--ink);
 }
 .crumbs span[aria-hidden] {
-  color: var(--line-strong);
+  color: var(--muted-soft);
 }
 .crumbs strong {
   color: var(--ink);
