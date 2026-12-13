@@ -1,0 +1,23 @@
+# Cache headers for the files that are safe to cache forever.
+#
+# Cloudflare serves the built static assets (including _next/static) before the
+# Worker sees the request, so the Cache-Control rules in next.config.ts do not
+# reach them. This file does: it is read by the hosting layer, not by Next.
+#
+# Everything listed here is either content-hashed by the build or named by the
+# width it was generated at, so a name can never point at different bytes.
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/opt/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/hero/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/categories/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/logos/*
+  Cache-Control: public, max-age=31536000, immutable

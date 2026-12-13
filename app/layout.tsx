@@ -1,19 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
 /* One family for the whole site, the way private banks set their pages:
    IBM Plex Sans Arabic carries Arabic and Latin with matched metrics, so a
-   price, a heading and a paragraph all sit on the same rhythm. Self-hosted by
-   next/font, so there is no Google Fonts request on the critical path. */
-const plex = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-plex",
-});
+   price, a heading and a paragraph all sit on the same rhythm.
+
+   Self-hosted from /public/fonts rather than through next/font: next/font
+   hashes its file names, so the server HTML could not point a preload at them
+   and the fonts were only discovered after the stylesheet parsed. The faces
+   (and their unicode ranges) are declared at the end of globals.css, and the
+   two 400 faces the body text needs are preloaded below.
+
+   Three weights, not five: every face is a separate woff2 pair (Arabic +
+   Latin) and five of them put 246 KB of fonts on the home page. 700 carries
+   the headings, 600 the labels, 400 the body; the two dropped weights (300,
+   used once, and 500) resolve to the nearest remaining face. */
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -75,8 +78,10 @@ const SET_LANG = `(function(){try{var m=location.pathname.match(/^\\/(ar|en|fr)(
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={plex.variable} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/plex-arabic-400.woff2" crossOrigin="anonymous" />
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/plex-latin-400.woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: SET_LANG }} />
       </head>
       <body>

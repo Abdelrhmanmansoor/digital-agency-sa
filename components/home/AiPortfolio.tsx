@@ -6,9 +6,9 @@
    The data comes from the /ai-media library, flattened on the server. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { FeedGroup, FeedItem } from "@/lib/ai-portfolio";
+import { OPT_GALLERY, fallbackToOriginal, optSrc, optSrcSet } from "@/lib/responsive";
 import { getWhatsAppLink } from "@/lib/utils";
 import styles from "./AiPortfolio.module.css";
 
@@ -79,7 +79,17 @@ function Media({ item, sizes, eager }: { item: FeedItem; sizes: string; eager?: 
       onMouseEnter={() => item.video && canHover.current && setLive(true)}
       onMouseLeave={() => setLive(false)}
     >
-      <Image src={item.poster} alt={item.alt} width={item.w} height={item.h} sizes={sizes} loading={eager ? "eager" : "lazy"} />
+      <img
+        src={optSrc(item.poster, 400)}
+        srcSet={optSrcSet(item.poster, OPT_GALLERY)}
+        sizes={sizes}
+        alt={item.alt}
+        width={item.w}
+        height={item.h}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        onError={fallbackToOriginal(item.poster)}
+      />
       {live && item.video && <video src={item.video} poster={item.poster} autoPlay muted loop playsInline preload="auto" aria-hidden />}
       {item.video && (
         <i className={styles.play} aria-hidden>
@@ -144,7 +154,7 @@ export default function AiPortfolio({
                 onClick={() => setBox({ list: wheel, i })}
                 aria-label={p.alt}
               >
-                <Media item={p} sizes="(max-width: 760px) 100px, 180px" eager={i < 8} />
+                <Media item={p} sizes="(max-width: 760px) 100px, 180px" />
               </button>
             ))}
           </div>
@@ -203,7 +213,17 @@ export default function AiPortfolio({
               .map((g) => (
                 <Link key={g.id} href={`/${lang}${g.href}`} className={styles.chip}>
                   <span className={styles.chipThumb}>
-                    <Image src={g.items[0].poster} alt="" width={g.items[0].w} height={g.items[0].h} sizes="56px" />
+                    <img
+                      src={optSrc(g.items[0].poster, 160)}
+                      srcSet={optSrcSet(g.items[0].poster, OPT_GALLERY)}
+                      alt=""
+                      width={g.items[0].w}
+                      height={g.items[0].h}
+                      sizes="56px"
+                      loading="lazy"
+                      decoding="async"
+                      onError={fallbackToOriginal(g.items[0].poster)}
+                    />
                   </span>
                   <span>
                     <b>{g.label}</b>

@@ -369,9 +369,15 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
           straight into the page, so there is no edge between them ═══ */}
       <section className={styles.hero} data-own-spacing>
         <picture className={styles.banner}>
-          <source media="(max-width: 760px)" srcSet="/hero/hero-mobile.webp" width={1086} height={1448} />
+          <source
+            media="(max-width: 760px)"
+            srcSet="/opt/hero/hero-mobile-828.webp 828w, /hero/hero-mobile.webp 1086w"
+            sizes="100vw"
+          />
           <img
-            src="/hero/hero-desktop.webp"
+            src="/opt/hero/hero-desktop-828.webp"
+            srcSet="/opt/hero/hero-desktop-828.webp 828w, /hero/hero-desktop.webp 1672w"
+            sizes="100vw"
             width={1672}
             height={941}
             alt={lang === "ar" ? "متجر إلكتروني بهوية سليمان على هاتف" : "A store built by Solimanx on a phone"}

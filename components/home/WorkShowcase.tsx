@@ -103,11 +103,13 @@ export default function WorkShowcase({ items, lang, visit }: { items: ShowcaseIt
                 <span className={styles.screen}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- a live capture of the client's site */}
                   <img
-                    src={p.shot}
+                    src={`${p.shot}?w=800`}
+                    srcSet={`${p.shot}?w=480 480w, ${p.shot}?w=800 800w`}
+                    sizes="(max-width: 760px) 90vw, 520px"
                     alt={p.noSeo ? "" : p.name}
                     width={1440}
                     height={900}
-                    loading={abs <= 1 ? "eager" : "lazy"}
+                    loading="lazy"
                     decoding="async"
                     onError={(e) => {
                       if (p.fallback && !e.currentTarget.src.endsWith(p.fallback)) e.currentTarget.src = p.fallback;
