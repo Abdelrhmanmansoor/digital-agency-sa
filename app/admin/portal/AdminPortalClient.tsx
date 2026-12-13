@@ -11,6 +11,17 @@ interface ClientRow {
   createdAt: string;
 }
 
+interface InvoiceRow {
+  id: string;
+  number: string;
+  clientName: string;
+  clientId: string;
+  total: number;
+  currency: string;
+  status: string;
+  dueDate: string;
+}
+
 interface ProjectRow {
   id: string;
   title: string;
@@ -72,14 +83,25 @@ const ghostButton: React.CSSProperties = {
   cursor: "pointer",
 };
 
+const INVOICE_STATUS_AR: Record<string, string> = {
+  draft: "مسودة",
+  sent: "مُرسلة",
+  due: "مستحقة",
+  paid: "مدفوعة",
+  overdue: "متأخرة",
+  cancelled: "ملغاة",
+};
+
 export default function AdminPortalClient({
   configured,
   clients,
   projects,
+  invoices,
 }: {
   configured: boolean;
   clients: ClientRow[];
   projects: ProjectRow[];
+  invoices: InvoiceRow[];
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
@@ -95,6 +117,14 @@ export default function AdminPortalClient({
     amount: "",
   });
   const [uploadTarget, setUploadTarget] = useState(projects[0]?.id ?? "");
+  const [invoiceForm, setInvoiceForm] = useState({
+    clientId: clients[0]?.id ?? "",
+    projectId: "",
+    taxRate: "0",
+    dueDate: "",
+    send: true,
+    items: [{ description: "", qty: "1", unitPrice: "" }],
+  });
 
   async function call(path: string, init?: RequestInit) {
     const res = await fetch(path, init);
@@ -119,7 +149,12 @@ export default function AdminPortalClient({
       <div>
         <h1 style={{ fontSize: 22, margin: "0 0 6px" }}>لوحة العملاء</h1>
         <p style={{ color: "#8b8578", fontSize: 13, margin: 0 }}>
-          {clients.length} عميل · {projects.length} مشروع
+          {clients.length} عميل · {projects.length} مشروع · {invoices.length} فاتورة
+        </p>
+        <p style={{ marginTop: 10 }}>
+          <a href="/admin/portal/emails" style={{ color: "#C8A962", fontSize: 13 }}>
+            مسودات الإيميلات (مراجعة الكلام قبل التفعيل) →
+          </a>
         </p>
       </div>
 
@@ -378,6 +413,205 @@ export default function AdminPortalClient({
             {busy === "upload" ? "بيرفع..." : "ارفع"}
           </button>
         </form>
+      </div>
+
+      <div style={card}>
+        <h2 style={{ fontSize: 16, margin: "0 0 14px" }}>فاتورة جديدة</h2>
+        <select
+          style={field}
+          value={invoiceForm.clientId}
+          onChange={(event) => setInvoiceForm({ ...invoiceForm, clientId: event.target.value })}
+        >
+          {clients.length === 0 ? <option value="">مفيش عملاء</option> : null}
+          {clients.map((client) => (
+            <option key={client.id} value={client.id}>
+              {client.name} — {client.email}
+            </option>
+          ))}
+        </select>
+        <select
+          style={field}
+          value={invoiceForm.projectId}
+          onChange={(event) => setInvoiceForm({ ...invoiceForm, projectId: event.target.value })}
+        >
+          <option value="">بدون مشروع</option>
+          {projects
+            .filter((project) => project.clientId === invoiceForm.clientId)
+            .map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.title}
+              </option>
+            ))}
+        </select>
+        {invoiceForm.items.map((item, index) => (
+          <div key={index} style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+            <input
+              style={{ ...field, marginBottom: 0, flex: "3 1 160px" }}
+              placeholder="البند"
+              value={item.description}
+              onChange={(event) => {
+                const items = [...invoiceForm.items];
+                items[index] = { ...item, description: event.target.value };
+                setInvoiceForm({ ...invoiceForm, items });
+              }}
+            />
+            <input
+              style={{ ...field, marginBottom: 0, flex: "0 1 70px" }}
+              placeholder="كمية"
+              value={item.qty}
+              onChange={(event) => {
+                const items = [...invoiceForm.items];
+                items[index] = { ...item, qty: event.target.value };
+                setInvoiceForm({ ...invoiceForm, items });
+              }}
+            />
+            <input
+              style={{ ...field, marginBottom: 0, flex: "1 1 90px" }}
+              placeholder="السعر"
+              value={item.unitPrice}
+              onChange={(event) => {
+                const items = [...invoiceForm.items];
+                items[index] = { ...item, unitPrice: event.target.value };
+                setInvoiceForm({ ...invoiceForm, items });
+              }}
+            />
+          </div>
+        ))}
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+          <button
+            style={ghostButton}
+            type="button"
+            onClick={() =>
+              setInvoiceForm({
+                ...invoiceForm,
+                items: [...invoiceForm.items, { description: "", qty: "1", unitPrice: "" }],
+              })
+            }
+          >
+            + بند
+          </button>
+          <input
+            style={{ ...field, marginBottom: 0, flex: "1 1 110px" }}
+            placeholder="ضريبة % (0 لو مفيش)"
+            value={invoiceForm.taxRate}
+            onChange={(event) => setInvoiceForm({ ...invoiceForm, taxRate: event.target.value })}
+          />
+          <input
+            style={{ ...field, marginBottom: 0, flex: "1 1 150px" }}
+            type="date"
+            value={invoiceForm.dueDate}
+            onChange={(event) => setInvoiceForm({ ...invoiceForm, dueDate: event.target.value })}
+          />
+        </div>
+        <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, color: "#cfcabd", marginBottom: 12 }}>
+          <input
+            type="checkbox"
+            checked={invoiceForm.send}
+            onChange={(event) => setInvoiceForm({ ...invoiceForm, send: event.target.checked })}
+          />
+          اعتبارها مُرسلة (بتجهّز إيميل الفاتورة، مفيش إرسال لحد ما البريد يتفعّل)
+        </label>
+        <button
+          style={goldButton}
+          disabled={busy === "invoice" || !invoiceForm.clientId}
+          onClick={async () => {
+            setBusy("invoice");
+            setError("");
+            setNotice("");
+            try {
+              const data = (await call("/api/portal/admin/invoices", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  clientId: invoiceForm.clientId,
+                  projectId: invoiceForm.projectId || undefined,
+                  taxRate: Number(invoiceForm.taxRate || 0) / 100,
+                  dueDate: invoiceForm.dueDate || undefined,
+                  send: invoiceForm.send,
+                  items: invoiceForm.items.map((item) => ({
+                    description: item.description,
+                    qty: Number(item.qty || 1),
+                    unitPrice: Number(item.unitPrice || 0),
+                  })),
+                }),
+              })) as { invoice?: { number: string } };
+              setNotice(`الفاتورة ${data.invoice?.number ?? ""} اتعملت.`);
+              setInvoiceForm({
+                ...invoiceForm,
+                items: [{ description: "", qty: "1", unitPrice: "" }],
+                dueDate: "",
+              });
+              router.refresh();
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "فشل");
+            } finally {
+              setBusy("");
+            }
+          }}
+        >
+          {busy === "invoice" ? "بتتعمل..." : "أصدر الفاتورة"}
+        </button>
+      </div>
+
+      <div style={card}>
+        <h2 style={{ fontSize: 16, margin: "0 0 14px" }}>الفواتير</h2>
+        <div style={{ display: "grid", gap: 8 }}>
+          {invoices.length === 0 ? (
+            <p style={{ color: "#8b8578", fontSize: 14, margin: 0 }}>مفيش فواتير لسه.</p>
+          ) : (
+            invoices.map((invoice) => (
+              <div
+                key={invoice.id}
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 10,
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  border: "1px solid rgba(250,250,247,0.08)",
+                  borderRadius: 10,
+                  padding: "10px 14px",
+                  fontSize: 13,
+                }}
+              >
+                <span style={{ fontWeight: 600 }}>{invoice.number}</span>
+                <span style={{ color: "#8b8578" }}>{invoice.clientName}</span>
+                <span>
+                  {invoice.total.toLocaleString("en-US", { minimumFractionDigits: 2 })} {invoice.currency}
+                </span>
+                <span style={{ color: invoice.status === "paid" ? "#6fbf8b" : "#C8A962" }}>
+                  {INVOICE_STATUS_AR[invoice.status] ?? invoice.status}
+                </span>
+                {invoice.status !== "paid" && invoice.status !== "cancelled" ? (
+                  <button
+                    style={ghostButton}
+                    disabled={busy === invoice.id}
+                    onClick={async () => {
+                      setBusy(invoice.id);
+                      setError("");
+                      setNotice("");
+                      try {
+                        await call(`/api/portal/admin/invoices/${invoice.id}`, {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ status: "paid" }),
+                        });
+                        setNotice(`الفاتورة ${invoice.number} اتسجلت مدفوعة، والتذكيرات بتوقفت.`);
+                        router.refresh();
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "فشل");
+                      } finally {
+                        setBusy("");
+                      }
+                    }}
+                  >
+                    سجّل مدفوعة
+                  </button>
+                ) : null}
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
       <div style={card}>

@@ -39,6 +39,16 @@ export default async function PortalLayout({
             سليمان <span style={{ color: "#C8A962" }}>|</span> Solimanx
           </a>
           <span style={{ fontSize: 12, color: "#8b8578" }}>لوحة العملاء</span>
+          {actor.role === "client" ? (
+            <nav style={{ display: "flex", gap: 14, fontSize: 13 }}>
+              <a href={`/${locale}/portal`} style={{ color: "#cfcabd", textDecoration: "none" }}>
+                المشاريع
+              </a>
+              <a href={`/${locale}/portal/invoices`} style={{ color: "#cfcabd", textDecoration: "none" }}>
+                الفواتير
+              </a>
+            </nav>
+          ) : null}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span style={{ fontSize: 13, color: "#cfcabd" }}>{actor.name || actor.email}</span>

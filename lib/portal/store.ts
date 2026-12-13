@@ -326,6 +326,11 @@ export const invoices = {
     return rows.filter((row): row is Invoice => Boolean(row)) as Invoice[];
   },
 
+  async byPublicToken(token: string): Promise<Invoice | null> {
+    const all = await invoices.listAll();
+    return all.find((invoice) => invoice.publicToken === token) ?? null;
+  },
+
   async listByClient(clientId: string): Promise<Invoice[]> {
     const ids = (await kvGet<string[]>(`portal:client:${clientId}:invoices`)) ?? [];
     if (ids.length === 0) return [];
