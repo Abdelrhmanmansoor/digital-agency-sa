@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 
 /* `template: "%s"` is deliberate: it cancels the root layout's
@@ -49,6 +49,12 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as "ar" | "en" | "fr")) {
     notFound();
   }
+
+  /* Without this, next-intl reads the locale off the request headers and every
+     page under here is rendered per request: the Worker spent 200-700 ms
+     rendering HTML that never changed. Declaring the locale from the route
+     segment is what lets the pages be prerendered. */
+  setRequestLocale(locale);
 
   const messages = await getMessages();
   const dir = locale === "ar" ? "rtl" : "ltr";

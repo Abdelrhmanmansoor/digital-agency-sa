@@ -48,6 +48,37 @@ export async function middleware(request: NextRequest) {
     new NextRequest(request.url, { headers: requestHeaders, method: request.method })
   );
   response.headers.set("x-pathname", pathname);
+
+  /* next-intl re-sends the locale cookie on every response. A Set-Cookie on an
+     HTML response is what stopped Cloudflare from caching any page at the edge,
+     so every visitor paid for a full render. Keep the cookie only when it is
+     actually changing (first visit, or a switch of language); once the browser
+     already holds it, the response is byte-identical for everyone. */
+  const sent = (response.headers as Headers & { getSetCookie?: () => string[] }).getSetCookie?.() ?? [];
+  if (sent.length) {
+    const held = request.cookies.get("NEXT_LOCALE")?.value;
+    const keep = sent.filter((cookie) => {
+      const match = /^NEXT_LOCALE=([^;]*)/.exec(cookie);
+      return !(match && held === match[1]);
+    });
+    if (keep.length !== sent.length) {
+      response.headers.delete("set-cookie");
+      for (const cookie of keep) response.headers.append("set-cookie", cookie);
+    }
+  }
+
+  /* Public pages are the same HTML for everyone: let the edge hold them for five
+     minutes and keep serving the last copy for an hour while it refreshes, so a
+     visitor in Cairo does not wait on a render. Only a 200 gets a shared
+     lifetime: a redirect must not be cached, because the redirect off `/`
+     depends on the visitor's language. Anything under the client dashboard or
+     the admin area never gets one. */
+  const shared = !pathname.includes("/dashboard") && !pathname.startsWith("/admin");
+  if (request.method === "GET" && shared && response.status === 200) {
+    response.headers.set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
+    response.headers.set("CDN-Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+  }
+
   return response;
 }
 
