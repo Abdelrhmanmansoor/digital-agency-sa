@@ -409,6 +409,13 @@ export default async function CoursePage({ params }: { params: Promise<{ locale:
 
         <Section tight>
           <figure className={styles.showcase}>
+            <a
+              href="https://marfaalteeb.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.frameLink}
+              aria-label={`${d.heroShotCaption} — ${d.heroShotLink}`}
+            >
             <div className={styles.frame}>
               <span className={styles.frameBar} aria-hidden>
                 <i />
@@ -426,10 +433,11 @@ export default async function CoursePage({ params }: { params: Promise<{ locale:
                 />
               </div>
             </div>
+            </a>
             <figcaption className={styles.caption}>
               <span>{d.heroShotCaption}</span>
-              <a href="https://marfaalteeb.com/" target="_blank" rel="noreferrer">
-                {d.heroShotLink} <span aria-hidden>{arrow}</span>
+              <a href="https://marfaalteeb.com/" target="_blank" rel="noopener noreferrer">
+                {d.heroShotLink} · marfaalteeb.com <span aria-hidden>{arrow}</span>
               </a>
             </figcaption>
           </figure>
@@ -480,7 +488,7 @@ export default async function CoursePage({ params }: { params: Promise<{ locale:
           <ul className={styles.stores}>
             {STORES.map((store) => (
               <li key={store.key} className={styles.store}>
-                <a href={store.url} target="_blank" rel="noreferrer" className={styles.storeLink}>
+                <a href={store.url} target="_blank" rel="noopener noreferrer" className={styles.storeLink}>
                   <span className={styles.storeShot}>
                     <Image
                       src={store.img}
@@ -497,7 +505,7 @@ export default async function CoursePage({ params }: { params: Promise<{ locale:
                       {store.note[locale === "ar" ? "ar" : "en"]} · {store.domain}
                     </small>
                     <em>
-                      {d.storesVisit} <span aria-hidden>{arrow}</span>
+                      {d.storesVisit} {store.domain} <span aria-hidden>{arrow}</span>
                     </em>
                   </span>
                 </a>
