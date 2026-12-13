@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { OPT_CATEGORY, fallbackToOriginal, optSrc, optSrcSet } from "@/lib/responsive";
 import styles from "./CategorySlider.module.css";
 
 export interface SlideItem {
@@ -58,7 +58,17 @@ export default function CategorySlider({ items, dir, labels }: { items: SlideIte
         {items.map((c) => {
           const inner = (
             <>
-              <Image src={c.image} alt="" width={720} height={1080} sizes="(max-width: 700px) 70vw, 280px" />
+              <img
+                src={optSrc(c.image, 560)}
+                srcSet={optSrcSet(c.image, OPT_CATEGORY)}
+                alt=""
+                width={720}
+                height={1080}
+                sizes="(max-width: 700px) 70vw, 280px"
+                loading="lazy"
+                decoding="async"
+                onError={fallbackToOriginal(c.image)}
+              />
               <span className={styles.text}>
                 <b>{c.title}</b>
                 <small>{c.cta}</small>

@@ -76,6 +76,26 @@ const nextConfig: NextConfig = {
         source: "/fonts/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      /* Hashed build output and the width-named variants from
+         scripts/build-images.mts never change under the same name. Without
+         this every repeat visit re-validated ~14 JS/CSS files and re-downloaded
+         the images, because the hosting default was `max-age=0, must-revalidate`. */
+      {
+        source: "/_next/static/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/opt/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/hero/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/categories/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       /* الفواتير الخاصة: لا تُخزَّن في أي وسيط (متصفح، CDN، بروكسي) لأن
          محتواها يخصّ عميلًا بعينه ويتغيّر بتغيّر حالة الفاتورة، و
          X-Robots-Tag يمنع الفهرسة حتى لو وصل الزاحف إلى الرابط من مصدر

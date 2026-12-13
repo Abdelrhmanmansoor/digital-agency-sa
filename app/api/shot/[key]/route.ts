@@ -28,10 +28,25 @@ const FRESH = `public, max-age=3600, s-maxage=${DAY}, stale-while-revalidate=${D
 const SHORT = "public, max-age=120, s-maxage=600";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 
+/* The cards are a few hundred pixels wide, but the capture services were being
+   asked for a 1000x625 frame: 15 cards put 1.8 MB of JPEG on the home page.
+   The card asks for the frame it can actually show (?w=480 / ?w=800) and the
+   capture is taken at that size. Anything else falls back to the old frame. */
+const FRAMES: Record<number, { w: number; h: number }> = {
+  480: { w: 480, h: 300 },
+  800: { w: 800, h: 500 },
+};
+const DEFAULT_FRAME = { w: 800, h: 500 };
+
+function frameFor(request: Request) {
+  const asked = Number(new URL(request.url).searchParams.get("w"));
+  return FRAMES[asked] ?? DEFAULT_FRAME;
+}
+
 const SOURCES = [
-  (u: string) => `https://s0.wp.com/mshots/v1/${encodeURIComponent(u)}?w=1000&h=625&vpw=1440&vph=900`,
-  (u: string) => `https://image.thum.io/get/viewportWidth/1440/width/1000/crop/900/noanimate/${u}`,
-  (u: string) =>
+  (u: string, f: { w: number; h: number }) => `https://s0.wp.com/mshots/v1/${encodeURIComponent(u)}?w=${f.w}&h=${f.h}&vpw=1440&vph=900`,
+  (u: string, f: { w: number; h: number }) => `https://image.thum.io/get/viewportWidth/1440/width/${f.w}/crop/${f.h}/noanimate/${u}`,
+  (u: string, f: { w: number; h: number }) =>
     `https://api.microlink.io/?${new URLSearchParams({
       url: u,
       screenshot: "true",
@@ -45,14 +60,14 @@ const SOURCES = [
     })}`,
 ];
 
-async function capture(target: string): Promise<Response | null> {
+async function capture(target: string, frame: { w: number; h: number }): Promise<Response | null> {
   for (const source of SOURCES) {
     try {
       /* `manual` so mShots' "still generating" redirect is seen as a miss
          instead of being followed to its loading placeholder. Microlink's
          embed answer is itself a redirect to the image, so follow that one. */
       const isMicrolink = source === SOURCES[2];
-      const res = await fetch(source(target), {
+      const res = await fetch(source(target, frame), {
         cache: "no-store",
         redirect: isMicrolink ? "follow" : "manual",
         headers: { "User-Agent": UA },
@@ -79,7 +94,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
   const project = PROJECTS.find((p) => p.key === key);
   if (!project) return new Response("Not found", { status: 404 });
 
-  const live = await capture(project.url);
+  const live = await capture(project.url, frameFor(request));
   if (live) return live;
 
   if (project.shot) {
