@@ -2,11 +2,15 @@ import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyClientToken } from "./lib/client-verify";
+import { verifyPortalTokenEdge } from "./lib/portal/verify-edge";
 
 const intlMiddleware = createMiddleware(routing);
 
 // Matches /ar/dashboard, /en/dashboard, /fr/dashboard (but NOT /dashboard/login)
 const CLIENT_DASHBOARD_RE = /^\/(?:ar|en|fr)\/dashboard(?!\/login)/;
+
+// /ar/portal, /en/portal ... but NOT the login or invite-activation screens
+const PORTAL_RE = /^\/(?:ar|en|fr)\/portal(?!\/(?:login|activate))/;
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -37,6 +41,15 @@ export async function middleware(request: NextRequest) {
     const payload = await verifyClientToken(token);
     if (!payload) {
       return NextResponse.redirect(new URL(`/${locale}/dashboard/login`, request.url));
+    }
+  }
+
+  // Protect the client portal
+  if (PORTAL_RE.test(pathname)) {
+    const token = request.cookies.get("portal-token")?.value;
+    const locale = pathname.split("/")[1] || "ar";
+    if (!token || !(await verifyPortalTokenEdge(token))) {
+      return NextResponse.redirect(new URL(`/${locale}/portal/login`, request.url));
     }
   }
 
