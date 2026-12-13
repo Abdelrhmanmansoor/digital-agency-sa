@@ -137,6 +137,8 @@ export const COMPANY_LINKS: NavLeaf[] = [
   { href: "/#process", label: { ar: "طريقة العمل", en: "How we work", fr: "Notre méthode" } },
   { href: "/#work", label: { ar: "نماذج أعمال", en: "Selected work", fr: "Réalisations" } },
   { href: "/#faq", label: { ar: "الأسئلة الشائعة", en: "FAQ", fr: "FAQ" } },
+  /* The training course: its own page, reachable from the footer of every page. */
+  { href: "/courses/salla-store-designer", label: { ar: "دورة تصميم متاجر سلة", en: "Salla store design course", fr: "Formation design Salla" } },
   { href: "/contact", label: { ar: "تواصل معنا", en: "Contact", fr: "Contact" } },
 ];
 

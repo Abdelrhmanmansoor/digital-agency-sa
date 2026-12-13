@@ -28,6 +28,11 @@ type Lang = "ar" | "en" | "fr";
 
 const copy = {
   ar: {
+    courseKicker: "دورة تدريبية",
+    courseTitle: "تعلّم تصميم متاجر سلة، من المنصة إلى العميل.",
+    courseLead: "دورة واحدة تغطي منصة سلة وتصميم المتجر والمنتجات والطلبات والمخزون والذكاء الاصطناعي واختيار الأسلوب والتعامل مع العميل.",
+    coursePrices: "399 ر.س للمقعد · 649 ر.س لمقعدين معًا (توفير 149 ر.س)",
+    courseCta: "تفاصيل الدورة والباقات",
     mkKicker: "أسواق الخليج",
     mkTitle: "نبني متاجر لتجار الخليج كله.",
     mkLead: "من الإمارات إلى عُمان: متجر مضبوط على عملتك وضريبتك وشحنك، على سلة أو زد.",
@@ -104,6 +109,11 @@ const copy = {
     orderMsg: "مرحبًا، أريد طلب خدمة: ",
   },
   en: {
+    courseKicker: "Training course",
+    courseTitle: "Learn Salla store design, from the platform to the client.",
+    courseLead: "One course covering the Salla platform, store design, products, orders, inventory, AI in the workflow, choosing the right approach, and handling the client.",
+    coursePrices: "399 SAR per seat · 649 SAR for two seats (saving 149 SAR)",
+    courseCta: "Course details and packages",
     mkKicker: "Gulf markets",
     mkTitle: "We build stores for merchants across the Gulf.",
     mkLead: "From the UAE to Oman: a store set to your currency, tax and shipping, on Salla or Zid.",
@@ -180,6 +190,11 @@ const copy = {
     orderMsg: "Hello, I would like to order: ",
   },
   fr: {
+    courseKicker: "Formation",
+    courseTitle: "Apprenez le design de boutiques Salla, de la plateforme au client.",
+    courseLead: "Une formation qui couvre la plateforme Salla, le design de la boutique, les produits, les commandes, le stock, l’IA, le choix de l’approche et la relation client.",
+    coursePrices: "399 SAR par place · 649 SAR pour deux places (149 SAR d’économie)",
+    courseCta: "Détails et formules",
     mkKicker: "Marchés du Golfe",
     mkTitle: "Des boutiques pour les marchands de tout le Golfe.",
     mkLead: "Des EAU à Oman : une boutique réglée sur votre devise, votre TVA et vos livraisons.",
@@ -715,6 +730,23 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ═══ TRAINING COURSE — one course, its own page ═══ */}
+      <section className={styles.section} data-own-spacing>
+        <div className={styles.shell}>
+          <div className={styles.headSplit} data-reveal>
+            <div>
+              <p className={styles.kicker}>{t.courseKicker}</p>
+              <h2>{t.courseTitle}</h2>
+            </div>
+            <p>{t.courseLead}</p>
+          </div>
+          <p className={styles.coursePrices} data-reveal>{t.coursePrices}</p>
+          <Link href={`/${lang}/courses/salla-store-designer`} className="btn-gold" data-reveal>
+            {t.courseCta} <span aria-hidden>{arrow}</span>
+          </Link>
         </div>
       </section>
 
