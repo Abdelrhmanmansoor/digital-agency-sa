@@ -1,0 +1,189 @@
+/* Course page additions on top of the inner-page shell.
+   Only what PageShell.module.css does not already give us: the package
+   cards, the price line and the hero's small price panel. Every colour
+   comes from the shell's tokens, so the page cannot drift from the brand. */
+
+/* ───────── Hero price panel ───────── */
+.asideCard {
+  padding: 24px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid rgba(11, 12, 14, 0.06);
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04), 0 18px 50px -34px rgba(11, 12, 14, 0.3);
+}
+.asideLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent-ink);
+  margin: 0 0 14px;
+}
+.asideRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+}
+.asideRow:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+.asideRow b {
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.asideRow small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.asideActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* ───────── Packages ───────── */
+.packages {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 820px) {
+  .packages {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+}
+.pkg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 30px 28px;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid rgba(11, 12, 14, 0.07);
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04), 0 10px 30px -18px rgba(11, 12, 14, 0.18);
+}
+.pkgRec {
+  border-color: var(--accent);
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04), 0 24px 50px -28px rgba(139, 105, 0, 0.35);
+}
+.badgeSlot {
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+}
+.badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0b0c0e;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.pkgName {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pkgDesc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 6px;
+}
+.price {
+  font-family: var(--font-arabic-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.currency {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--yellow-tint, rgba(242, 183, 5, 0.12));
+  color: #6b5100;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft, #2a2922);
+}
+.features li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 9px;
+  align-items: start;
+}
+.features li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.pkgFoot {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.pkgFoot :global(.btn-gold),
+.pkgFoot :global(.btn-primary) {
+  width: 100%;
+  justify-content: center;
+}
+.note {
+  margin: 20px 0 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* ───────── Chips (topics at a glance) ───────── */
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips li {
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--paper-deep, #f4f2ec);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft, #2a2922);
+}

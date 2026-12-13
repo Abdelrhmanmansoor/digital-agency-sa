@@ -27,6 +27,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/contact", priority: 0.7, changeFrequency: "yearly" },
   { path: "/policy", priority: 0.3, changeFrequency: "yearly" },
   { path: "/ai-media", priority: 0.85, changeFrequency: "monthly" },
+  { path: "/courses/salla-store-designer", priority: 0.85, changeFrequency: "monthly" },
 ];
 
 /* Same hreflang map the pages emit in <head>. The sitemap used to declare
