@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { setRequestLocale } from "next-intl/server";
 import HomeExperience from "@/components/home/HomeExperience";
 import SiteShell from "@/components/layout/SiteShell";
 import { HOME_FAQ } from "@/lib/home-faq";
@@ -40,6 +41,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const lang = (locale in seo ? locale : "en") as keyof typeof seo;
+  /* Pins the locale to the route segment so this page can be prerendered
+     instead of rendered on every request. */
+  setRequestLocale(lang);
   const faq = HOME_FAQ[lang] ?? HOME_FAQ.en;
 
   const jsonLd = {
