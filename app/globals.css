@@ -101,7 +101,7 @@
   --lime:       var(--yellow);
   --lime-dark:  var(--yellow-dark);
   --lime-glow:  var(--yellow-glow);
-  --gold:       #B88A00;
+  --gold:       var(--yellow-dark);
   --gold-light: var(--yellow-soft);
   --gold-deep:  var(--yellow-deep);
   --gold-glow:  var(--yellow-glow);
@@ -682,7 +682,7 @@ body { font-feature-settings:"kern","liga"; text-rendering:optimizeLegibility; }
   height: 2px;
   z-index: 1000;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--yellow), #ffd95a, var(--yellow-dark));
+  background: linear-gradient(90deg, var(--yellow), var(--yellow-soft), var(--yellow-dark));
   transform: scaleX(var(--p, 0));
   transform-origin: left;
 }
