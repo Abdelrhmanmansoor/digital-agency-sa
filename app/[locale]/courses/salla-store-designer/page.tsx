@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import SiteShell from "@/components/layout/SiteShell";
 import { PageShell, PageHero, Section, SectionHead, ui } from "@/components/layout/PageShell";
@@ -16,6 +17,60 @@ const PRICE_SINGLE = 399;
 const PRICE_BUNDLE = 649;
 const BUNDLE_SAVING = PRICE_SINGLE * 2 - PRICE_BUNDLE;
 
+/* Real screenshots of stores he designed, already published on the site
+   (same assets the homepage showcase uses). Each of these four was checked
+   on its live HTML for the Salla platform before it was called a Salla
+   store: all four serve Salla markup and none serves Zid. */
+const STORES = [
+  {
+    key: "haraer",
+    name: { ar: "حرائر", en: "Haraer" },
+    note: { ar: "عبايات", en: "Abayas" },
+    domain: "haraer.com",
+    url: "https://haraer.com/ar/",
+    img: "/course/store-haraer.webp",
+  },
+  {
+    key: "marent",
+    name: { ar: "مارنت", en: "Marent" },
+    note: { ar: "عبايات سعودية", en: "Saudi abayas" },
+    domain: "marent.sa",
+    url: "https://marent.sa/",
+    img: "/course/store-marent.webp",
+  },
+  {
+    key: "madakaest",
+    name: { ar: "Saboreo", en: "Saboreo" },
+    note: { ar: "أكواب كورن فليكس جاهزة", en: "Ready-to-eat cereal cups" },
+    domain: "madakaest.com",
+    url: "https://madakaest.com/",
+    img: "/course/store-madakaest.webp",
+  },
+];
+
+/* One stroked icon per module, drawn in the same 24px / 1.7 stroke language
+   the header and footer use, so the set belongs to the site. */
+const MODULE_ICONS = [
+  "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  "M3 10h18M3 10l2-5h14l2 5M5 10v9h14v-9M9 19v-5h6v5",
+  "M12 3 4 7v10l8 4 8-4V7l-8-4zM4 7l8 4 8-4M12 11v10",
+  "M7 3h10v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5V3zM9.5 8h5M9.5 12h5",
+  "M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5",
+  "M12 4v3M12 17v3M4 12h3M17 12h3M6.7 6.7l2.1 2.1M15.2 15.2l2.1 2.1M17.3 6.7l-2.1 2.1M8.8 15.2l-2.1 2.1",
+  "M4 7h9M18 7h2M4 17h5M14 17h6M16 4v6M10 14v6",
+  "M21 12a8 8 0 0 1-11.7 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z",
+];
+
+function ModuleIcon({ d }: { d: string }) {
+  return (
+    <span className={styles.icon} aria-hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+        <path d={d} />
+      </svg>
+    </span>
+  );
+}
+
 type Copy = {
   title: string;
   description: string;
@@ -31,6 +86,13 @@ type Copy = {
   asideWa: string;
   chipsTitle: string;
   chips: string[];
+  heroShotAlt: string;
+  heroShotCaption: string;
+  heroShotLink: string;
+  storesKicker: string;
+  storesTitle: string;
+  storesLead: string;
+  storesVisit: string;
   audienceKicker: string;
   audienceTitle: string;
   audience: [string, string][];
@@ -84,6 +146,13 @@ const ar: Copy = {
   asideWa: "اسأل على واتساب",
   chipsTitle: "ما تغطيه الدورة",
   chips: ["منصة سلة", "تصميم المتجر", "المنتجات", "الطلبات", "المخزون", "الذكاء الاصطناعي", "اختيار الأسلوب", "التعامل مع العميل"],
+  heroShotAlt: "لقطة من واجهة متجر مرفأ الطيب على منصة سلة",
+  heroShotCaption: "متجر مرفأ الطيب — عود وأدهان. من متاجر بنيناها على سلة.",
+  heroShotLink: "زيارة المتجر",
+  storesKicker: "أعمالنا",
+  storesTitle: "متاجر تعمل الآن على سلة.",
+  storesLead: "لقطات حقيقية من متاجر مبنية على سلة، لا صور تجريبية ولا نماذج.",
+  storesVisit: "زيارة",
   audienceKicker: "لمن هذه الدورة",
   audienceTitle: "ثلاث حالات تبدأ منها، ومسار واحد يناسبها.",
   audience: [
@@ -163,6 +232,13 @@ const en: Copy = {
   asideWa: "Ask on WhatsApp",
   chipsTitle: "What the course covers",
   chips: ["Salla platform", "Store design", "Products", "Orders", "Inventory", "AI in the workflow", "Choosing the approach", "Handling the client"],
+  heroShotAlt: "Screenshot of the Marfa Al-Teeb storefront on Salla",
+  heroShotCaption: "Marfa Al-Teeb, oud and oils, from the stores we built on Salla.",
+  heroShotLink: "Visit the store",
+  storesKicker: "Work",
+  storesTitle: "Stores running on Salla right now.",
+  storesLead: "Real screenshots of stores built on Salla, not mock-ups or templates.",
+  storesVisit: "Visit",
   audienceKicker: "Who it is for",
   audienceTitle: "Three starting points, one path that fits them.",
   audience: [
@@ -331,6 +407,34 @@ export default async function CoursePage({ params }: { params: Promise<{ locale:
           }
         />
 
+        <Section tight>
+          <figure className={styles.showcase}>
+            <div className={styles.frame}>
+              <span className={styles.frameBar} aria-hidden>
+                <i />
+                <i />
+                <i />
+              </span>
+              <div className={styles.frameShot}>
+                <Image
+                  src="/course/store-marfaalteeb.webp"
+                  alt={d.heroShotAlt}
+                  width={1600}
+                  height={1000}
+                  priority
+                  sizes="(max-width: 820px) 100vw, 1080px"
+                />
+              </div>
+            </div>
+            <figcaption className={styles.caption}>
+              <span>{d.heroShotCaption}</span>
+              <a href="https://marfaalteeb.com/" target="_blank" rel="noreferrer">
+                {d.heroShotLink} <span aria-hidden>{arrow}</span>
+              </a>
+            </figcaption>
+          </figure>
+        </Section>
+
         <Section tone="surface" tight>
           <SectionHead kicker={d.audienceKicker} title={d.audienceTitle} />
           <ul className={ui.grid}>
@@ -348,7 +452,10 @@ export default async function CoursePage({ params }: { params: Promise<{ locale:
           <ul className={ui.grid} aria-label={d.chipsTitle}>
             {d.modules.map(([t, x], i) => (
               <li key={t} className={ui.cardGrey}>
-                <span className={ui.num}>{String(i + 1).padStart(2, "0")}</span>
+                <span className={styles.moduleTop}>
+                  <ModuleIcon d={MODULE_ICONS[i]} />
+                  <span className={ui.num}>{String(i + 1).padStart(2, "0")}</span>
+                </span>
                 <h3>{t}</h3>
                 <p>{x}</p>
               </li>
@@ -363,6 +470,37 @@ export default async function CoursePage({ params }: { params: Promise<{ locale:
               <li key={t} className={ui.card}>
                 <h3>{t}</h3>
                 <p>{x}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section>
+          <SectionHead kicker={d.storesKicker} title={d.storesTitle} lead={d.storesLead} />
+          <ul className={styles.stores}>
+            {STORES.map((store) => (
+              <li key={store.key} className={styles.store}>
+                <a href={store.url} target="_blank" rel="noreferrer" className={styles.storeLink}>
+                  <span className={styles.storeShot}>
+                    <Image
+                      src={store.img}
+                      alt={`${d.storesTitle} — ${store.domain}`}
+                      width={800}
+                      height={500}
+                      loading="lazy"
+                      sizes="(max-width: 820px) 100vw, 360px"
+                    />
+                  </span>
+                  <span className={styles.storeMeta}>
+                    <b>{store.name[locale === "ar" ? "ar" : "en"]}</b>
+                    <small>
+                      {store.note[locale === "ar" ? "ar" : "en"]} · {store.domain}
+                    </small>
+                    <em>
+                      {d.storesVisit} <span aria-hidden>{arrow}</span>
+                    </em>
+                  </span>
+                </a>
               </li>
             ))}
           </ul>
