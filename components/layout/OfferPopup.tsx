@@ -8,12 +8,14 @@ import { WA_PATH } from "./WhatsAppFab";
 import styles from "./OfferPopup.module.css";
 
 /* The 50% store-design offer. It opens once per browser session, 4 seconds
-   after the page settles, and never again after the visitor closes it or
-   taps through to WhatsApp (remembered for 3 days). Esc, the backdrop and the
-   close button all dismiss it; focus moves into the dialog and back out. */
+   after the page settles, and never again after the visitor closes it or taps
+   through to WhatsApp: dismissed for a week, and never twice in one session.
+   It is a non-blocking card (no dimming, the page stays usable), so there is no
+   focus trap and no autofocus stealing the caret on a phone. Esc and the close
+   button dismiss it. */
 
 const DELAY_MS = 4000;
-const SNOOZE_DAYS = 3;
+const SNOOZE_DAYS = 7;
 const STORE_KEY = "am-offer50-dismissed";
 const LEGAL_KEY = "am-offer-legal-dismissed";
 
@@ -149,16 +151,8 @@ export default function OfferPopup() {
 
   useEffect(() => {
     if (!open) return;
-    dialogRef.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
-      if (e.key === "Tab" && dialogRef.current) {
-        const f = dialogRef.current.querySelectorAll<HTMLElement>("a[href], button");
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -167,8 +161,8 @@ export default function OfferPopup() {
   if (!open) return null;
 
   return (
-    <div className={styles.overlay} data-closing={closing || undefined} onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div ref={dialogRef} className={styles.card} role="dialog" aria-modal="true" aria-labelledby="offer-title" aria-describedby="offer-sub">
+    <div className={styles.overlay} data-closing={closing || undefined}>
+      <div ref={dialogRef} className={styles.card} role="dialog" aria-labelledby="offer-title" aria-describedby="offer-sub">
         <button type="button" className={styles.x} onClick={close} aria-label={t.close}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
@@ -204,7 +198,6 @@ export default function OfferPopup() {
           target="_blank"
           rel="noopener noreferrer"
           className={styles.cta}
-          data-autofocus
           onClick={() => { track(legal ? "legal_offer_whatsapp_click" : "offer_whatsapp_click"); snooze(); setOpen(false); }}
         >
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden><path d={WA_PATH} /></svg>

@@ -6,7 +6,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 .root {
   --night: #070605;
-  --amber: #e9a65a;
+  --amber: var(--yellow);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -18,18 +18,21 @@
 .sky {
   position: relative;
   isolation: isolate;
-  padding: clamp(110px, 12vw, 170px) var(--gutter) clamp(150px, 16vw, 230px);
+  padding: clamp(110px, 12vw, 170px) var(--gutter) clamp(84px, 10vw, 150px);
   text-align: center;
+  /* Cream -> the brand yellow ramp -> night. No amber or brown stops: those
+     read as a muddy orange band on a phone, which is what looked broken. */
   background:
-    radial-gradient(70% 55% at 50% 78%, rgba(233, 166, 90, 0.55), transparent 70%),
+    radial-gradient(70% 55% at 50% 82%, rgba(242, 183, 5, 0.3), transparent 70%),
     linear-gradient(
       180deg,
       var(--bg-base) 0%,
-      #f7f0e5 18%,
-      #f1dcc0 38%,
-      #e3b07a 58%,
-      #a8642f 76%,
-      #3a2112 90%,
+      #fdf6e4 16%,
+      #fbeec4 32%,
+      #f7dc8a 48%,
+      #edc02c 64%,
+      #a87b00 80%,
+      #2c2205 93%,
       var(--night) 100%
     );
 }
@@ -108,16 +111,15 @@
   min-width: 170px;
   padding: 13px 22px;
   border-radius: 18px;
-  background: rgba(40, 20, 6, 0.26);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  background: rgba(11, 12, 14, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: #fff;
   text-decoration: none;
   transition: background 0.25s;
 }
-.contact a:hover { background: rgba(40, 20, 6, 0.4); }
+.contact a:hover { background: rgba(11, 12, 14, 0.88); }
 .contact small { font-size: 11.5px; color: rgba(255, 255, 255, 0.75); }
 .contact b { font-size: 14.5px; font-weight: 600; }
 
@@ -126,7 +128,7 @@
   position: relative;
   isolation: isolate;
   padding: 0 var(--gutter) 28px;
-  background: radial-gradient(60% 40% at 50% 0%, rgba(168, 100, 47, 0.28), transparent 70%), var(--night);
+  background: radial-gradient(60% 40% at 50% 0%, rgba(242, 183, 5, 0.16), transparent 70%), var(--night);
 }
 .panel,
 .trust,
@@ -139,12 +141,14 @@
   padding: clamp(36px, 5vw, 56px) 0 clamp(36px, 4vw, 48px);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
-.brand { display: flex; flex-direction: column; gap: 22px; }
+.brand { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .brandText {
-  max-width: 34ch;
+  max-width: min(34ch, 100%);
   font-size: 15px;
   line-height: 1.9;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.68);
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 .social { display: flex; gap: 8px; }
 .social a {
@@ -159,7 +163,8 @@
 }
 .social a:hover { background: #fff; color: var(--night); border-color: #fff; }
 
-.cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
+.cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; min-width: 0; }
+.col { min-width: 0; }
 .col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
 .colTitle {
   margin: 0 0 18px;
@@ -169,6 +174,7 @@
 }
 .colLink {
   font-size: 13.5px;
+  overflow-wrap: anywhere;
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.55);
   text-decoration: none;
@@ -235,6 +241,8 @@
 }
 @media (max-width: 640px) {
   .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel { padding-top: 30px; }
+  .brandText { font-size: 14.5px; line-height: 1.85; }
   .contact { flex-direction: column; align-items: stretch; width: 100%; }
   .contact a, .contact span { min-width: 0; }
   .bottom { flex-direction: column; align-items: flex-start; }

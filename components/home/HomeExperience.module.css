@@ -73,7 +73,15 @@
 @media (max-width: 760px) {
   .hero { min-height: 0; display: block; background: linear-gradient(180deg, #8ce3fc 0%, #b4ebfb 100%); }
   .banner { inset: auto 0 0; height: auto; }
-  .banner img { height: auto; object-fit: contain; }
+  /* The photograph's own sky sits a shade off the CSS sky above it, which left a
+     hard horizontal seam where the image began. Fading the top of the image into
+     the gradient removes the line at every mobile width without matching colours
+     by hand. */
+  .banner img {
+    height: auto; object-fit: contain;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 96px);
+    mask-image: linear-gradient(180deg, transparent 0, #000 96px);
+  }
   .heroInner { padding-top: calc(88px + 24px); padding-bottom: calc(100vw * 1.12); }
   .heroCopy { max-width: none; }
 }
