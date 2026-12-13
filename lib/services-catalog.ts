@@ -36,6 +36,16 @@ export interface CatalogService {
   getEn: string[];
   forAr: string;
   forEn: string;
+
+  /* Optional SEO and long-form fields, used by the entries added in December
+     2026. Entries written before that omit them, and the service page falls
+     back to the title pattern and the promise line. */
+  metaTitleAr?: string;
+  metaTitleEn?: string;
+  metaDescAr?: string;
+  metaDescEn?: string;
+  bodyAr?: string;
+  bodyEn?: string;
 }
 
 import { CATALOG_MORE } from "./services-catalog-more";

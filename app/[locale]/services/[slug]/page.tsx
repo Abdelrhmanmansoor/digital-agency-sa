@@ -73,21 +73,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ar = locale === "ar";
   const name = ar ? s.ar : s.en;
   const desc = ar ? s.promiseAr : s.promiseEn;
+  /* Entries written with their own SEO fields use them; older entries keep the
+     title pattern and the promise line exactly as before. */
+  const metaTitle = (ar ? s.metaTitleAr : s.metaTitleEn) ?? `${name} | ${ar ? "سليمان" : "Solimanx"}`;
+  const metaDesc = (ar ? s.metaDescAr : s.metaDescEn) ?? desc;
   const canonical = `${SITE_URL}/${locale}/services/${s.slug}`;
   return {
-    title: `${name} | ${ar ? "سليمان" : "Solimanx"}`,
-    description: desc,
+    title: metaTitle,
+    description: metaDesc,
     alternates: { canonical, languages: hreflangMap(`/services/${s.slug}`) },
     openGraph: {
-      title: name,
-      description: desc,
+      title: metaTitle,
+      description: metaDesc,
       url: canonical,
       siteName: "Solimanx",
       type: "website",
       locale: ar ? "ar_SA" : locale === "fr" ? "fr_FR" : "en_US",
       images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: name }],
     },
-    twitter: { card: "summary_large_image", title: name, description: desc, images: [`${SITE_URL}/og.png`] },
+    twitter: { card: "summary_large_image", title: metaTitle, description: metaDesc, images: [`${SITE_URL}/og.png`] },
   };
 }
 
@@ -101,6 +105,7 @@ export default async function CatalogServicePage({ params }: Props) {
   const cat = CATALOG_CATEGORIES.find((c) => c.id === s.cat)!;
   const name = ar ? s.ar : s.en;
   const deliverables = ar ? s.getAr : s.getEn;
+  const body = ar ? s.bodyAr : s.bodyEn;
   const catName = ar ? cat.ar : cat.en;
   const catHref = `/${locale}/services#cat-${cat.id}`;
   /* Neighbours in the catalogue first (the services listed around this one
@@ -166,6 +171,11 @@ export default async function CatalogServicePage({ params }: Props) {
           />
           <Section tone="surface">
             <div className={ui.panel}>
+              {body ? (
+                <p style={{ margin: "0 0 28px", maxWidth: 760, fontSize: 15.5, lineHeight: 1.9, color: "#3f3c36" }}>
+                  {body}
+                </p>
+              ) : null}
               <SectionHead kicker={ar ? "النطاق" : "Scope"} title={t.get} lead={`${t.who}: ${ar ? s.forAr : s.forEn}`} />
               <ul className={ui.grid}>
                 {deliverables.map((d, i) => (

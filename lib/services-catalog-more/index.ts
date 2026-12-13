@@ -7,6 +7,9 @@ import { MARKETPLACES } from "./marketplaces";
 import { WEBSITES } from "./websites";
 import { CONSULTING } from "./consulting";
 import { CARE } from "./care";
+import { EXPANSION_A } from "./expansion-a";
+import { EXPANSION_B } from "./expansion-b";
+import { EXPANSION_C } from "./expansion-c";
 
 /* 150 services added to the catalogue: 50 in the original eight tracks and
    100 across six new ones. Same shape and same rule as the original file —
@@ -20,4 +23,7 @@ export const CATALOG_MORE: CatalogService[] = [
   ...WEBSITES,
   ...CONSULTING,
   ...CARE,
+  ...EXPANSION_A,
+  ...EXPANSION_B,
+  ...EXPANSION_C,
 ];
