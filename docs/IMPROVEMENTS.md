@@ -3,6 +3,19 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-15 — client logo strip: the dark-plate logo
+
+`sq.svg` ships its own opaque dark plate. The row blends every logo with
+`mix-blend-mode: multiply` so it sits on the page background, which turned that
+plate into a bare grey square in the middle of the strip. It now keeps its own
+background on a rounded tile, the way a dark logo is meant to sit.
+
+Also measured tonight and NOT changed: /ar/ai-media time to first byte. Nine
+samples per page give medians of 0.11-0.22 s across /ar, /ar/about, /ar/ai-media,
+/ar/services and /ar/store, so the 1.0-1.7 s readings that put it on the list
+were cold-start noise, not a page-specific problem. The render cost is real but
+small: the page is 489 KB of HTML, 274 KB of which is the RSC payload.
+
 ## 2026-12-14 — /ai-media page: real image sizes
 
 `/_next/image` cannot resize on Cloudflare Workers (no sharp): it answered every
@@ -58,8 +71,8 @@ This file is not part of the build, so a docs-only commit needs no redeploy.
 
 ## Next up
 
-1. `/ar/ai-media` time to first byte and render cost. The page answers in
-   ~1.0-1.7 s TTFB against 0.1-0.4 s elsewhere and is the heaviest thing to
-   render on the site.
+1. `/ar/ai-media` render cost only (TTFB is fine, see the 2026-12-15 entry):
+   489 KB of HTML, 274 KB of it RSC payload. Trim the props the client galleries
+   receive before trying anything else.
 2. `/ar/services` HTML weight: 316 KB of markup for the full catalogue, 1.2 s
    TTFB on a cold cache.

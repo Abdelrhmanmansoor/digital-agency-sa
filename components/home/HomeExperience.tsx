@@ -449,7 +449,10 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
       <section className={styles.logos} aria-label={lang === "ar" ? "عملاؤنا" : "Clients"} data-own-spacing>
         <div className={styles.logoTrack}>
           {[...LOGOS, ...LOGOS].map((p, i) => (
-            <span key={`${p.key}-${i}`} className={styles.logo} aria-hidden={i >= LOGOS.length || undefined}>
+            /* An SVG logo here carries its own opaque plate (see sq.svg). Multiply blending
+               turned that plate into a bare grey square in the row, so it keeps its own
+               background and is rounded to read as a deliberate dark logo tile. */
+            <span key={`${p.key}-${i}`} className={styles.logo} data-plate={p.logo!.endsWith(".svg") || undefined} aria-hidden={i >= LOGOS.length || undefined}>
               <Image src={p.logo!} alt={i < LOGOS.length ? p.name : ""} width={140} height={56} />
             </span>
           ))}

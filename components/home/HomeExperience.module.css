@@ -164,6 +164,8 @@
 .logo { display: flex; align-items: center; height: 44px; }
 .logo img { height: 100%; width: auto; max-width: 130px; object-fit: contain; filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; opacity: 0.6; transition: opacity 0.3s, filter 0.3s; }
 .logo:hover img { filter: none; opacity: 1; }
+/* Logos that ship their own dark plate cannot be multiplied into the page. */
+.logo[data-plate] img { mix-blend-mode: normal; border-radius: 12px; filter: grayscale(1) contrast(1.05); opacity: 0.85; }
 
 /* ═════════ SERVICES ═════════ */
 .services { display: grid; gap: 16px; }
