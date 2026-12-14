@@ -46,3 +46,20 @@ time (`scripts/build-images.mts`) instead of shipping originals through
 
 Rollback: `npx wrangler rollback` returns to the previous version.
 This file is not part of the build, so a docs-only commit needs no redeploy.
+
+## Standing rules
+
+- One change per night, chosen for value. Never redo an item already listed here.
+- One night a week is visual, not technical: a design-trend improvement he can
+  see. Keep his palette, type and tone; skip a trend that fights the brand or
+  costs speed, and note why it was skipped.
+- Never change prices, unverified claims or client names, and never spend money.
+- If a deploy fails, restore the last good version before reporting.
+
+## Next up
+
+1. `/ar/ai-media` time to first byte and render cost. The page answers in
+   ~1.0-1.7 s TTFB against 0.1-0.4 s elsewhere and is the heaviest thing to
+   render on the site.
+2. `/ar/services` HTML weight: 316 KB of markup for the full catalogue, 1.2 s
+   TTFB on a cold cache.
