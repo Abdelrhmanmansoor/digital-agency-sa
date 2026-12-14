@@ -14,6 +14,8 @@ import type { SyntheticEvent } from "react";
 export const OPT_GALLERY = [160, 400] as const;
 /* Category cards render at up to 280px. */
 export const OPT_CATEGORY = [280, 560] as const;
+/* The /ai-media page paints these from a 140px poster up to the 750px lightbox. */
+export const OPT_MEDIA = [160, 400, 800] as const;
 
 const PATH = /^\/(?:([a-z0-9-]+)\/)?([a-z0-9-]+)\.(?:webp|png|jpe?g)$/i;
 

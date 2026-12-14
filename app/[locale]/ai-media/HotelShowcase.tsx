@@ -2,7 +2,7 @@
    Hovering a card spreads its posters; the card opens the full collection
    in the gallery below. */
 
-import Image from "next/image";
+import { OPT_MEDIA, optSrcSet } from "@/lib/responsive";
 import { AI_PROJECTS, aiImage } from "@/lib/ai-media-samples";
 import { AI_DIMS } from "@/lib/ai-media-dims";
 import type { Locale } from "@/lib/site";
@@ -47,7 +47,16 @@ export default function HotelShowcase({ locale }: { locale: Locale }) {
               <span className={styles.stage} aria-hidden>
                 {fan.map((s, k) => (
                   <span key={s.file} className={styles.poster} data-pos={k}>
-                    <Image src={aiImage(s.file)} alt="" width={AI_DIMS[s.file][0]} height={AI_DIMS[s.file][1]} sizes="(max-width: 760px) 46vw, 220px" />
+                    <img
+                      src={aiImage(s.file)}
+                      srcSet={optSrcSet(aiImage(s.file), OPT_MEDIA)}
+                      sizes="(max-width: 760px) 46vw, 220px"
+                      alt=""
+                      width={AI_DIMS[s.file][0]}
+                      height={AI_DIMS[s.file][1]}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </span>
                 ))}
               </span>

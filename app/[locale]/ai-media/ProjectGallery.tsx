@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { AiSample } from "@/lib/ai-media-samples";
 import { aiImage, aiVideo } from "@/lib/ai-media-samples";
 import type { Locale } from "@/lib/site";
+import { OPT_MEDIA, fallbackToOriginal, optSrc, optSrcSet } from "@/lib/responsive";
 import styles from "./AiPortfolio.module.css";
 
 const controls = {
@@ -67,7 +68,15 @@ export function ProjectGallery({ id, title, samples, locale }: { id: string; tit
           <button key={sample.file} type="button" className={styles.preview} onClick={(event) => open(i, event.currentTarget)} aria-label={sample.video ? `${t.play} · ${sample.alt[locale]}` : sample.alt[locale]}>
             {/* These portfolio images are sized and compressed before deployment. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={aiImage(sample.file)} alt={sample.alt[locale]} loading="lazy" decoding="async" />
+            <img
+              src={optSrc(aiImage(sample.file), 400)}
+              srcSet={optSrcSet(aiImage(sample.file), OPT_MEDIA)}
+              sizes="(max-width: 760px) 30vw, 190px"
+              alt={sample.alt[locale]}
+              loading="lazy"
+              decoding="async"
+              onError={fallbackToOriginal(aiImage(sample.file))}
+            />
             {sample.video && <span className={styles.play} aria-hidden>▶</span>}
           </button>
         ))}
@@ -95,10 +104,19 @@ export function ProjectGallery({ id, title, samples, locale }: { id: string; tit
           {item && (
             <>
               {item.video ? (
-                <video className={styles.dialogMedia} key={item.file} src={aiVideo(item.file)} poster={aiImage(item.file)} controls playsInline preload="metadata" aria-label={item.alt[locale]} />
+                <video className={styles.dialogMedia} key={item.file} src={aiVideo(item.file)} poster={optSrc(aiImage(item.file), 800)} controls playsInline preload="metadata" aria-label={item.alt[locale]} />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className={styles.dialogMedia} key={item.file} src={aiImage(item.file)} alt={item.alt[locale]} />
+                <img
+                  className={styles.dialogMedia}
+                  key={item.file}
+                  src={optSrc(aiImage(item.file), 800)}
+                  srcSet={optSrcSet(aiImage(item.file), OPT_MEDIA)}
+                  sizes="(max-width: 900px) 92vw, 750px"
+                  alt={item.alt[locale]}
+                  decoding="async"
+                  onError={fallbackToOriginal(aiImage(item.file))}
+                />
               )}
               <div className={styles.dialogCaption} aria-live="polite">
                 <span>{item.alt[locale]}</span>

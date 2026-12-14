@@ -21,6 +21,7 @@ import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { homeFeed } from "../lib/ai-portfolio";
+import { AI_PROJECTS } from "../lib/ai-media-samples";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(ROOT, "public");
@@ -30,8 +31,10 @@ const OUT = join(PUBLIC, "opt");
    about. Strip chips render at 56px, wheel cards at 180px, category cards at
    280px, the mobile hero fills a 412px phone at up to 3x. */
 const PLAN: Record<string, { widths: number[]; quality: number }> = {
-  "ai-media": { widths: [160, 400], quality: 72 },
-  "ai-portfolio": { widths: [160, 400], quality: 72 },
+  /* The /ai-media gallery shows these from a 140px card up to a 750px
+     lightbox, so 800w is the largest size actually painted. */
+  "ai-media": { widths: [160, 400, 800], quality: 72 },
+  "ai-portfolio": { widths: [160, 400, 800], quality: 72 },
   categories: { widths: [280, 560], quality: 72 },
   hero: { widths: [828], quality: 78 },
   "": { widths: [208], quality: 90 }, // files at the root of public/
@@ -59,11 +62,19 @@ function referencedImages(): string[] {
   for (const item of feed.wheel) found.add(item.poster);
   for (const group of feed.groups) if (group.items[0]) found.add(group.items[0].poster);
 
+  /* The gallery builds its paths with aiImage("name"), so the file name is a
+     bare string with no /ai-media/ path for the scan below to catch. Take the
+     samples from the data itself rather than from a second hand-kept list. */
+  for (const project of AI_PROJECTS) {
+    for (const sample of project.samples) found.add(`ai-media/${sample.file}.webp`);
+  }
+
   const literal = /\/(ai-media|ai-portfolio|categories|hero)\/([a-z0-9-]+\.(?:webp|png|jpe?g))/gi;
   const rootLogo = /["']\/(logo-ink\.png)["']/gi;
   for (const file of SCAN_DIRS.flatMap((d) => walk(join(ROOT, d)))) {
     const text = readFileSync(file, "utf8");
     for (const m of text.matchAll(literal)) found.add(`${m[1]}/${m[2]}`);
+    for (const m of text.matchAll(/aiImage\("([a-z0-9-]+)"\)/g)) found.add(`ai-media/${m[1]}.webp`);
     for (const m of text.matchAll(rootLogo)) found.add(m[1]);
   }
 

@@ -5,7 +5,7 @@
    3. A tilted mosaic of the whole library drifting behind a glass panel.
    Pure CSS 3D — no WebGL, nothing to load before the page is usable. */
 
-import Image from "next/image";
+import { OPT_MEDIA, optSrcSet } from "@/lib/responsive";
 import { homeFeed } from "@/lib/ai-portfolio";
 import { getWhatsAppLink } from "@/lib/utils";
 import type { Locale } from "@/lib/site";
@@ -128,7 +128,16 @@ export default function AiStudio({ locale }: { locale: Locale }) {
           <div className={styles.cylinder} style={{ "--n": ring.length } as React.CSSProperties}>
             {ring.map((p, i) => (
               <figure key={p.key} className={styles.face} style={{ "--i": i } as React.CSSProperties}>
-                <Image src={p.poster} alt="" width={p.w} height={p.h} sizes="(max-width: 760px) 140px, 230px" loading={i < 6 ? "eager" : "lazy"} />
+                <img
+                  src={p.poster}
+                  srcSet={optSrcSet(p.poster, OPT_MEDIA)}
+                  sizes="(max-width: 760px) 140px, 230px"
+                  alt=""
+                  width={p.w}
+                  height={p.h}
+                  loading={i < 6 ? "eager" : "lazy"}
+                  decoding="async"
+                />
                 {p.video && (
                   <span className={styles.play}>
                     <svg viewBox="0 0 16 16" width="10" height="10"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor" /></svg>
@@ -180,7 +189,9 @@ export default function AiStudio({ locale }: { locale: Locale }) {
                     <span key={`${tool.name}-${i}`} className={styles.tool} aria-hidden={i >= list.length || undefined}>
                       {tool.logo ? (
                         <i className={styles.logo} data-full={tool.full || undefined}>
-                          <Image src={`/ai-tools/${tool.logo}.png`} alt="" width={160} height={160} sizes="48px" />
+                          {/* A 160px PNG shown at 48px: the static file is already the right size,
+                              so it skips /_next/image, which cannot resize on Workers anyway. */}
+                          <img src={`/ai-tools/${tool.logo}.png`} alt="" width={160} height={160} loading="lazy" decoding="async" />
                         </i>
                       ) : (
                         <i style={{ background: `linear-gradient(135deg, ${tool.c1}, ${tool.c2})` }}>{tool.glyph}</i>
@@ -205,7 +216,16 @@ export default function AiStudio({ locale }: { locale: Locale }) {
             <div key={c} className={styles.wallCol} data-up={c % 2 === 0 || undefined}>
               {[...col, ...col].map((p, i) => (
                 <span key={`${p.key}-${i}`} className={styles.tile} style={{ aspectRatio: `${p.w} / ${p.h}` }}>
-                  <Image src={p.poster} alt="" width={p.w} height={p.h} sizes="200px" loading="lazy" />
+                  <img
+                    src={p.poster}
+                    srcSet={optSrcSet(p.poster, OPT_MEDIA)}
+                    sizes="200px"
+                    alt=""
+                    width={p.w}
+                    height={p.h}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </span>
               ))}
             </div>

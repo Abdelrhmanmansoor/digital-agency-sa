@@ -4,6 +4,7 @@ import { AI_PROJECTS, aiImage } from "@/lib/ai-media-samples";
 import type { AiCopy } from "@/lib/ai-media-copy";
 import { SITE_URL, type Locale } from "@/lib/site";
 import { getWhatsAppLink } from "@/lib/utils";
+import { OPT_MEDIA, optSrcSet } from "@/lib/responsive";
 import { ProjectGallery, ShareButton } from "./ProjectGallery";
 import styles from "./AiPortfolio.module.css";
 import WorkIndex from "./WorkIndex";
@@ -91,11 +92,33 @@ export function PortfolioHero({ locale, details }: { locale: Locale; details: Ai
           </div>
           <div className={styles.heroImages}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={styles.heroMain} src={aiImage("abaya-hero")} alt={t.abaya} fetchPriority="high" />
+            <img
+              className={styles.heroMain}
+              src={aiImage("abaya-hero")}
+              srcSet={optSrcSet(aiImage("abaya-hero"), OPT_MEDIA)}
+              sizes="(max-width: 760px) 92vw, 550px"
+              alt={t.abaya}
+              fetchPriority="high"
+              decoding="async"
+            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={aiImage("perfume-hero")} alt={t.perfume} />
+            <img
+              src={aiImage("perfume-hero")}
+              srcSet={optSrcSet(aiImage("perfume-hero"), OPT_MEDIA)}
+              sizes="(max-width: 760px) 46vw, 275px"
+              alt={t.perfume}
+              loading="lazy"
+              decoding="async"
+            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={aiImage("fashion-hero")} alt={t.fashion} />
+            <img
+              src={aiImage("fashion-hero")}
+              srcSet={optSrcSet(aiImage("fashion-hero"), OPT_MEDIA)}
+              sizes="(max-width: 760px) 46vw, 275px"
+              alt={t.fashion}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </Container>
