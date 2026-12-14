@@ -8,7 +8,7 @@ import type { InvoiceItem } from "@/lib/portal/types";
 
 export const runtime = "nodejs";
 
-const CURRENCIES = ["SAR", "USD", "EGP"] as const;
+const CURRENCIES = ["SAR", "USD", "EGP", "EUR"] as const;
 
 export async function POST(request: NextRequest) {
   if (!kvConfigured()) {

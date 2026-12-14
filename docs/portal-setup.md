@@ -44,6 +44,21 @@ GET https://www.solimanx.com/api/portal/cron/dispatch?key=<CRON_SECRET>
 - أول تجربة: ظبّط `PORTAL_EMAILS_TEST_TO` على إيميلك، وشغّل `PORTAL_EMAILS_ENABLED=true`. كل الإيميلات هتروح لك انت بس، وتقدر تشوف الشكل قبل أي عميل.
 - كل حدث بيتسجل في `portal:email:*` بحالته (`queued` / `sent` / `failed` / `skipped`) حتى لو مبعبتش، فتقدر تراجع إيه اللي كان هيطلع.
 
+## شاشات النظام
+
+**العميل:**
+- `/[locale]/portal` — مشاريعه وحالة كل واحد.
+- `/[locale]/portal/projects/[id]` — المراحل، الملفات، الرفع، الرسائل.
+- `/[locale]/portal/invoices` و `/[locale]/portal/invoices/[id]` — الفواتير.
+- `/[locale]/portal/account` — بياناته وتغيير الباسورد.
+- `/invoice/[token]` — فاتورة عامة بدون تسجيل دخول.
+
+**الأدمن (بعد دخول `/admin`):**
+- `/admin/portal` — عملاء، مشاريع، فواتير، رفع ملفات، الترحيل.
+- `/admin/portal/projects/[id]` — ملاحظات المراحل وإظهارها للعميل، تعديل المشروع، رسائل، ملفات.
+- `/admin/portal/emails` — مسودات الإيميلات التسعة ببيانات تجريبية.
+- `/admin/portal/activity` — سجل الأحداث البريدية وكل حركة على الحسابات.
+
 ## ملاحظات تقنية
 
 - الملفات بتتخزن في Redis مقسّمة base64، حد أقصى 5 ميجا للملف. لو الملفات كترت، الترقية لـ Cloudflare R2 بتتم في `lib/portal/files.ts` بس.

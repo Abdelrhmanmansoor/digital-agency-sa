@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireActor } from "@/lib/portal/auth";
 import { kvConfigured } from "@/lib/portal/kv";
-import { files as fileStore, projects } from "@/lib/portal/store";
+import { files as fileStore, messages as messageStore, projects } from "@/lib/portal/store";
 import { progressPercent, projectStatus, stageStatus } from "@/lib/portal/labels";
 import { visibleStages } from "@/lib/portal/stages";
+import MessageThread from "@/components/portal/MessageThread";
 import UploadForm from "./UploadForm";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -48,6 +49,7 @@ export default async function ProjectPage({
   const projectFiles = (await fileStore.listByProject(project.id)).filter(
     (file) => actor.role === "admin" || file.clientVisible,
   );
+  const thread = await messageStore.listByProject(project.id);
   const stages = visibleStages(project.stages);
   const status = projectStatus(project.status, locale);
   const percent = progressPercent(stages);
@@ -186,6 +188,20 @@ export default async function ProjectPage({
       </div>
 
       <UploadForm projectId={project.id} isAdmin={actor.role === "admin"} />
+
+      <h2 style={{ fontSize: 17, margin: "32px 0 14px" }}>الرسائل</h2>
+      <MessageThread
+        projectId={project.id}
+        viewerRole={actor.role === "admin" ? "admin" : "client"}
+        locale={locale}
+        messages={thread.map((message) => ({
+          id: message.id,
+          authorRole: message.authorRole,
+          authorName: message.authorName,
+          body: message.body,
+          createdAt: message.createdAt,
+        }))}
+      />
     </div>
   );
 }

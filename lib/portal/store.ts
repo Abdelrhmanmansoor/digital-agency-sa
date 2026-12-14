@@ -14,6 +14,7 @@ import type {
   EmailEventType,
   FileRecord,
   Invoice,
+  Message,
   PortalUser,
   Project,
   ProjectStage,
@@ -336,6 +337,25 @@ export const invoices = {
     if (ids.length === 0) return [];
     const rows = await kvGetMany(ids.map((id) => `portal:invoice:${id}`));
     return rows.filter((row): row is Invoice => Boolean(row)) as Invoice[];
+  },
+};
+
+/* ── messages ──────────────────────────────────────────────────────────── */
+
+export const messages = {
+  async create(record: Message): Promise<Message> {
+    await kvSet(`portal:message:${record.id}`, record);
+    await pushIndex(`portal:project:${record.projectId}:messages`, record.id);
+    return record;
+  },
+
+  async listByProject(projectId: string): Promise<Message[]> {
+    const ids = (await kvGet<string[]>(`portal:project:${projectId}:messages`)) ?? [];
+    if (ids.length === 0) return [];
+    const rows = await kvGetMany(ids.map((id) => `portal:message:${id}`));
+    return (rows.filter((row): row is Message => Boolean(row)) as Message[]).sort((a, b) =>
+      a.createdAt.localeCompare(b.createdAt),
+    );
   },
 };
 

@@ -5,9 +5,9 @@
 
 import { kvGet } from "./kv";
 import { buildStages } from "./stages";
-import { files, projects, users } from "./store";
-import { newId, nowIso } from "./ids";
-import type { FileRecord, Project, ProjectStage } from "./types";
+import { files, invoices, projects, users } from "./store";
+import { addDays, newId, newToken, nowIso } from "./ids";
+import type { FileRecord, Invoice, Project, ProjectStage } from "./types";
 
 interface LegacyUser {
   id: string;
@@ -67,11 +67,42 @@ const SERVICE_MAP: Record<string, Project["serviceType"]> = {
   theme: "theme",
 };
 
+interface LegacyInvoice {
+  id: string;
+  number: string;
+  clientName: string;
+  clientEmail: string;
+  clientPhone?: string;
+  items: { descAr: string; descEn?: string; qty: number; unitPrice: number }[];
+  subtotal: number;
+  vatRate: number;
+  vat: number;
+  total: number;
+  currency: "SAR" | "USD" | "EGP" | "EUR";
+  status: "draft" | "sent" | "paid" | "partial" | "cancelled";
+  issueDate: string;
+  dueDate: string;
+  notes?: string;
+  publicId?: string;
+  createdAt?: string;
+}
+
+const INVOICE_STATUS_MAP: Record<LegacyInvoice["status"], Invoice["status"]> = {
+  draft: "draft",
+  sent: "sent",
+  paid: "paid",
+  partial: "due",
+  cancelled: "cancelled",
+};
+
 export interface MigrationResult {
   usersCreated: number;
   projectsCreated: number;
   filesCreated: number;
+  invoicesCreated: number;
   skippedProjects: number;
+  skippedInvoices: number;
+  inviteLinks: string[];
   detail: string[];
 }
 
@@ -80,14 +111,16 @@ export async function migrateLegacy(): Promise<MigrationResult> {
     usersCreated: 0,
     projectsCreated: 0,
     filesCreated: 0,
+    invoicesCreated: 0,
     skippedProjects: 0,
+    skippedInvoices: 0,
+    inviteLinks: [],
     detail: [],
   };
 
   const legacyOrders = (await kvGet<LegacyOrder[]>("client:orders:all")) ?? [];
   if (legacyOrders.length === 0) {
     result.detail.push("no legacy orders found");
-    return result;
   }
 
   const existingProjects = await projects.listAll();
@@ -176,6 +209,65 @@ export async function migrateLegacy(): Promise<MigrationResult> {
       await files.create(record);
       result.filesCreated += 1;
     }
+  }
+
+  /* Invoices live under one legacy key; they carry the client's email, so a
+     client whose only trace is an invoice still gets an account + invite. */
+  const legacyInvoices = (await kvGet<LegacyInvoice[]>("invoices")) ?? [];
+  const existingInvoices = await invoices.listAll();
+  const migratedInvoiceIds = new Set(
+    existingInvoices.map((invoice) => invoice.legacyInvoiceId).filter(Boolean) as string[],
+  );
+
+  for (const legacy of legacyInvoices) {
+    if (migratedInvoiceIds.has(legacy.id)) {
+      result.skippedInvoices += 1;
+      continue;
+    }
+    const email = (legacy.clientEmail ?? "").trim().toLowerCase();
+    if (!email) {
+      result.skippedInvoices += 1;
+      result.detail.push(`invoice ${legacy.number}: no client email`);
+      continue;
+    }
+
+    let client = await users.byEmail(email);
+    if (!client) {
+      const inviteToken = newToken(24);
+      client = await users.create({
+        name: legacy.clientName || email,
+        email,
+        phone: legacy.clientPhone,
+        inviteToken,
+        inviteExpiresAt: addDays(nowIso(), 7),
+      });
+      result.usersCreated += 1;
+      const site = process.env.NEXT_PUBLIC_SITE_URL || "https://www.solimanx.com";
+      result.inviteLinks.push(`${site}/ar/portal/activate?token=${inviteToken}`);
+      result.detail.push(`client from invoice ${legacy.number}: ${email}`);
+    }
+
+    await invoices.create({
+      number: legacy.number,
+      clientId: client.id,
+      items: (legacy.items ?? []).map((item) => ({
+        description: item.descAr || item.descEn || "",
+        qty: Number(item.qty ?? 1),
+        unitPrice: Number(item.unitPrice ?? 0),
+      })),
+      subtotal: Number(legacy.subtotal ?? 0),
+      taxRate: Number(legacy.vatRate ?? 0),
+      taxAmount: Number(legacy.vat ?? 0),
+      total: Number(legacy.total ?? 0),
+      currency: legacy.currency ?? "SAR",
+      status: INVOICE_STATUS_MAP[legacy.status] ?? "sent",
+      issueDate: legacy.issueDate || nowIso(),
+      dueDate: legacy.dueDate || nowIso(),
+      publicToken: legacy.publicId,
+      legacyInvoiceId: legacy.id,
+    });
+    result.invoicesCreated += 1;
+    result.detail.push(`invoice ${legacy.number} <- ${legacy.id}`);
   }
 
   return result;

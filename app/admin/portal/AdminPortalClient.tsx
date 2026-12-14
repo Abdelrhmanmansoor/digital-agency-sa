@@ -155,6 +155,10 @@ export default function AdminPortalClient({
           <a href="/admin/portal/emails" style={{ color: "#C8A962", fontSize: 13 }}>
             مسودات الإيميلات (مراجعة الكلام قبل التفعيل) →
           </a>
+          {" · "}
+          <a href="/admin/portal/activity" style={{ color: "#C8A962", fontSize: 13 }}>
+            النشاط والإيميلات →
+          </a>
         </p>
       </div>
 
@@ -331,6 +335,12 @@ export default function AdminPortalClient({
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
+                  <a
+                    href={`/admin/portal/projects/${project.id}`}
+                    style={{ ...ghostButton, textDecoration: "none", display: "inline-block" }}
+                  >
+                    تحكم
+                  </a>
                   <a
                     href={`/ar/portal/projects/${project.id}`}
                     style={{ ...ghostButton, textDecoration: "none", display: "inline-block" }}

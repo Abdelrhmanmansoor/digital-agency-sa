@@ -109,7 +109,7 @@ export interface Invoice {
   taxRate: number;
   taxAmount: number;
   total: number;
-  currency: "SAR" | "USD" | "EGP";
+  currency: "SAR" | "USD" | "EGP" | "EUR";
   status: InvoiceStatus;
   issueDate: string;
   dueDate: string;
@@ -117,6 +117,8 @@ export interface Invoice {
   paymentMethod?: string;
   publicToken?: string;
   remindersSent: number;
+  /** Id of the invoice in the legacy dashboard, when imported. */
+  legacyInvoiceId?: string;
   createdAt: string;
   updatedAt: string;
 }
