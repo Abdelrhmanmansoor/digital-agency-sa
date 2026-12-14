@@ -27,3 +27,22 @@ home page.
 Home page went from 3.7 MB to 1.2 MB by generating sized webp variants at build
 time (`scripts/build-images.mts`) instead of shipping originals through
 `/_next/image`.
+
+## How a nightly run ships
+
+1. Clone `Abdelrhmanmansoor/digital-agency-sa`, work on `main` (never `master`,
+   which is 8 commits behind and is not what serves the site).
+2. `npm ci`.
+3. Build needs four throwaway values for Next's page-data collection step:
+   `JWT_SECRET`, `CLIENT_JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`. They are
+   build-time only; the Worker keeps its own real secrets, and a deploy does not
+   touch them.
+4. `npx opennextjs-cloudflare build` (runs `npm run images` and `next build`,
+   ~75 s).
+5. `npx wrangler deploy` with `CLOUDFLARE_API_TOKEN` (vault: "Cloudflare API
+   token") and `CLOUDFLARE_ACCOUNT_ID=d8d9b20676824be453c667c7c668b956` (~20 s;
+   only changed assets upload).
+6. Verify on the live URL, then commit and push to `main`.
+
+Rollback: `npx wrangler rollback` returns to the previous version.
+This file is not part of the build, so a docs-only commit needs no redeploy.
