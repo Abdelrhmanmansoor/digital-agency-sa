@@ -159,6 +159,15 @@ export default async function ProductPage({ params }: Props) {
             </Link>
             .
           </p>
+          {(product.slug === "salla-store-setup" || product.slug === "salla-custom-theme" || product.slug === "store-seo") && (
+            <p style={{ margin: "0 0 20px", color: "#6e6a61", lineHeight: 1.8 }}>
+              {isAr ? "تبي تشتري ثيم أول؟ عندنا كوبون خصم لكل ثيم في متجر ثيمات سلة، وخصم 70% على تصميم المتجر إذا شريت الثيم من عندنا — " : "Buying a theme first? We keep a coupon for every theme in the Salla theme store, and 70% off the store design when you buy the theme through us — "}
+              <Link href={`/${locale}/salla-theme-coupons`} style={{ textDecoration: "underline" }}>
+                {isAr ? "شف أكواد خصم ثيمات سلة" : "see the Salla theme coupons"}
+              </Link>
+              .
+            </p>
+          )}
           <LeadForm locale={locale} source={`product:${product.slug}`} />
         </section>
       </SiteShell>

@@ -7,7 +7,12 @@ import { COPY, type Lang } from "./copy";
 import styles from "./Showcase.module.css";
 
 /* Every other theme in the affiliate catalogue, as compact tiles with a live
-   search. All tiles are in the first HTML; search only hides them. */
+   search. All tiles are in the first HTML; search only hides them.
+
+   Each tile carries the theme's own listing image from the Salla theme store
+   (/themes/coupons/<theme id>.webp), and the image links back to that theme's
+   page. Themes with no listing image we could match get a branded placeholder
+   in the site palette instead of a borrowed picture. */
 
 const PALETTE = [
   ["#ffe7b8", "#f2b705"], ["#dbeafe", "#5b8def"], ["#fde2e4", "#e86a92"], ["#dcfce7", "#2fa46a"],
@@ -45,9 +50,24 @@ export default function AllCoupons({ lang }: { lang: Lang }) {
           const [bg, fg] = PALETTE[hue(x.name)];
           return (
             <li key={x.id} id={`theme-${x.id}`} className={styles.tile} data-more={(!all && !q && i >= FIRST) || undefined}>
-              <span className={styles.mono} style={{ background: `linear-gradient(140deg, ${bg}, #fff)`, color: fg }} aria-hidden>
-                {x.name.replace(/[^\p{L}]/gu, "").charAt(0)}
-              </span>
+              <a className={styles.tileShot} href={x.link} target="_blank" rel="sponsored noopener" tabIndex={-1} aria-hidden>
+                {x.image ? (
+                  <img
+                    src={x.image}
+                    alt=""
+                    width={560}
+                    height={420}
+                    loading="lazy"
+                    decoding="async"
+                    sizes="(max-width: 640px) 92vw, 268px"
+                  />
+                ) : (
+                  <span className={styles.tilePh} style={{ background: `linear-gradient(140deg, ${bg}, #fff)`, color: fg }}>
+                    <b>{x.name}</b>
+                    <small>Solimanx</small>
+                  </span>
+                )}
+              </a>
               <div className={styles.tileName}>
                 <b>
                   {t.themePrefix} {x.name}

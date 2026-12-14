@@ -118,7 +118,10 @@ export default async function SallaThemeCouponsPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <SiteShell>
+      {/* The page carries its own 70% design offer above the fold, so the
+          site-wide 50% popup stays off here: two different percentages for
+          the same service on one screen read as a mistake. */}
+      <SiteShell showOffer={false}>
         <ThemeCoupons lang={lang} locale={locale} />
       </SiteShell>
     </>

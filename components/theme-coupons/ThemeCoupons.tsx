@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ACTIVE_COUPONS, FEATURED_COUPONS, MORE_COUPONS } from "@/lib/theme-coupons";
+import { ACTIVE_COUPONS, DETAILED_COUPONS, FEATURED_COUPONS, MORE_COUPONS, SECTORS, afterCoupon } from "@/lib/theme-coupons";
 import { getWhatsAppLink } from "@/lib/utils";
 import CouponGrid from "./CouponGrid";
 import Featured from "./Featured";
@@ -11,6 +11,8 @@ import styles from "./ThemeCoupons.module.css";
    three things in order: is there a working code for the theme I want, how
    do I use it, and which theme fits my store. The same banner and rhythm as
    the market pages, so it reads as part of the site. */
+
+const fmt = (n: number, lang: Lang) => n.toLocaleString(lang === "ar" ? "ar-SA" : "en-US", { maximumFractionDigits: 2 });
 
 export default function ThemeCoupons({ lang, locale }: { lang: Lang; locale: string }) {
   const t = COPY[lang];
@@ -47,6 +49,19 @@ export default function ThemeCoupons({ lang, locale }: { lang: Lang; locale: str
                 {t.ctaHelp}
               </a>
             </div>
+
+            {/* The offer, above the fold: good news first, one line, one button. */}
+            <aside className={styles.offer} aria-label={t.offer.kicker}>
+              <p className={styles.offerKicker}>
+                <span aria-hidden>✦</span>
+                {t.offer.kicker}
+              </p>
+              <p className={styles.offerTitle}>{t.offer.title}</p>
+              <p className={styles.offerBody}>{t.offer.body}</p>
+              <a href={getWhatsAppLink(t.offer.hello)} target="_blank" rel="noreferrer" className="btn-gold">
+                {t.offer.cta}
+              </a>
+            </aside>
           </div>
         </div>
       </section>
@@ -135,8 +150,66 @@ export default function ThemeCoupons({ lang, locale }: { lang: Lang; locale: str
         </div>
       </section>
 
-      {/* ═══ GUIDE ═══ */}
-      <section className={`${styles.section} ${styles.soft}`} data-own-spacing>
+      {/* ═══ FREE VS PAID ═══ */}
+      <section id="free-vs-paid" className={`${styles.section} ${styles.soft}`} data-own-spacing>
+        <div className={styles.shell}>
+          <div className={styles.headSplit}>
+            <div>
+              <p className={styles.kicker}>{t.freeKicker}</p>
+              <h2>{t.freeTitle}</h2>
+            </div>
+            <p>{t.freeLead}</p>
+          </div>
+          <div className={styles.split}>
+            {t.freeCards.map(([title, body]) => (
+              <article key={title}>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
+          </div>
+          <div className={styles.checks}>
+            <h3>{t.checksTitle}</h3>
+            <ul>
+              {t.checks.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ PRICES ═══ */}
+      <section id="prices" className={styles.section} data-own-spacing>
+        <div className={styles.shell}>
+          <div className={styles.headSplit}>
+            <div>
+              <p className={styles.kicker}>{t.pricesKicker}</p>
+              <h2>{t.pricesTitle}</h2>
+            </div>
+            <p>{t.pricesLead}</p>
+          </div>
+          <dl className={styles.stats}>
+            {t.priceStats.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className={styles.notes}>
+            {t.priceNotes.map(([title, body]) => (
+              <article key={title}>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ SECTORS ═══ */}
+      <section id="by-store-type" className={`${styles.section} ${styles.soft}`} data-own-spacing>
         <div className={styles.shell}>
           <div className={styles.headSplit}>
             <div>
@@ -146,22 +219,66 @@ export default function ThemeCoupons({ lang, locale }: { lang: Lang; locale: str
             <p>{t.guideLead}</p>
           </div>
           <div className={styles.guide}>
-            {t.guide.map(([sector, title, body]) => (
-              <article key={sector}>
-                <h3>{title}</h3>
-                <p>{body}</p>
-                <div className={styles.guideLinks}>
-                  {ACTIVE_COUPONS.filter((x) => x.sector === sector)
-                    .sort((a, b) => b.reviews - a.reviews)
-                    .map((x) => (
-                      <a key={x.slug} href={`#theme-${x.slug}`}>
-                        {lang === "ar" ? `كود خصم ثيم ${x.name}` : `${x.latin} coupon`}
-                      </a>
-                    ))}
-                </div>
+            {t.sectors.map((g) => (
+              <article key={g.title}>
+                <h3>{g.title}</h3>
+                <p>{g.body}</p>
+                {g.sector && (
+                  <div className={styles.guideLinks}>
+                    {ACTIVE_COUPONS.filter((x) => x.sector === g.sector)
+                      .sort((a, b) => b.reviews - a.reviews)
+                      .map((x) => (
+                        <a key={x.slug} href={`#theme-${x.slug}`}>
+                          {lang === "ar" ? `كود خصم ثيم ${x.name}` : `${x.latin} coupon`}
+                        </a>
+                      ))}
+                  </div>
+                )}
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ═══ COMPARISON ═══ */}
+      <section id="compare" className={styles.section} data-own-spacing>
+        <div className={styles.shell}>
+          <div className={styles.headSplit}>
+            <div>
+              <p className={styles.kicker}>{t.compareKicker}</p>
+              <h2>{t.compareTitle}</h2>
+            </div>
+            <p>{t.compareLead}</p>
+          </div>
+          <div className={styles.compareWrap}>
+            <table className={styles.compare}>
+              <thead>
+                <tr>
+                  {t.compareCols.map((c) => (
+                    <th key={c} scope="col">
+                      {c}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[...DETAILED_COUPONS, ...FEATURED_COUPONS].map((th) => (
+                  <tr key={th.slug}>
+                    <th scope="row">
+                      <a href={`#theme-${th.slug}`}>{lang === "ar" ? `ثيم ${th.name}` : th.latin}</a>
+                    </th>
+                    <td>{SECTORS[th.sector][lang]}</td>
+                    <td>{th.reviews > 0 ? `★ ${fmt(th.rating, lang)} (${fmt(th.reviews, lang)})` : t.newTheme}</td>
+                    <td>
+                      <s>{fmt(th.price, lang)}</s> {fmt(afterCoupon(th.price), lang)} {t.sar}
+                    </td>
+                    <td>{th.code ? <code>{th.code}</code> : t.linkOnlyShort}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className={styles.compareNote}>{t.compareNote}</p>
         </div>
       </section>
 
