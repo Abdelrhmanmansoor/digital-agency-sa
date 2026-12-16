@@ -10,6 +10,7 @@
   },
   "observability": { "enabled": true },
   "kv_namespaces": [
-    { "binding": "NEXT_INC_CACHE_KV", "id": "b7dd8c241efd4209869c6bce75b5bcff" }
+    { "binding": "NEXT_INC_CACHE_KV", "id": "b7dd8c241efd4209869c6bce75b5bcff" },
+    { "binding": "LEADS_KV", "id": "b52ee077aac34105b2ac437e0aee6250" }
   ]
 }

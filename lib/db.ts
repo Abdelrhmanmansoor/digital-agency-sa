@@ -1,9 +1,35 @@
-// Upstash Redis REST API — no packages needed, works on Vercel serverless
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
+/* Upstash Redis REST API — no packages needed, works on Vercel serverless.
+   On the Worker there is no Upstash configured, and the old code silently threw
+   every write away: the contact form answered "Message received" while the lead
+   went nowhere. When Upstash is absent the same data goes to the LEADS_KV
+   namespace instead, so a lead, order or invoice survives the request. */
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
+type KVLike = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
+
+async function kvBinding(): Promise<KVLike | undefined> {
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    return (env as unknown as { LEADS_KV?: KVLike }).LEADS_KV;
+  } catch {
+    return undefined;
+  }
+}
+
 async function redisGet<T>(key: string, defaultValue: T): Promise<T> {
-  if (!REDIS_URL || !REDIS_TOKEN) return defaultValue;
+  if (!REDIS_URL || !REDIS_TOKEN) {
+    const kv = await kvBinding();
+    if (!kv) return defaultValue;
+    try {
+      const raw = await kv.get(key);
+      return raw ? (JSON.parse(raw) as T) : defaultValue;
+    } catch {
+      return defaultValue;
+    }
+  }
   try {
     const res = await fetch(`${REDIS_URL}/get/${encodeURIComponent(key)}`, {
       headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
@@ -18,7 +44,19 @@ async function redisGet<T>(key: string, defaultValue: T): Promise<T> {
 }
 
 async function redisSet<T>(key: string, value: T): Promise<void> {
-  if (!REDIS_URL || !REDIS_TOKEN) return;
+  if (!REDIS_URL || !REDIS_TOKEN) {
+    const kv = await kvBinding();
+    if (!kv) {
+      console.error("No store configured: refusing to pretend the write landed for", key);
+      return;
+    }
+    try {
+      await kv.put(key, JSON.stringify(value));
+    } catch (e) {
+      console.error("KV SET error:", e);
+    }
+    return;
+  }
   try {
     await fetch(`${REDIS_URL}/pipeline`, {
       method: "POST",
