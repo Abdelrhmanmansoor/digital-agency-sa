@@ -17,9 +17,15 @@ const BLOB_ACCESS: "private" | "public" = process.env.BLOB_ACCESS === "public" ?
 async function blobGet<T>(key: string, defaultValue: T): Promise<T> {
   try {
     const { list } = await import("@vercel/blob");
-    const { blobs } = await list({ prefix: `kv/${key}.json`, limit: 1, token: BLOB_TOKEN });
+    const { blobs } = await list({ prefix: `kv/${key}.json`, limit: 20, token: BLOB_TOKEN });
     if (!blobs.length) return defaultValue;
-    const res = await fetch(blobs[0].url, {
+    /* allowOverwrite keeps every version of the same path, and list() does not
+       promise newest first. Take the most recently uploaded one, or a lead
+       written after the first would read back stale. */
+    const newest = blobs.reduce((a, b) =>
+      new Date(a.uploadedAt).getTime() >= new Date(b.uploadedAt).getTime() ? a : b,
+    );
+    const res = await fetch(newest.url, {
       cache: "no-store",
       headers: BLOB_ACCESS === "private" ? { authorization: `Bearer ${BLOB_TOKEN}` } : undefined,
     });
