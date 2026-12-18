@@ -12,6 +12,7 @@
     "build:cf": "opennextjs-cloudflare build"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.0",
     "bcryptjs": "^2.4.3",
     "jose": "^5.9.6",
     "next": "^15.2.0",

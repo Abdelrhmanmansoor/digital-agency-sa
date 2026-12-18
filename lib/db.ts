@@ -8,6 +8,46 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
+/* Vercel Blob — the durable store used when the site runs on Vercel and no
+   Upstash database is configured. One JSON document per key, same shape as the
+   Redis values, so nothing above this layer changes. */
+const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
+const BLOB_ACCESS: "private" | "public" = process.env.BLOB_ACCESS === "public" ? "public" : "private";
+
+async function blobGet<T>(key: string, defaultValue: T): Promise<T> {
+  try {
+    const { list } = await import("@vercel/blob");
+    const { blobs } = await list({ prefix: `kv/${key}.json`, limit: 1, token: BLOB_TOKEN });
+    if (!blobs.length) return defaultValue;
+    const res = await fetch(blobs[0].url, {
+      cache: "no-store",
+      headers: BLOB_ACCESS === "private" ? { authorization: `Bearer ${BLOB_TOKEN}` } : undefined,
+    });
+    if (!res.ok) return defaultValue;
+    return (await res.json()) as T;
+  } catch (e) {
+    console.error("Blob GET error:", e);
+    return defaultValue;
+  }
+}
+
+async function blobSet<T>(key: string, value: T): Promise<boolean> {
+  try {
+    const { put } = await import("@vercel/blob");
+    await put(`kv/${key}.json`, JSON.stringify(value), {
+      access: BLOB_ACCESS,
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json",
+      token: BLOB_TOKEN,
+    });
+    return true;
+  } catch (e) {
+    console.error("Blob SET error:", e);
+    return false;
+  }
+}
+
 type KVLike = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
 
 async function kvBinding(): Promise<KVLike | undefined> {
@@ -21,6 +61,7 @@ async function kvBinding(): Promise<KVLike | undefined> {
 
 async function redisGet<T>(key: string, defaultValue: T): Promise<T> {
   if (!REDIS_URL || !REDIS_TOKEN) {
+    if (BLOB_TOKEN) return blobGet<T>(key, defaultValue);
     const kv = await kvBinding();
     if (!kv) return defaultValue;
     try {
@@ -47,6 +88,7 @@ async function redisGet<T>(key: string, defaultValue: T): Promise<T> {
    visitor (the contact and lead forms) check it; the rest ignore it. */
 async function redisSet<T>(key: string, value: T): Promise<boolean> {
   if (!REDIS_URL || !REDIS_TOKEN) {
+    if (BLOB_TOKEN) return blobSet(key, value);
     const kv = await kvBinding();
     if (!kv) {
       console.error("No store configured: refusing to pretend the write landed for", key);
