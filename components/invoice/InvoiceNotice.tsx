@@ -3,9 +3,8 @@ import styles from "./invoice.module.css";
 
 /* إشعار رسمي بإصدار فاتورة — صفحة مستقلة بلا هيدر/فوتر الموقع، على نهج
    صفحة العرض التجاري: مستند واحد يُقرأ من أعلى إلى أسفل بلا تشتيت.
-   الملف الفعلي للفاتورة في /public/invoice، فيُخدم مباشرة من نفس النطاق. */
-
-const PDF = "/invoice/invoice-salla-design.pdf";
+   لا يُخزَّن أي ملف فاتورة في الشجرة العامة: بيانات الفاتورة تُعرض في الصفحة
+   وحدها، والملف لا يُنشر على النطاق. */
 
 const TRANSFER = [
   { label: "اسم المستفيد", value: "ABDELRHMAN MANSOUR ALI SOLIMAN", ltr: true },
@@ -71,15 +70,6 @@ export default function InvoiceNotice() {
             <span>هذه الخدمة لا تخضع لضريبة القيمة المضافة</span>
           </p>
 
-          {/* الملف يُفتح في تبويب جديد، و download يمنح المتصفح اسمًا واضحًا
-              عند الحفظ بدل الاسم الطويل في المسار. */}
-          <a className={styles.cta} href={PDF} target="_blank" rel="noopener noreferrer" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M12 3.5v11.5m0 0 4.2-4.2M12 15l-4.2-4.2" />
-              <path d="M4.5 17.5v1.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-1.2" />
-            </svg>
-            <span>تحميل الفاتورة الرسمية</span>
-          </a>
         </section>
 
         <section className={styles.section}>
