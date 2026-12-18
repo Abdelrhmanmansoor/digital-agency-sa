@@ -887,3 +887,111 @@
   color: var(--ink);
   line-height: 1.7;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REFERENCE PASS — ideas taken from the agency site he pointed at, rebuilt in
+   his own system: every section header carries a one-line lead, one plan
+   visibly leads the row, the process steps are connected, and the closing
+   panel shows the first WhatsApp exchange instead of only describing it.
+═══════════════════════════════════════════════════════════════════════════ */
+
+.headLead {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--muted);
+  max-width: 54ch;
+}
+
+/* Services — the flagship leads the row with a ribbon, without moving the
+   card's own content, so the four cards stay on one baseline. */
+.serviceFeatured {
+  position: relative;
+  border-color: rgba(242, 183, 5, 0.6);
+  background: linear-gradient(160deg, #fffaf0 0%, #fffdf8 55%, #ffffff 100%);
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04), 0 24px 50px -34px rgba(11, 12, 14, 0.35);
+}
+.serviceFeatured:hover {
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04), 0 30px 60px -34px rgba(11, 12, 14, 0.42);
+}
+.serviceBadge {
+  position: absolute;
+  top: -13px;
+  inset-inline-start: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: 0 8px 18px -10px rgba(11, 12, 14, 0.55);
+}
+.serviceBadge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+
+/* Process — the three steps sit on one rail on desktop. */
+@media (min-width: 900px) {
+  .steps { grid-template-columns: repeat(3, 1fr); gap: 34px; }
+  .steps li { position: relative; }
+  .steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 45px;
+    inset-inline-end: -34px;
+    width: 34px;
+    border-top: 1px dashed rgba(11, 12, 14, 0.24);
+  }
+}
+
+/* Closing — the copy and the two buttons on one side, the first exchange on
+   the other, so the visitor sees what tapping actually does. */
+@media (min-width: 900px) {
+  .closingCard { grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: 48px; }
+  .closingActions { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+}
+.chat {
+  padding: 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(11, 12, 14, 0.07);
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.04), 0 22px 50px -34px rgba(11, 12, 14, 0.35);
+}
+.chat .chatLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--yellow-deep, #8a6400);
+}
+.chat .chatLabel span { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); }
+.chatBody { display: grid; gap: 10px; }
+.chat .chatBody p {
+  margin: 0;
+  max-width: 92%;
+  padding: 12px 15px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+.chat .chatIn {
+  justify-self: start;
+  background: #fff;
+  border: 1px solid rgba(11, 12, 14, 0.08);
+  border-start-start-radius: 6px;
+  color: var(--ink);
+}
+.chat .chatOut {
+  justify-self: end;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-start-end-radius: 6px;
+  color: #fff;
+}
+.chat .chatFoot { margin: 16px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); }

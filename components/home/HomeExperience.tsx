@@ -58,6 +58,8 @@ const copy = {
     statementSide: "نختصر عليك الطريق: سعر معلن، مدة معلنة، وتواصل مباشر مع من ينفّذ.",
     servicesKicker: "الخدمات",
     servicesTitle: "أربع خدمات. كل واحدة بنطاق وسعر ومدة واضحة.",
+    servicesLead: "السعر والمدة معلنين قبل ما نبدأ، وكل بند مكتوب في العرض — ما في مفاجآت في الفاتورة.",
+    startHere: "نبدأ من هنا",
     from: "يبدأ من",
     perMonth: "/ شهريًا",
     sar: "ر.س",
@@ -83,6 +85,7 @@ const copy = {
     resultsTitle: "أرقام من حملات أدرناها",
     processKicker: "طريقة العمل",
     processTitle: "ثلاث خطوات من أول رسالة إلى الإطلاق.",
+    processLead: "تعرف في أي خطوة إنت، وإيش الجاي — من أول رسالة على واتساب إلى متجر جاهز للبيع.",
     process: [
       ["01", "محادثة", "ترسل لنا فكرتك على واتساب، ونرد بنطاق وسعر ومدة خلال ساعة."],
       ["02", "تنفيذ", "نصمم ونبني ونرسل لك المراحل لتراجعها قبل أي دفعة تالية."],
@@ -104,6 +107,10 @@ const copy = {
     readyTrack: ["التتبع والتسويق", "بكسلات الإعلانات وتحليلات جوجل وربط Merchant Center، لتعرف من أين يأتي كل طلب."],
     ctaTitle: "متجرك القادم يبدأ برسالة.",
     ctaBody: "أرسل فكرتك أو رابط متجرك الحالي، ونرد عليك بنطاق وسعر ومدة واضحة خلال ساعة في أوقات العمل.",
+    chatLabel: "أول رسالة",
+    chatIn: "عندي متجر عبايات على سلة، وأبيه يبيع أكثر.",
+    chatOut: "أرسل رابط المتجر، وأرد عليك بنطاق وسعر ومدة خلال ساعة في أوقات العمل.",
+    chatFoot: "هذا اللي يصير أول ما ترسل — بدون نماذج ولا انتظار.",
     hello: "مرحبًا، أريد استشارة بخصوص مشروعي.",
     audit: "مرحبًا، أريد التحليل المجاني لمتجري. رابط المتجر: ",
     orderMsg: "مرحبًا، أريد طلب خدمة: ",
@@ -139,6 +146,8 @@ const copy = {
     statementSide: "The short route: a published price, a published timeline, and a direct line to the people doing the work.",
     servicesKicker: "Services",
     servicesTitle: "Four services. Each with a clear scope, price and timeline.",
+    servicesLead: "The price and the timeline are agreed before we start, and every item is written in the offer — no surprises on the invoice.",
+    startHere: "Start here",
     from: "From",
     perMonth: "/ month",
     sar: "SAR",
@@ -164,6 +173,7 @@ const copy = {
     resultsTitle: "Numbers from campaigns we ran",
     processKicker: "How we work",
     processTitle: "Three steps from first message to launch.",
+    processLead: "You always know which step you are in and what comes next — from the first WhatsApp message to a store that sells.",
     process: [
       ["01", "Conversation", "Send us your idea on WhatsApp; we reply with scope, price and timeline within the hour."],
       ["02", "Build", "We design and build, sending each stage for your review before the next payment."],
@@ -185,6 +195,10 @@ const copy = {
     readyTrack: ["Tracking and marketing", "Ad pixels, Google Analytics and Merchant Center, so you know where every order comes from."],
     ctaTitle: "Your next store starts with a message.",
     ctaBody: "Send your idea or your current store link; we reply with a clear scope, price and timeline within the hour during working hours.",
+    chatLabel: "First message",
+    chatIn: "I have an abaya store on Salla and I want it to sell more.",
+    chatOut: "Send me the store link and I'll come back with scope, price and timeline within the hour during working hours.",
+    chatFoot: "This is what happens the moment you send — no forms, no waiting.",
     hello: "Hello, I would like a consultation about my project.",
     audit: "Hello, I would like the free store audit. Store URL: ",
     orderMsg: "Hello, I would like to order: ",
@@ -220,6 +234,8 @@ const copy = {
     statementSide: "Le chemin court : un prix affiché, un délai affiché, et un contact direct avec ceux qui réalisent.",
     servicesKicker: "Services",
     servicesTitle: "Quatre services. Chacun avec un périmètre, un prix et un délai clairs.",
+    servicesLead: "Le prix et le délai sont fixés avant de commencer, chaque poste est écrit dans l'offre — sans surprise sur la facture.",
+    startHere: "On commence ici",
     from: "Dès",
     perMonth: "/ mois",
     sar: "SAR",
@@ -245,6 +261,7 @@ const copy = {
     resultsTitle: "Chiffres de campagnes menées",
     processKicker: "Méthode",
     processTitle: "Trois étapes du premier message au lancement.",
+    processLead: "Vous savez toujours où vous en êtes et ce qui suit — du premier message WhatsApp à une boutique qui vend.",
     process: [
       ["01", "Échange", "Envoyez votre idée sur WhatsApp ; réponse avec périmètre, prix et délai en une heure."],
       ["02", "Réalisation", "Nous concevons et construisons, chaque étape validée avant le paiement suivant."],
@@ -266,6 +283,10 @@ const copy = {
     readyTrack: ["Suivi et marketing", "Pixels publicitaires, Google Analytics et Merchant Center, pour savoir d’où vient chaque commande."],
     ctaTitle: "Votre prochaine boutique commence par un message.",
     ctaBody: "Envoyez votre idée ou le lien de votre boutique ; réponse claire avec périmètre, prix et délai en une heure, aux heures ouvrées.",
+    chatLabel: "Premier message",
+    chatIn: "J'ai une boutique d'abayas sur Salla et je veux qu'elle vende plus.",
+    chatOut: "Envoyez le lien de la boutique : je reviens avec périmètre, prix et délai en une heure, aux heures ouvrées.",
+    chatFoot: "Voilà ce qui se passe dès l'envoi — sans formulaire, sans attente.",
     hello: "Bonjour, je souhaite une consultation pour mon projet.",
     audit: "Bonjour, je souhaite l’audit gratuit. URL de la boutique : ",
     orderMsg: "Bonjour, je souhaite commander : ",
@@ -494,13 +515,15 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
           <div className={styles.head} data-reveal>
             <p className={styles.kicker}>{t.servicesKicker}</p>
             <h2>{t.servicesTitle}</h2>
+            <p className={styles.headLead}>{t.servicesLead}</p>
           </div>
 
           <div className={styles.services}>
             {FLAGSHIP.map((item, i) => {
               const product = PRODUCTS.find((p) => p.slug === item.slug)!;
               return (
-                <article key={item.slug} className={styles.service} data-spot data-reveal data-reveal-delay={String(i * 60)}>
+                <article key={item.slug} className={`${styles.service}${i === 0 ? ` ${styles.serviceFeatured}` : ""}`} data-spot data-reveal data-reveal-delay={String(i * 60)}>
+                  {i === 0 && <span className={styles.serviceBadge}>{t.startHere}</span>}
                   <div className={styles.serviceTop}>
                     <span className={styles.serviceNum}>{String(i + 1).padStart(2, "0")}</span>
                     <span className={styles.serviceDays}>
@@ -765,6 +788,7 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
           <div className={styles.head} data-reveal>
             <p className={styles.kicker}>{t.processKicker}</p>
             <h2>{t.processTitle}</h2>
+            <p className={styles.headLead}>{t.processLead}</p>
           </div>
           <ol className={styles.steps}>
             {t.process.map(([num, title, body], i) => (
@@ -816,16 +840,31 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
                   </li>
                 ))}
               </ul>
+              <div className={styles.closingActions}>
+                <a href={whatsapp} target="_blank" rel="noreferrer" className={styles.closingPrimary}>
+                  <span className={styles.dot} aria-hidden />
+                  {t.primary}
+                </a>
+                <a href={getWhatsAppLink(t.audit)} target="_blank" rel="noreferrer" className={styles.closingGhost}>
+                  {t.auditCta} <span aria-hidden>{arrow}</span>
+                </a>
+              </div>
             </div>
-            <div className={styles.closingActions}>
-              <a href={whatsapp} target="_blank" rel="noreferrer" className={styles.closingPrimary}>
-                <span className={styles.dot} aria-hidden />
-                {t.primary}
-              </a>
-              <a href={getWhatsAppLink(t.audit)} target="_blank" rel="noreferrer" className={styles.closingGhost}>
-                {t.auditCta} <span aria-hidden>{arrow}</span>
-              </a>
-            </div>
+
+            {/* The first exchange, drawn: the visitor sees exactly what happens
+                after they tap, which is the one thing a WhatsApp-first studio
+                can show that a form cannot. */}
+            <aside className={styles.chat} aria-label={t.chatLabel}>
+              <p className={styles.chatLabel}>
+                <span aria-hidden />
+                {t.chatLabel}
+              </p>
+              <div className={styles.chatBody}>
+                <p className={styles.chatIn}>{t.chatIn}</p>
+                <p className={styles.chatOut}>{t.chatOut}</p>
+              </div>
+              <p className={styles.chatFoot}>{t.chatFoot}</p>
+            </aside>
           </div>
         </div>
       </section>
