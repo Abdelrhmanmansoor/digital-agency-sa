@@ -25,7 +25,9 @@ async function blobGet<T>(key: string, defaultValue: T): Promise<T> {
     const newest = blobs.reduce((a, b) =>
       new Date(a.uploadedAt).getTime() >= new Date(b.uploadedAt).getTime() ? a : b,
     );
-    const res = await fetch(newest.url, {
+    /* The blob URL is stable across overwrites, so the CDN can serve the
+       previous body. A unique query keeps the read honest. */
+    const res = await fetch(`${newest.url}?v=${Date.now()}`, {
       cache: "no-store",
       headers: BLOB_ACCESS === "private" ? { authorization: `Bearer ${BLOB_TOKEN}` } : undefined,
     });
