@@ -60,13 +60,6 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  /* Client zones are static pages under public/clients/<slug>/index.html.
-     Next serves public files by exact path only, so the folder URL that gets
-     sent to the client is mapped onto its index.html here. */
-  async rewrites() {
-    return [{ source: "/clients/:slug", destination: "/clients/:slug/index.html" }];
-  },
-
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

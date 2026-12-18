@@ -7,6 +7,9 @@ import { rateLimit, getClientIp } from "@/lib/rate-limit";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
+  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
+    return NextResponse.json({ error: "إنشاء الحسابات غير متاح حالياً. استخدم نموذج التواصل." }, { status: 503 });
+  }
   // Rate limit: 5 registrations per IP per hour
   const ip = getClientIp(req);
   const rl = await rateLimit(`register:${ip}`, 5, 3600);
@@ -50,6 +53,12 @@ export async function POST(req: NextRequest) {
 
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await clientUsersDB.create({ name, email, phone, company, passwordHash });
+  const [storedById, storedByEmail] = await Promise.all([
+    clientUsersDB.getById(user.id), clientUsersDB.getByEmail(user.email),
+  ]);
+  if (!storedById || !storedByEmail || storedById.id !== user.id || storedByEmail.id !== user.id) {
+    return NextResponse.json({ error: "تعذّر حفظ الحساب. جرّب لاحقًا." }, { status: 503 });
+  }
   const token = await createClientToken({ userId: user.id, email: user.email });
 
   const res = NextResponse.json({
