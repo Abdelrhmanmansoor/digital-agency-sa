@@ -3,6 +3,17 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-20 — stop prefetching the menu nobody opened
+
+The mobile drawer and the header's dropdown panels are in the DOM while closed,
+so Next prefetched every link inside them on load: the journal route's 166 KiB
+chunk plus the legal page's 28 KiB, on every page, for menus most visitors never
+open. Those links now carry prefetch={false} and the payload is fetched on click.
+
+Local build, Lighthouse mobile, same machine before and after:
+- /ar: 382 KiB of script -> 155 KiB, total blocking time 2,150 -> 570 ms, score 71 -> 81
+- /ar/ai-media: 412 KiB -> 185 KiB, TBT 1,800 -> 1,170 ms, score 72 -> 76
+
 ## 2026-12-19 — post-migration verification (no code change)
 
 The site now serves from Vercel (`server: Vercel`, `x-vercel-cache: HIT`). Verified

@@ -152,7 +152,11 @@ export default function SiteHeader() {
     if (!group.children) {
       return (
         <li key={label}>
-          <Link href={href(group.href!)} className={styles.navLink} aria-current={isCurrent(group.href!) ? "page" : undefined}>
+          {/* Top-level links sit in the first viewport of every page, so Next
+              prefetched their route chunks on load: 166 KiB for the journal and
+              28 KiB for the legal page, on every page, whether or not the visitor
+              ever opens them. The payload is fetched on click instead. */}
+          <Link href={href(group.href!)} prefetch={false} className={styles.navLink} aria-current={isCurrent(group.href!) ? "page" : undefined}>
             {label}
           </Link>
         </li>
@@ -256,21 +260,24 @@ export default function SiteHeader() {
           </button>
         </div>
 
+        {/* The drawer is in the DOM while closed, so every link in it was being
+            prefetched on load: the journal's 166 KiB chunk and the legal page's
+            28 KiB on every page, for a menu most visitors never open. */}
         <nav className={styles.drawerNav} aria-label={t.nav}>
-          <Link href={href("/")} className={styles.mLink}>
+          <Link href={href("/")} prefetch={false} className={styles.mLink}>
             {t.home}
           </Link>
           {PRIMARY_NAV.map((group) => {
             const label = pick(group.label, locale);
             return (
               <div key={label}>
-                <Link href={href(group.href ?? "/")} className={styles.mLink}>
+                <Link href={href(group.href ?? "/")} prefetch={false} className={styles.mLink}>
                   {label}
                 </Link>
                 {group.children && (
                   <div className={styles.mSub}>
                     {group.children.map((leaf) => (
-                      <Link key={leaf.href} href={href(leaf.href)} className={styles.mSubLink}>
+                      <Link key={leaf.href} href={href(leaf.href)} prefetch={false} className={styles.mSubLink}>
                         {pick(leaf.label, locale)}
                       </Link>
                     ))}
