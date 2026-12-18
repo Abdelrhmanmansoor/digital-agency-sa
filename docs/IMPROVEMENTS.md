@@ -3,6 +3,43 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-19 — post-migration verification (no code change)
+
+The site now serves from Vercel (`server: Vercel`, `x-vercel-cache: HIT`). Verified
+after the move: /ar, /en, /fr, /services, /ai-media, /store, /blog, /contact,
+/solutions/legal, /salla-theme-coupons and /about all 200 with canonicals on
+www.solimanx.com; the configured redirects still fire (/lawyers, /scraping,
+/ar/blog/1); /clients/ivaraline is a clean 404; sitemap 1,734 URLs; robots intact;
+security headers present; image variants and /_next/image both 200; admin and
+dashboard login answer.
+
+Measured regression to fix next: mobile Lighthouse dropped from 99 (/ar) and 86
+(/ar/ai-media) on Cloudflare to 76 and 75 on Vercel, with total blocking time up
+from 110/520 ms to 1,110/1,200 ms. Server time is now 10 ms, so the cost is all
+client: the document's inline RSC payload is parsed and hydrated on the main
+thread, and a 172 KiB blog page chunk plus a 29 KiB legal chunk are prefetched on
+every page.
+
+## 2026-12-18 — the contact form stops lying
+
+The store can refuse a write (no Upstash, or the KV daily allowance spent) and the
+route still answered "Message received". redisSet now reports whether the write
+landed, messagesDB.create passes that through, and /api/contact answers 503 with a
+WhatsApp fallback when it did not.
+
+## 2026-12-17 — leads stop disappearing
+
+lib/db.ts returned early when UPSTASH_* was unset, so every form submission was
+accepted and then dropped with the request. The helpers fell back to a KV
+namespace, verified by posting a test lead and reading it back.
+
+## 2026-12-16 — the 500/503 outage
+
+Every request was re-rendering the page because the OpenNext config had no
+incremental cache, so the heavy pages exceeded the Worker CPU limit (Cloudflare
+error 1102). Fixed with a KV incremental cache and cache interception. Superseded
+by the move to Vercel.
+
 ## 2026-12-15 — client logo strip: the dark-plate logo
 
 `sq.svg` ships its own opaque dark plate. The row blends every logo with
