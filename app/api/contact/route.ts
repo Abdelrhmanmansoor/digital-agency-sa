@@ -32,7 +32,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
     }
 
-    const savedMessage = await messagesDB.create({ name, email, phone, subject, message });
+    const { message: savedMessage, stored } = await messagesDB.create({ name, email, phone, subject, message });
+
+    /* The store can be unavailable (no Upstash, and the KV allowance for the day
+       spent). Answering "received" then loses the lead silently, so say plainly
+       that it failed and give the visitor a way through. */
+    if (!stored) {
+      return NextResponse.json(
+        {
+          error: "We could not save your message. Please send it on WhatsApp instead.",
+          whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? null,
+        },
+        { status: 503 },
+      );
+    }
 
     return NextResponse.json({
       success: true,

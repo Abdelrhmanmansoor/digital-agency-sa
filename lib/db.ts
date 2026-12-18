@@ -43,19 +43,22 @@ async function redisGet<T>(key: string, defaultValue: T): Promise<T> {
   }
 }
 
-async function redisSet<T>(key: string, value: T): Promise<void> {
+/* Returns whether the write actually landed. Callers that must not lie to a
+   visitor (the contact and lead forms) check it; the rest ignore it. */
+async function redisSet<T>(key: string, value: T): Promise<boolean> {
   if (!REDIS_URL || !REDIS_TOKEN) {
     const kv = await kvBinding();
     if (!kv) {
       console.error("No store configured: refusing to pretend the write landed for", key);
-      return;
+      return false;
     }
     try {
       await kv.put(key, JSON.stringify(value));
+      return true;
     } catch (e) {
       console.error("KV SET error:", e);
+      return false;
     }
-    return;
   }
   try {
     await fetch(`${REDIS_URL}/pipeline`, {
@@ -67,8 +70,10 @@ async function redisSet<T>(key: string, value: T): Promise<void> {
       body: JSON.stringify([["SET", key, JSON.stringify(value)]]),
       cache: "no-store",
     });
+    return true;
   } catch (e) {
     console.error("Redis SET error:", e);
+    return false;
   }
 }
 
@@ -558,8 +563,8 @@ export const messagesDB = {
       status: "new",
       createdAt: new Date().toISOString(),
     };
-    await redisSet("messages", [newMessage, ...all]);
-    return newMessage;
+    const stored = await redisSet("messages", [newMessage, ...all]);
+    return { message: newMessage, stored };
   },
   update: async (id: string, status: Message["status"]) => {
     const all = await redisGet<Message[]>("messages", []);
