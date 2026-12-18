@@ -995,3 +995,24 @@
   color: #fff;
 }
 .chat .chatFoot { margin: 16px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+
+/* ── MOTION PASS ───────────────────────────────────────────────────────────
+   What the reference site does that this page did not: sections enter from a
+   direction instead of all rising straight up, and the hero photograph
+   travels slower than the page. Both are transform-only, cost no bytes, and
+   fall back to the static layout under prefers-reduced-motion (the global
+   rule already clears every reveal transform, and ScrollFx returns early, so
+   --hero-y stays at 0). */
+
+.site [data-reveal="start"] { transform: translate3d(-40px, 20px, 0) scale(0.99); }
+[dir="rtl"] .site [data-reveal="start"] { transform: translate3d(40px, 20px, 0) scale(0.99); }
+.site [data-reveal="end"] { transform: translate3d(40px, 20px, 0) scale(0.99); }
+[dir="rtl"] .site [data-reveal="end"] { transform: translate3d(-40px, 20px, 0) scale(0.99); }
+.site [data-reveal="start"].is-in, .site [data-reveal="end"].is-in { transform: none; }
+
+/* A little headroom (scale) so the photograph can drift without ever showing
+   an edge at the bottom of the banner. */
+.hero .banner { transform: translate3d(0, var(--hero-y, 0), 0) scale(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .hero .banner { transform: none; }
+}

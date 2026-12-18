@@ -388,7 +388,7 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
     <div className={styles.site}>
       {/* ═══ HERO — the banner is the background; its cream floor runs
           straight into the page, so there is no edge between them ═══ */}
-      <section className={styles.hero} data-own-spacing>
+      <section className={styles.hero} data-own-spacing data-parallax>
         <picture className={styles.banner}>
           <source
             media="(max-width: 760px)"
@@ -854,7 +854,7 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
             {/* The first exchange, drawn: the visitor sees exactly what happens
                 after they tap, which is the one thing a WhatsApp-first studio
                 can show that a form cannot. */}
-            <aside className={styles.chat} aria-label={t.chatLabel}>
+            <aside className={styles.chat} aria-label={t.chatLabel} data-reveal="end">
               <p className={styles.chatLabel}>
                 <span aria-hidden />
                 {t.chatLabel}

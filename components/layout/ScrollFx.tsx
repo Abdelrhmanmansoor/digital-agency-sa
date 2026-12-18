@@ -14,11 +14,16 @@ export default function ScrollFx() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let raf = 0;
+    /* The hero banner travels slower than the page: the only parallax on the
+       site, capped so the photograph can never show an edge, and skipped
+       entirely for reduced motion because this whole effect returns early. */
+    const hero = document.querySelector<HTMLElement>("[data-parallax]");
     const update = () => {
       raf = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
       bar.current?.style.setProperty("--p", String(p));
+      if (hero) hero.style.setProperty("--hero-y", `${Math.min(window.scrollY, 700) * 0.06}px`);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
