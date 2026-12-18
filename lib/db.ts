@@ -14,7 +14,7 @@ const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 const BLOB_ACCESS: "private" | "public" = process.env.BLOB_ACCESS === "public" ? "public" : "private";
 
-async function blobGet<T>(key: string, defaultValue: T): Promise<T> {
+async function blobGet<T>(key: string, defaultValue: T, failedValue = defaultValue): Promise<T> {
   try {
     const { list } = await import("@vercel/blob");
     const { blobs } = await list({ prefix: `kv/${key}.json`, limit: 20, token: BLOB_TOKEN });
@@ -31,11 +31,11 @@ async function blobGet<T>(key: string, defaultValue: T): Promise<T> {
       cache: "no-store",
       headers: BLOB_ACCESS === "private" ? { authorization: `Bearer ${BLOB_TOKEN}` } : undefined,
     });
-    if (!res.ok) return defaultValue;
+    if (!res.ok) return failedValue;
     return (await res.json()) as T;
   } catch (e) {
     console.error("Blob GET error:", e);
-    return defaultValue;
+    return failedValue;
   }
 }
 
@@ -67,16 +67,16 @@ async function kvBinding(): Promise<KVLike | undefined> {
   }
 }
 
-async function redisGet<T>(key: string, defaultValue: T): Promise<T> {
+async function redisGet<T>(key: string, defaultValue: T, failedValue = defaultValue): Promise<T> {
   if (!REDIS_URL || !REDIS_TOKEN) {
-    if (BLOB_TOKEN) return blobGet<T>(key, defaultValue);
+    if (BLOB_TOKEN) return blobGet<T>(key, defaultValue, failedValue);
     const kv = await kvBinding();
-    if (!kv) return defaultValue;
+    if (!kv) return failedValue;
     try {
       const raw = await kv.get(key);
       return raw ? (JSON.parse(raw) as T) : defaultValue;
     } catch {
-      return defaultValue;
+      return failedValue;
     }
   }
   try {
@@ -84,11 +84,13 @@ async function redisGet<T>(key: string, defaultValue: T): Promise<T> {
       headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
       cache: "no-store",
     });
+    if (!res.ok) return failedValue;
     const data = await res.json();
+    if (data.error) return failedValue;
     if (!data.result) return defaultValue;
     return JSON.parse(data.result) as T;
   } catch {
-    return defaultValue;
+    return failedValue;
   }
 }
 
@@ -605,6 +607,7 @@ export const projectsDB = {
 
 export const messagesDB = {
   getAll: () => redisGet<Message[]>("messages", []),
+  readInbox: () => redisGet<unknown>("messages", [], null),
   create: async (message: Omit<Message, "id" | "createdAt" | "status">) => {
     const all = await redisGet<Message[]>("messages", []);
     const newMessage: Message = {

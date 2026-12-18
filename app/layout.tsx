@@ -63,6 +63,8 @@ export const metadata: Metadata = {
    every WhatsApp click report into whichever is present. */
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+// Do not initialize marketing analytics on private operator or client pages.
+const PRIVATE_ANALYTICS_GUARD = `if (/^\\/(?:admin|invoice|clients)(?:\\/|$)|^\\/(?:ar|en|fr)\\/dashboard(?:\\/|$)/.test(location.pathname)) return;`;
 
 export const viewport: Viewport = {
   themeColor: "#0B0C0E",
@@ -88,15 +90,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         {GA_ID && (
           <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
             <Script id="ga4" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}');document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)gtag('event','whatsapp_click',{link_url:a.href,page_path:location.pathname});},true);`}
+              {`(function(){${PRIVATE_ANALYTICS_GUARD}window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;var loader=document.createElement('script');loader.async=true;loader.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent('${GA_ID}');document.head.appendChild(loader);gtag('js',new Date());gtag('config','${GA_ID}');document.addEventListener('click',function(e){${PRIVATE_ANALYTICS_GUARD}var a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)gtag('event','whatsapp_click',{link_url:a.href,page_path:location.pathname});},true);})();`}
             </Script>
           </>
         )}
         {PIXEL_ID && (
           <Script id="meta-pixel" strategy="afterInteractive">
-            {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${PIXEL_ID}');fbq('track','PageView');document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)fbq('track','Contact');},true);`}
+            {`(function(){${PRIVATE_ANALYTICS_GUARD}!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${PIXEL_ID}');fbq('track','PageView');document.addEventListener('click',function(e){${PRIVATE_ANALYTICS_GUARD}var a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)fbq('track','Contact');},true);})();`}
           </Script>
         )}
       </body>

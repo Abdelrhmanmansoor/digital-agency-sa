@@ -85,7 +85,7 @@ export default function InvoicesPage() {
       <div className="admin-main" style={{ background: "#0A0A0A", padding: "40px 48px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>
 
         {/* Header */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "32px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "24px" }}>
           <div>
             <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>
               الفواتير
@@ -134,7 +134,7 @@ export default function InvoicesPage() {
         />
 
         {/* Filter tabs */}
-        <div style={{ display: "flex", gap: "8px", marginBottom: "24px" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "24px" }}>
           {["all", "draft", "sent", "paid", "cancelled"].map((s) => (
             <button
               key={s}
@@ -144,7 +144,8 @@ export default function InvoicesPage() {
                 border: `1px solid ${filter === s ? "rgba(240,177,0,0.4)" : "rgba(255,255,255,0.08)"}`,
                 color: filter === s ? "#F0B100" : "rgba(255,255,255,0.5)",
                 borderRadius: "8px",
-                padding: "8px 16px",
+                padding: "8px 12px",
+                minHeight: "44px",
                 fontSize: "13px",
                 cursor: "pointer",
                 fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
@@ -165,8 +166,8 @@ export default function InvoicesPage() {
             لا توجد فواتير
           </div>
         ) : (
-          <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "14px", overflow: "hidden" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "14px", overflowX: "auto" }}>
+            <table style={{ width: "100%", minWidth: "720px", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
                   {["رقم الفاتورة", "العميل", "الإجمالي", "تاريخ الإصدار", "الحالة", "الرابط الخاص", "إجراءات"].map((h) => (

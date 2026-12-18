@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createToken, validateAdmin } from "@/lib/auth";
+import { isSameOriginMutation } from "@/lib/browser-origin";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
+  if (!isSameOriginMutation(req)) return NextResponse.json({ error: "Request refused" }, { status: 403 });
   // Rate limit: 5 admin login attempts per IP per 15 minutes
   const ip = getClientIp(req);
   const rl = await rateLimit(`admin-login:${ip}`, 5, 900);
@@ -16,7 +18,7 @@ export async function POST(req: NextRequest) {
   try {
     const { email, password } = await req.json();
 
-    if (!email || !password) {
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
       return NextResponse.json({ error: "Email and password required" }, { status: 400 });
     }
 
@@ -47,7 +49,8 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  if (!isSameOriginMutation(req)) return NextResponse.json({ error: "Request refused" }, { status: 403 });
   const response = NextResponse.json({ success: true });
   response.cookies.delete("admin-token");
   return response;

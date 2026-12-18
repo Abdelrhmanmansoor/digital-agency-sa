@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { href: "/admin/clients", icon: "👤", label: "العملاء" },
   { href: "/admin/invoices", icon: "🧾", label: "الفواتير" },
   { href: "/admin/contracts", icon: "📋", label: "العقود" },
+  { href: "/admin/operations", icon: "▦", label: "مركز العمليات" },
   { href: "/admin/settings", icon: "⚙️", label: "الإعدادات" },
 ];
 
@@ -21,6 +22,7 @@ interface AdminSidebarProps {
 
 export default function AdminSidebar({ active: _active }: AdminSidebarProps = {}) {
   const pathname = usePathname();
+  const [showMobileNav, setShowMobileNav] = useState(false);
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -29,7 +31,7 @@ export default function AdminSidebar({ active: _active }: AdminSidebarProps = {}
   };
 
   return (
-    <aside className="admin-sidebar is-open" style={{ display: "flex", flexDirection: "column" }}>
+    <aside data-mobile-open={showMobileNav} className="admin-sidebar is-open admin-sidebar--legacy" style={{ display: "flex", flexDirection: "column" }}>
       {/* Logo */}
       <div
         style={{
@@ -64,8 +66,12 @@ export default function AdminSidebar({ active: _active }: AdminSidebarProps = {}
         </div>
       </div>
 
+      <div className="legacy-mobile-actions">
+        <Link href="/admin/operations">مركز العمليات</Link>
+        <button type="button" onClick={() => setShowMobileNav(v => !v)} aria-expanded={showMobileNav} aria-controls="legacy-admin-nav">{showMobileNav ? 'إغلاق القائمة' : 'القائمة'}</button>
+      </div>
       {/* Nav */}
-      <nav style={{ flex: 1, padding: "16px 12px", overflow: "auto" }}>
+      <nav id="legacy-admin-nav" style={{ flex: 1, padding: "16px 12px", overflow: "auto" }}>
         {NAV_ITEMS.map((item) => {
           const isActive = pathname === item.href;
           return (
@@ -114,7 +120,7 @@ export default function AdminSidebar({ active: _active }: AdminSidebarProps = {}
       </nav>
 
       {/* Logout */}
-      <div style={{ padding: "16px 12px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+      <div className="legacy-admin-logout" style={{ padding: "16px 12px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <button
           onClick={handleLogout}
           style={{
