@@ -203,10 +203,6 @@ export default function AdminLoginPage() {
               <span>{loading ? "جاري الدخول..." : "دخول"}</span>
             </button>
           </form>
-
-          <div style={{ marginTop: "24px", textAlign: "center", color: "#8C8C7A", fontSize: "12px", fontFamily: "Space Mono, monospace" }}>
-            Default: admin@digitalagency.sa / Admin@2025!
-          </div>
         </div>
       </div>
     </div>
