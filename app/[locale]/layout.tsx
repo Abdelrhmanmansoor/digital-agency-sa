@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import MaintenanceScreen from "@/components/maintenance/MaintenanceScreen";
+import { readSiteSettings } from "@/lib/site-settings";
+import { getWhatsAppLink } from "@/lib/utils";
 
 /* `template: "%s"` is deliberate: it cancels the root layout's
    "%s | Solimanx" so each page owns its full title. The fallback title and
@@ -55,6 +58,15 @@ export default async function LocaleLayout({
      rendering HTML that never changed. Declaring the locale from the route
      segment is what lets the pages be prerendered. */
   setRequestLocale(locale);
+
+  /* مفتاح الإغلاق: يُقرأ عبر كاش موسوم، فلا تصير الصفحات ديناميكية، ويظهر
+     التغيير فورًا عند الحفظ. الإدارة و/api والفاتورة الخاصة خارج هذه الشجرة،
+     فتبقى متاحة وهو مغلق. */
+  const settings = await readSiteSettings();
+  if (settings.maintenance.enabled) {
+    const message = locale === "ar" ? settings.maintenance.messageAr : settings.maintenance.messageEn;
+    return <MaintenanceScreen locale={locale} message={message} whatsapp={getWhatsAppLink()} />;
+  }
 
   const messages = await getMessages();
   const dir = locale === "ar" ? "rtl" : "ltr";
