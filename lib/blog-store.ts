@@ -1,3 +1,4 @@
+import { cache as reactCache } from "react";
 import { unstable_cache } from "next/cache";
 import { ARTICLES } from "@/lib/articles";
 import type { Article } from "@/lib/blog/types";
@@ -86,6 +87,22 @@ export async function readPublishedPost(id: string): Promise<StoredPost | null> 
   const post = await readPost(id);
   return post && post.published !== false ? post : null;
 }
+
+/** مقال واحد بقراءة مفتاحه وقت الطلب: تعديله يظهر في الطلب التالي. */
+async function loadOnePublishedPost(id: string): Promise<StoredPost | null> {
+  const base = STATIC_BY_ID.get(id);
+  const stored = base ? await getRecord<StoredPost>(BLOG_COLLECTION, id, 1) : await getRecord<StoredPost>(BLOG_COLLECTION, id);
+  const record: StoredPost | null = base
+    ? ({ ...(base as Article), ...(stored ?? {}), id, published: stored?.published ?? true } as StoredPost)
+    : stored
+      ? ({ ...stored, id, published: stored.published ?? true } as StoredPost)
+      : null;
+  if (!record || record.published === false) return null;
+  return record;
+}
+
+/* طلب واحد = قراءة واحدة. */
+export const readPublishedPostFresh = reactCache(loadOnePublishedPost);
 
 const EDITABLE = ["titleAr", "titleEn", "excerptAr", "excerptEn", "contentAr", "contentEn", "keywordsAr", "keywordsEn", "published"] as const;
 

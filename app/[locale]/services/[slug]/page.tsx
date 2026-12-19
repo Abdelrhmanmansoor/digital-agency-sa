@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import SiteShell from "@/components/layout/SiteShell";
 import { PageShell, PageHero, Section, SectionHead, ui } from "@/components/layout/PageShell";
 import { CATALOG, CATALOG_CATEGORIES } from "@/lib/services-catalog";
-import { readPublishedService, readServices } from "@/lib/services-store";
+import { readPublishedServiceFresh, readServices } from "@/lib/services-store";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 import { getWhatsAppLink } from "@/lib/utils";
 
@@ -12,9 +12,10 @@ interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-/* صفحة الخدمة من المخزن: لكل طلب، وإلا بقي نص الخدمة القديم بعد الحفظ. */
-/* صفحة الخدمة من المخزن: كاش حافة يُبطل عند الحفظ. */
-export const revalidate = 300;
+/* صفحة الخدمة تقرأ خدمتها بمفتاحها وقت الطلب: لا قائمة ولا كاش بيانات أمامها،
+   فالحفظ يظهر في الطلب التالي لصفحته. الفهرس يبقى على كاشه القصير. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateStaticParams() {
   return CATALOG.flatMap((s) => ["ar", "en", "fr"].map((locale) => ({ locale, slug: s.slug })));
@@ -71,7 +72,7 @@ const copy = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const s = await readPublishedService(slug);
+  const s = await readPublishedServiceFresh(slug);
   if (!s) return { title: "Not found", robots: { index: false, follow: false } };
   const ar = locale === "ar";
   const name = ar ? s.ar : s.en;

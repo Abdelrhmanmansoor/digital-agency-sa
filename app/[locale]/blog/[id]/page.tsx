@@ -5,13 +5,13 @@ import { getWhatsAppLink } from "@/lib/utils";
 import styles from "./Article.module.css";
 import { notFound } from "next/navigation";
 import { ARTICLES, clusterOf } from "@/lib/articles";
-import { readPosts, readPublishedPost } from "@/lib/blog-store";
+import { readPosts, readPublishedPostFresh } from "@/lib/blog-store";
 import { SITE_URL, LOCALES, hreflangMap, OG_IMAGE } from "@/lib/site";
 import { PageShell, PageHero, Section } from "@/components/layout/PageShell";
 
-/* مقال المدونة من المخزن: لكل طلب. */
-/* المقال من المخزن: كاش حافة يُبطل عند الحفظ. */
-export const revalidate = 300;
+/* المقال يقرأ سجله بمفتاحه وقت الطلب: تعديله يظهر في الطلب التالي. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => ARTICLES.map((a) => ({ locale, id: a.id })));
@@ -23,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; id: string }>;
 }): Promise<Metadata> {
   const { locale, id } = await params;
-  const article = await readPublishedPost(id);
+  const article = await readPublishedPostFresh(id);
   if (!article) return { title: "Article Not Found", robots: { index: false, follow: false } };
 
   const isAr = locale === "ar";
@@ -58,7 +58,7 @@ export default async function BlogArticlePage({
 }) {
   const { locale, id } = await params;
   const isRTL = locale === "ar";
-  const article = await readPublishedPost(id);
+  const article = await readPublishedPostFresh(id);
 
   if (!article) notFound();
 

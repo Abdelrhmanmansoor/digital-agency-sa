@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { CATALOG, type CatalogService, type ServiceCat } from "@/lib/services-catalog";
+import { cache as reactCache } from "react";
 import { createRecord, getRecord, listRecords, removeRecord, updateRecord } from "@/lib/record-store";
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -106,6 +107,32 @@ export async function readPublishedService(slug: string): Promise<StoredService 
   const service = await readService(slug);
   return service && service.published !== false ? service : null;
 }
+
+/** خدمة واحدة بقراءة مفتاحها وقت الطلب — بلا قائمة وبلا كاش طويل:
+    تعديل الخدمة يظهر في الطلب التالي لصفحتها، لا بعد دقائق.
+    قراءة واحدة تكفي حين يكون للخدمة أصل في الكود (نسخة الكود بديل صالح)،
+    والمحاولات المتعددة تبقى للحالة التي لا بديل فيها. */
+async function loadOnePublishedService(slug: string): Promise<StoredService | null> {
+  const base = STATIC_BY_SLUG.get(slug);
+  const stored = base ? await getRecord<StoredService>(SERVICES_COLLECTION, slug, 1) : await getRecord<StoredService>(SERVICES_COLLECTION, slug);
+  const record: StoredService | null = base
+    ? {
+        ...base,
+        ...(stored ?? {}),
+        id: slug,
+        slug,
+        published: stored?.published ?? true,
+        order: stored?.order ?? STATIC_ORDER.get(slug) ?? 0,
+      }
+    : stored
+      ? { ...stored, id: slug, slug, published: stored.published ?? true, order: stored.order ?? 0 }
+      : null;
+  if (!record || record.published === false) return null;
+  return record;
+}
+
+/* طلب واحد = قراءة واحدة: الترويسة والصفحة تشتركان في النتيجة. */
+export const readPublishedServiceFresh = reactCache(loadOnePublishedService);
 
 export type ServiceSaveInput = Partial<StoredService> & { slug: string };
 
