@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { readSiteSettingsFresh, saveMaintenance } from "@/lib/site-settings";
+import { CLOSE_GUARD_ACTIVE, CLOSE_GUARD_NOTE_AR, readSiteSettingsFresh, saveMaintenance } from "@/lib/site-settings";
 
 export async function GET() {
   const session = await getSession();
@@ -33,6 +33,12 @@ export async function PUT(req: NextRequest) {
     }
   }
   if (Object.keys(patch).length === 0) return NextResponse.json({ error: "لا يوجد ما يُحفظ" }, { status: 400 });
+
+  /* حارس مؤقت: لا نقبل إغلاقًا قد لا نقدر نتراجع عنه. الفتح مسموح دائمًا،
+     لأنه الاتجاه الذي ينقذ الموقع. */
+  if (patch.enabled === true && CLOSE_GUARD_ACTIVE) {
+    return NextResponse.json({ error: CLOSE_GUARD_NOTE_AR, guard: "close" }, { status: 409 });
+  }
 
   try {
     const settings = await saveMaintenance(patch);

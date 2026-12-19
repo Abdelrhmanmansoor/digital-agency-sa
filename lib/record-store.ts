@@ -318,7 +318,14 @@ async function acquireLock(store: RecordBackend, collection: string, id: string)
   return null;
 }
 
-async function releaseLock(store: RecordBackend, collection: string, id: string, token: string) {
+/* القفل يحمي من كتابتين متزامنتين، لكن تعذّر أخذه (قفل قديم على مخزن موزّع)
+   لا يجوز أن يمنع حفظًا مشروعًا. نكمل بلا قفل، ونسجّل الحالة بدل إخفائها. */
+function lockUnavailable(collection: string, id: string) {
+  console.warn("record-store lock unavailable, writing without it:", collection, id);
+}
+
+async function releaseLock(store: RecordBackend, collection: string, id: string, token: string | null) {
+  if (!token) return;
   try {
     const raw = await store.read(collection, lockId(id));
     if (raw && (JSON.parse(raw) as { token?: string }).token === token) {
@@ -370,21 +377,30 @@ export async function getRecord<T extends { id: string }>(collection: string, id
   }
 }
 
+/* نجاح الكتابة هو ردّ المخزن نفسه. القراءة بعدها فحص اتساق، لا حكم:
+   مخزن موزّع قد يعيد النسخة السابقة للحظة، وليس من حقّ ذلك أن يحوّل حفظة
+   نجحت إلى رسالة فشل أمام المستخدم — وهو ما جعل مفتاح الإغلاق يقول «فشل»
+   ثم يُغلق الموقع بعد دقائق. */
 async function durableWrite<T extends { id: string }>(store: RecordBackend, collection: string, record: T): Promise<WriteResult<T>> {
-  await store.write(collection, record.id, JSON.stringify(record));
-  /* لا نقول «تم» قبل أن نقرأ ما كتبناه. والقراءة قد تتأخر لحظة على مخزن
-     موزّع، فنعيدها ثلاث مرات قبل أن نحكم بالفشل: كتابة نجحت ثم رددناها
-     «فشلت» أسوأ من انتظار مئتي مللي ثانية. */
-  const expected = (record as unknown as StoredRecord)._version;
-  let readBack: T | null = null;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    readBack = parseRecord<T>(await store.read(collection, record.id));
-    if (readBack && readBack.id === record.id && (readBack as unknown as StoredRecord)._version === expected) {
-      return { ok: true, record: readBack };
-    }
-    await sleep(80 + attempt * 120);
+  try {
+    await store.write(collection, record.id, JSON.stringify(record));
+  } catch (error) {
+    console.error("record-store write failed:", collection, record.id, error);
+    return { ok: false, reason: "not-durable" };
   }
-  return { ok: false, reason: "not-durable" };
+
+  /* فحص اتساق في الخلفية: لا يغيّر النتيجة، ويسجّل فقط إن تأخّرت الرؤية. */
+  void (async () => {
+    const expected = (record as unknown as StoredRecord)._version;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const readBack = parseRecord<T>(await store.read(collection, record.id).catch(() => null));
+      if (readBack && readBack.id === record.id && (readBack as unknown as StoredRecord)._version === expected) return;
+      await sleep(250 * (attempt + 1));
+    }
+    console.warn("record-store read-back lag:", collection, record.id);
+  })();
+
+  return { ok: true, record };
 }
 
 /** قفل على مفتاح واحد يسمح بتسلسل قرار يخص المجموعة كلها، مثل إسناد رقم. */
@@ -413,7 +429,7 @@ async function createOnce<T extends { id: string }>(collection: string, record: 
   const store = backend();
   if (!store) return { ok: false, reason: "no-store" };
   const token = await acquireLock(store, collection, record.id);
-  if (!token) return { ok: false, reason: "busy" };
+  if (!token) lockUnavailable(collection, record.id);
   try {
     const existing = await store.read(collection, record.id);
     if (existing) {
@@ -451,7 +467,7 @@ async function updateOnce<T extends { id: string }>(
   const store = backend();
   if (!store) return { ok: false, reason: "no-store" };
   const token = await acquireLock(store, collection, id);
-  if (!token) return { ok: false, reason: "busy" };
+  if (!token) lockUnavailable(collection, id);
   try {
     const current = parseRecord<T>(await store.read(collection, id));
     if (!current) return { ok: false, reason: "missing" };
@@ -476,17 +492,28 @@ export async function removeRecord(collection: string, id: string, expectedVersi
   const store = backend();
   if (!store) return { ok: false, reason: "no-store" };
   const token = await acquireLock(store, collection, id);
-  if (!token) return { ok: false, reason: "busy" };
+  if (!token) lockUnavailable(collection, id);
   try {
     const current = parseRecord<StoredRecord>(await store.read(collection, id));
     if (!current) return { ok: false, reason: "missing" };
     if (typeof expectedVersion === "number" && (current._version ?? 0) !== expectedVersion) {
       return { ok: false, reason: "conflict", current };
     }
-    await store.remove(collection, id);
-    /* التحقق من الحذف بالقراءة: نجاح الحذف لا يعني أن السجل ذهب. */
-    const after = await store.read(collection, id);
-    if (after) return { ok: false, reason: "not-durable" };
+    try {
+      await store.remove(collection, id);
+    } catch (error) {
+      console.error("record-store delete failed:", collection, id, error);
+      return { ok: false, reason: "not-durable" };
+    }
+    /* الحذف نجح عند المخزن. القراءة بعده فحص اتساق لا حكم. */
+    void (async () => {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        const after = await store.read(collection, id).catch(() => null);
+        if (!after) return;
+        await sleep(250 * (attempt + 1));
+      }
+      console.warn("record-store delete read-back lag:", collection, id);
+    })();
     return { ok: true, record: null };
   } finally {
     await releaseLock(store, collection, id, token);

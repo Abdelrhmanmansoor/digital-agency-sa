@@ -33,6 +33,16 @@ export const DEFAULT_MAINTENANCE: MaintenanceSettings = {
   messageEn: "The site is down for a quick maintenance window and will be back shortly. Message us on WhatsApp if you need anything.",
 };
 
+/* ── حارس مؤقت على الإغلاق ────────────────────────────────────────────────
+   الإغلاق هو القرار الذي لا رجعة فيه إن فشل حفظه، ومسار الكتابة لم يثبت بعد
+   على الإنتاج. لذلك: الفتح متاح دائمًا، والإغلاق موقوف حتى يُثبت الحفظ بعشر
+   تبديلات متتالية على الإنتاج، ثم يُرفع الحارس في دفعة واحدة.
+   MAINTENANCE_ALLOW_CLOSE=1 يُستخدم في اختبارات المخزن المحلية فقط. */
+export const CLOSE_GUARD_ACTIVE = process.env.MAINTENANCE_ALLOW_CLOSE !== "1";
+
+export const CLOSE_GUARD_NOTE_AR =
+  "مفتاح الإغلاق قيد التجهيز: بنكمّله ويصير متاح قريبًا. الفتح يبقى شغّال دائمًا.";
+
 async function loadSettings(): Promise<SiteSettings> {
   try {
     const record = await getRecord<SiteSettings>(SETTINGS_COLLECTION, SETTINGS_ID);

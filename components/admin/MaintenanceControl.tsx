@@ -21,13 +21,43 @@ const field: React.CSSProperties = {
 
 const label: React.CSSProperties = { display: "grid", gap: 6, fontSize: 12.5, fontWeight: 700, color: "var(--muted)" };
 
-export default function MaintenanceControl({ initial }: { initial: MaintenanceSettings }) {
+export default function MaintenanceControl({
+  initial,
+  closeGuard,
+}: {
+  initial: MaintenanceSettings;
+  closeGuard?: { active: boolean; noteAr: string };
+}) {
   const router = useRouter();
   const [enabled, setEnabled] = useState(initial.enabled);
   const [messageAr, setMessageAr] = useState(initial.messageAr);
   const [messageEn, setMessageEn] = useState(initial.messageEn);
   const [busy, setBusy] = useState<"save" | "toggle" | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  /* الفتح متاح دائمًا؛ الإغلاق موقوف حتى يثبت الحفظ على الإنتاج. */
+  const closeBlocked = Boolean(closeGuard?.active) && !enabled;
+
+  /* بعد كل حفظ: نعرض الحالة التي كتبها الخادم (هي ما سيقرأه الزائر)، ثم
+     نعيد القراءة بعد لحظة ونصحّح إن اختلفت — حتى لا تبقى الشاشة تقول
+     «مغلق» والموقع مفتوحًا أو العكس. */
+  const reconcile = (written: MaintenanceSettings) => {
+    window.setTimeout(async () => {
+      try {
+        const res = await fetch("/api/admin/settings", { cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        const fresh = data?.settings?.maintenance as MaintenanceSettings | undefined;
+        if (!fresh) return;
+        if (fresh.enabled !== written.enabled) {
+          setEnabled(fresh.enabled);
+          setMessage({ kind: "error", text: fresh.enabled ? "المخزن يقول إن الموقع مغلق الآن." : "المخزن يقول إن الموقع مفتوح الآن." });
+        }
+        setMessageAr(fresh.messageAr);
+        setMessageEn(fresh.messageEn);
+      } catch {
+        /* لا شيء: الحالة المعروضة هي ما كُتب، وإعادة القراءة تحسين لا شرط. */
+      }
+    }, 1500);
+  };
 
   const send = async (body: Record<string, unknown>) => {
     const res = await fetch("/api/admin/settings", {
@@ -37,7 +67,12 @@ export default function MaintenanceControl({ initial }: { initial: MaintenanceSe
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "ما قدرنا نحفظ. جرّب مرة ثانية.");
-    return data.settings as { maintenance: MaintenanceSettings };
+    const written = data.settings.maintenance as MaintenanceSettings;
+    setEnabled(written.enabled);
+    setMessageAr(written.messageAr);
+    setMessageEn(written.messageEn);
+    reconcile(written);
+    return { maintenance: written };
   };
 
   const saveMessages = async () => {
@@ -104,21 +139,26 @@ export default function MaintenanceControl({ initial }: { initial: MaintenanceSe
         <button
           type="button"
           onClick={toggle}
-          disabled={busy !== null}
+          disabled={busy !== null || closeBlocked}
           style={{
             minHeight: 50,
             borderRadius: 10,
             border: `1px solid ${enabled ? "#9fc7ae" : "#e3c3b9"}`,
-            background: enabled ? "#e8f3ea" : "#fdf2ef",
-            color: enabled ? "#1f5b3a" : "#8a2f1d",
+            background: enabled ? "#e8f3ea" : closeBlocked ? "var(--card)" : "#fdf2ef",
+            color: enabled ? "#1f5b3a" : closeBlocked ? "var(--muted)" : "#8a2f1d",
             fontFamily: "inherit",
             fontSize: 15,
             fontWeight: 700,
-            cursor: busy ? "default" : "pointer",
+            cursor: busy || closeBlocked ? "default" : "pointer",
           }}
         >
-          {busy === "toggle" ? "جارٍ التنفيذ…" : enabled ? "فتح الموقع الآن" : "إغلاق الموقع"}
+          {busy === "toggle" ? "جارٍ التنفيذ…" : enabled ? "فتح الموقع الآن" : closeBlocked ? "إغلاق الموقع (قريبًا)" : "إغلاق الموقع"}
         </button>
+        {closeBlocked && (
+          <p style={{ margin: 0, fontSize: 13, color: "var(--muted)", lineHeight: 1.7 }}>
+            {closeGuard?.noteAr}
+          </p>
+        )}
       </section>
 
       <section className={styles.panel} style={{ gap: 12 }}>
