@@ -23,10 +23,18 @@ const seo = {
   },
 } as const;
 
+/* French reads the English page body; the metadata is French so the tab and the
+   search result are, and it says only what the page is: a way to ask for a quote. */
+const frMeta = {
+  title: "Contact | Devis pour une boutique Salla ou Zid | Solimanx",
+  description:
+    "Décrivez votre boutique et votre besoin : nous répondons avec un devis écrit, un délai et le détail de ce qui est inclus.",
+} as const;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const lang = locale === "ar" ? "ar" : "en";
-  const d = seo[lang];
+  const d = locale === "fr" ? frMeta : seo[lang];
   return {
     title: d.title,
     description: d.description,

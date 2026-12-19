@@ -63,9 +63,17 @@ const en: Copy = {
   formTitle: "Get a quote for your store",
 };
 
+/* French reads the English guide; the metadata is French and promises exactly
+   what the page holds: the factors behind the price, not a price list. */
+const frMeta = {
+  title: "Coût d'une boutique Salla ou Zid : guide des tarifs | Solimanx",
+  description:
+    "Ce qui fait varier le prix d'une boutique Salla ou Zid : sections, produits, thème, langues et intégrations, avec les fourchettes pratiquées.",
+} as const;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const d = locale === "ar" ? ar : en;
+  const d = locale === "fr" ? frMeta : locale === "ar" ? ar : en;
   return {
     title: d.title,
     description: d.description,
