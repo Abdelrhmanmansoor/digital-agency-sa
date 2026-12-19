@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { contractsDB } from "@/lib/db";
+import { DocumentNumberError, contractsDB } from "@/lib/db";
 
 export async function GET() {
   const session = await getSession();
@@ -17,6 +17,10 @@ export async function POST(req: NextRequest) {
     const contract = await contractsDB.create(body);
     return NextResponse.json(contract, { status: 201 });
   } catch (e) {
+    /* تعذّر إسناد رقم: رسالة واضحة ورمز يسمح بإعادة المحاولة، لا 400 غامض. */
+    if (e instanceof DocumentNumberError) {
+      return NextResponse.json({ error: "ما قدرنا نعطي رقمًا جديدًا. جرّب مرة ثانية." }, { status: 503 });
+    }
     return NextResponse.json({ error: "Invalid data", detail: String(e) }, { status: 400 });
   }
 }

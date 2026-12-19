@@ -1,5 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { nextInvoiceNumber } from "@/lib/invoice-view";
+import { seriesNumber } from "@/lib/invoice-view";
 import { createRecord, ensureMigrated, getRecord, listRecords, removeRecord, updateRecord, withRecordLock } from "@/lib/record-store";
 
 /* Upstash Redis REST API — no packages needed, works on Vercel serverless.
@@ -574,6 +574,58 @@ async function writeGuard(collection: string, legacyKey: string): Promise<void> 
   await ensureMigrated(collection, () => redisGet<{ id: string }[]>(legacyKey, []));
 }
 
+/* ── عدّاد المستندات ────────────────────────────────────────────────────────
+   الرقم لا يُشتق من قائمة المستندات الموجودة: حذف فاتورة كان يُعيد رقمها إلى
+   فاتورة عميل آخر. العدّاد سجل واحد لا ينقص أبدًا، يُبذر مرة واحدة بأعلى رقم
+   صدر فعلًا، ثم يزيد واحدًا مع كل مستند. */
+const COUNTERS = "counters";
+
+export class DocumentNumberError extends Error {
+  constructor(message = "document-number-unavailable") {
+    super(message);
+    this.name = "DocumentNumberError";
+  }
+}
+
+async function nextDocumentNumber(
+  name: string,
+  seed: () => Promise<number>,
+  format: (value: number) => string,
+): Promise<string> {
+  return await withRecordLock(COUNTERS, name, async () => {
+    const counter = await getRecord<{ id: string; value: number }>(COUNTERS, name);
+    const base = typeof counter?.value === "number" ? counter.value : await seed();
+    const value = base + 1;
+    const result = await updateRecord<{ id: string; value: number }>(
+      COUNTERS,
+      name,
+      () => ({ id: name, value }),
+      undefined,
+      { id: name, value: base },
+    );
+    if (!result.ok) throw new DocumentNumberError(`counter ${name}: ${result.reason}`);
+    return format(value);
+  });
+}
+
+/* إنشاء مستند مرقّم: يحاول بالأرقام التالية عند التعارض بدل أن يفشل برسالة
+   غامضة. ثلاث محاولات ثم خطأ صريح. */
+async function createNumbered<T extends { id: string }>(
+  make: (number: string) => T,
+  create: (record: T) => Promise<{ ok: true; record: T } | { ok: false; reason: string }>,
+  nextNumberFor: () => Promise<string>,
+): Promise<T> {
+  let lastReason = "unknown";
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const record = make(await nextNumberFor());
+    const result = await create(record);
+    if (result.ok) return result.record;
+    lastReason = result.reason;
+    if (result.reason !== "conflict") break;
+  }
+  throw new DocumentNumberError(`numbered create failed: ${lastReason}`);
+}
+
 function nextNumber(prefix: string, existing: string[]): string {
   let highest = 0;
   const pattern = new RegExp(`^${prefix}-\\d{4}-(\\d+)$`);
@@ -881,20 +933,30 @@ export const invoicesDB = {
   },
   create: async (data: Omit<Invoice, "id" | "number" | "createdAt" | "updatedAt">) => {
     await writeGuard("invoices", "invoices");
-    /* إسناد الرقم داخل قفل واحد: فاتورتان في اللحظة نفسها لا تأخذان رقمًا واحدًا. */
-    return await withRecordLock("invoices", "__number__", async () => {
-      const all = await listCollection<Invoice>("invoices", "invoices", []);
-      const newInvoice: Invoice = {
+    return await createNumbered<Invoice>(
+      (number) => ({
         ...data,
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        number: nextInvoiceNumber(all),
+        number,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-      };
-      const result = await createRecord<Invoice>("invoices", newInvoice);
-      if (!result.ok) throw new Error(`invoice create failed: ${result.reason}`);
-      return result.record;
-    });
+      }),
+      (record) => createRecord<Invoice>("invoices", record),
+      () =>
+        nextDocumentNumber(
+          "invoice",
+          async () => {
+            const all = await listCollection<Invoice>("invoices", "invoices", []);
+            let highest = 0;
+            for (const invoice of all) {
+              const match = /^S(\d{5,})$/.exec((invoice.number ?? "").trim());
+              if (match) highest = Math.max(highest, Number(match[1]));
+            }
+            return highest;
+          },
+          (value) => seriesNumber(value),
+        ),
+    );
   },
   /* الكتابة تُرفض إن كانت الفاتورة تغيّرت منذ قرأها المستخدم، بدل أن تكتب فوقها. */
   update: async (id: string, updates: Partial<Invoice>, expectedVersion?: number, base?: Invoice) => {
@@ -1024,17 +1086,30 @@ export const storeOrdersDB = {
   getById: async (id: string) => await readRecordById<StoreOrder>("store_orders", id),
   create: async (data: Omit<StoreOrder, "id" | "number" | "createdAt" | "updatedAt">) => {
     await writeGuard("store_orders", "store_orders");
-    const all = await listCollection<StoreOrder>("store_orders", "store_orders", []);
-    const newOrder: StoreOrder = {
-      ...data,
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      number: nextNumber("ORD", all.map((order) => order.number)),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    const result = await createRecord<StoreOrder>("store_orders", newOrder);
-    if (!result.ok) throw new Error(`order create failed: ${result.reason}`);
-    return result.record;
+    return await createNumbered<StoreOrder>(
+      (number) => ({
+        ...data,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        number,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }),
+      (record) => createRecord<StoreOrder>("store_orders", record),
+      () =>
+        nextDocumentNumber(
+          "order",
+          async () => {
+            const all = await listCollection<StoreOrder>("store_orders", "store_orders", []);
+            let highest = 0;
+            for (const order of all) {
+              const match = /^ORD-\d{4}-(\d+)$/.exec((order.number ?? "").trim());
+              if (match) highest = Math.max(highest, Number(match[1]));
+            }
+            return highest;
+          },
+          (value) => `ORD-${new Date().getFullYear()}-${String(value).padStart(3, "0")}`,
+        ),
+    );
   },
   updateStatus: async (id: string, status: StoreOrder["status"], base?: StoreOrder) => {
     await writeGuard("store_orders", "store_orders");
@@ -1078,17 +1153,30 @@ export const contractsDB = {
   getById: async (id: string) => await readRecordById<Contract>("contracts", id),
   create: async (data: Omit<Contract, "id" | "number" | "createdAt" | "updatedAt">) => {
     await writeGuard("contracts", "contracts");
-    const all = await listCollection<Contract>("contracts", "contracts", []);
-    const newContract: Contract = {
-      ...data,
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      number: nextNumber("C", all.map((contract) => contract.number)),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    const result = await createRecord<Contract>("contracts", newContract);
-    if (!result.ok) throw new Error(`contract create failed: ${result.reason}`);
-    return result.record;
+    return await createNumbered<Contract>(
+      (number) => ({
+        ...data,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        number,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }),
+      (record) => createRecord<Contract>("contracts", record),
+      () =>
+        nextDocumentNumber(
+          "contract",
+          async () => {
+            const all = await listCollection<Contract>("contracts", "contracts", []);
+            let highest = 0;
+            for (const contract of all) {
+              const match = /^C-\d{4}-(\d+)$/.exec((contract.number ?? "").trim());
+              if (match) highest = Math.max(highest, Number(match[1]));
+            }
+            return highest;
+          },
+          (value) => `C-${new Date().getFullYear()}-${String(value).padStart(3, "0")}`,
+        ),
+    );
   },
   update: async (id: string, updates: Partial<Contract>, expectedVersion?: number, base?: Contract) => {
     await writeGuard("contracts", "contracts");
