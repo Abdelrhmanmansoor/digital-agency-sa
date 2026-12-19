@@ -11,7 +11,7 @@ type IconName = keyof typeof paths;
 export function Icon({ name }: { name: IconName }) {
   return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
 }
-const nav = [ ['home','الرئيسية','/admin/dashboard'],['mail','الطلبات','/admin/messages'],['bill','الفواتير','/admin/invoices'],['grid','الإدارة','/admin/operations'] ] as const;
+const nav = [ ['home','الرئيسية','/admin/dashboard'],['mail','الطلبات','/admin/messages'],['bill','الفواتير','/admin/invoices'],['person','العملاء','/admin/clients'],['grid','الإدارة','/admin/operations'] ] as const;
 export function Desk({active,title,subtitle,section='لوحة الإدارة',children}:{active:string;title:string;subtitle?:string;section?:string;children:ReactNode}) {
   return <div className={styles.desk} lang="ar-SA" dir="rtl">
     <div className={styles.top}><div className={styles.topInner}><span className={styles.logo}><Image src="/opt/logo-ink-208.webp" alt="سليمان" width={78} height={28} unoptimized priority/><span>لوحة الإدارة</span></span><Link href="/ar" className={styles.link}>عرض الموقع <Icon name="arrow"/></Link></div></div>
