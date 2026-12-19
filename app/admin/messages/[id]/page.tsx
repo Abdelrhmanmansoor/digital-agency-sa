@@ -3,6 +3,7 @@ import { getSession } from '@/lib/auth';
 import { readInbox } from '@/lib/admin-inbox';
 import { leadContacts } from '@/lib/admin-inbox-display';
 import { Breadcrumb, Desk, formatLeadDate, Status } from '@/components/admin/Desk';
+import LeadDeleteButton from '@/components/admin/LeadDeleteButton';
 import styles from '@/components/admin/Desk.module.css';
 
 export default async function LeadPage({params}:{params:Promise<{id:string}>}) {
@@ -15,7 +16,7 @@ export default async function LeadPage({params}:{params:Promise<{id:string}>}) {
   if (!lead) notFound();
   const contact=leadContacts(lead.phone,lead.email);
   return <Desk active="/admin/messages" section="بيانات الطلب" title={lead.name||'الاسم غير مذكور'} subtitle={lead.subject||'استفسار من الموقع'}>
-    <Breadcrumb href="/admin/messages" label="رجوع للطلبات"/>
+    <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',justifyContent:'space-between'}}><Breadcrumb href="/admin/messages" label="رجوع للطلبات"/><LeadDeleteButton id={lead.id} name={lead.name||lead.subject||'طلب من الموقع'}/></div>
     <section data-own-spacing className={styles.panel} aria-labelledby="profile-heading"><h2 id="profile-heading">ملف الطلب</h2><Status status={lead.status}/>
       <dl className={styles.facts}>
         <div><dt>رقم الجوال</dt><dd><bdi>{lead.phone||'غير مذكور'}</bdi></dd></div>
