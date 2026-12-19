@@ -1,4 +1,5 @@
 // Client Dashboard — data layer (follows radar-db.ts pattern)
+import { createRecord, ensureMigrated, getRecord, listRecords, updateRecord } from "@/lib/record-store";
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -121,25 +122,39 @@ export const clientUsersDB = {
 
 // ─── Orders ───────────────────────────────────────────────────────────────────
 
-export const clientOrdersDB = {
-  getAll: () => redisGet<ServiceOrder[]>("client:orders:all", []),
+/* ── الطلبات ────────────────────────────────────────────────────────────────
+   كانت مصفوفة JSON واحدة: عميل ينشئ طلبًا في اللحظة التي تغيّر فيها حالة طلب
+   آخر، فتكتب إحدى الكتابتين فوق الأخرى ويقول الـ API «تم» لكليهما. صار لكل
+   طلب مستند مستقل بقفله وقراءته للتحقق، مثل الفواتير. المصفوفة القديمة تُقرأ
+   كما هي حتى أول كتابة، وعندها تُنقل مرة واحدة (ensureMigrated). */
+const ORDERS_COLLECTION = "orders";
+const ORDERS_LEGACY_KEY = "client:orders:all";
 
-  getByUser: async (userId: string): Promise<ServiceOrder[]> => {
-    const all = await redisGet<ServiceOrder[]>("client:orders:all", []);
-    return all
-      .filter((o) => o.userId === userId)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  },
+async function readOrders(): Promise<ServiceOrder[]> {
+  const listed = await listRecords<ServiceOrder>(ORDERS_COLLECTION);
+  if (listed.ok && listed.records.length > 0) return listed.records;
+  return await redisGet<ServiceOrder[]>(ORDERS_LEGACY_KEY, []);
+}
+
+const newestFirst = (a: ServiceOrder, b: ServiceOrder) =>
+  new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+
+export const clientOrdersDB = {
+  getAll: async () => (await readOrders()).sort(newestFirst),
+
+  getByUser: async (userId: string): Promise<ServiceOrder[]> =>
+    (await readOrders()).filter((o) => o.userId === userId).sort(newestFirst),
 
   getById: async (id: string): Promise<ServiceOrder | null> => {
-    const all = await redisGet<ServiceOrder[]>("client:orders:all", []);
-    return all.find((o) => o.id === id) || null;
+    const record = await getRecord<ServiceOrder>(ORDERS_COLLECTION, id);
+    if (record) return record;
+    return (await redisGet<ServiceOrder[]>(ORDERS_LEGACY_KEY, [])).find((o) => o.id === id) ?? null;
   },
 
   create: async (
     data: Omit<ServiceOrder, "id" | "createdAt" | "updatedAt" | "statusHistory" | "deliveredFiles">
   ): Promise<ServiceOrder> => {
-    const all = await redisGet<ServiceOrder[]>("client:orders:all", []);
+    await ensureMigrated(ORDERS_COLLECTION, () => redisGet<ServiceOrder[]>(ORDERS_LEGACY_KEY, []));
     const now = new Date().toISOString();
     const order: ServiceOrder = {
       ...data,
@@ -149,30 +164,28 @@ export const clientOrdersDB = {
       createdAt: now,
       updatedAt: now,
     };
-    await redisSet("client:orders:all", [order, ...all]);
-    return order;
+    const result = await createRecord<ServiceOrder>(ORDERS_COLLECTION, order);
+    if (!result.ok) throw new Error(`order create failed: ${result.reason}`);
+    return result.record;
   },
 
   update: async (id: string, updates: Partial<ServiceOrder>): Promise<ServiceOrder | null> => {
-    const all = await redisGet<ServiceOrder[]>("client:orders:all", []);
-    let updated: ServiceOrder | null = null;
-    const newAll = all.map((o) => {
-      if (o.id !== id) return o;
-      const next: ServiceOrder = {
-        ...o,
-        ...updates,
-        updatedAt: new Date().toISOString(),
-      };
-      if (updates.status && updates.status !== o.status) {
+    await ensureMigrated(ORDERS_COLLECTION, () => redisGet<ServiceOrder[]>(ORDERS_LEGACY_KEY, []));
+    const result = await updateRecord<ServiceOrder>(ORDERS_COLLECTION, id, (current) => {
+      const next: ServiceOrder = { ...current, ...updates, updatedAt: new Date().toISOString() };
+      if (updates.status && updates.status !== current.status) {
         next.statusHistory = [
-          ...(o.statusHistory || []),
+          ...(current.statusHistory || []),
           { status: updates.status, changedAt: new Date().toISOString(), note: updates.adminNotes },
         ];
       }
-      updated = next;
       return next;
     });
-    await redisSet("client:orders:all", newAll);
-    return updated;
+    if (!result.ok) {
+      /* تعارض يعني أن أحدًا كتب قبلك: لا نكتب فوقه بصمت. */
+      if (result.reason === "conflict") throw new Error("order conflict");
+      return null;
+    }
+    return result.record;
   },
 };
