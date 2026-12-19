@@ -79,7 +79,7 @@ export async function PUT(
     updates.deliveredFiles = [...(order.deliveredFiles || []), file];
   }
 
-  const updated = await clientOrdersDB.update(id, updates);
+  const updated = await clientOrdersDB.update(id, updates, order);
   return NextResponse.json({ order: updated });
 }
 

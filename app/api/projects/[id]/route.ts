@@ -25,7 +25,7 @@ export async function PUT(
 
   try {
     const body = await req.json();
-    const updated = await projectsDB.update(id, body);
+    const updated = await projectsDB.update(id, body, project);
     return NextResponse.json({ project: updated });
   } catch {
     return NextResponse.json({ error: "Invalid data" }, { status: 400 });

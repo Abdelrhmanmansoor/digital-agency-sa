@@ -117,7 +117,7 @@ export const clientUsersDB = {
   },
 
   getById: async (id: string): Promise<ClientUser | null> => {
-    const record = await getRecord<ClientUser>(CLIENT_USERS_COLLECTION, id);
+    const record = (await getRecord<ClientUser>(CLIENT_USERS_COLLECTION, id)) ?? (await getRecord<ClientUser>(CLIENT_USERS_COLLECTION, id, 8));
     if (record) return record;
     return await redisGet<ClientUser | null>(`client:user:${id}`, null);
   },
@@ -134,10 +134,10 @@ export const clientUsersDB = {
     return result.record;
   },
 
-  update: async (id: string, updates: Partial<ClientUser>): Promise<void> => {
+  update: async (id: string, updates: Partial<ClientUser>, base?: ClientUser): Promise<void> => {
     const patch: Partial<ClientUser> = { ...updates };
     if (patch.email) patch.email = patch.email.trim().toLowerCase();
-    await updateRecord<ClientUser>(CLIENT_USERS_COLLECTION, id, (current) => ({ ...current, ...patch }));
+    await updateRecord<ClientUser>(CLIENT_USERS_COLLECTION, id, (current) => ({ ...current, ...patch }), undefined, base);
   },
 };
 
@@ -167,7 +167,7 @@ export const clientOrdersDB = {
     (await readOrders()).filter((o) => o.userId === userId).sort(newestFirst),
 
   getById: async (id: string): Promise<ServiceOrder | null> => {
-    const record = await getRecord<ServiceOrder>(ORDERS_COLLECTION, id);
+    const record = (await getRecord<ServiceOrder>(ORDERS_COLLECTION, id)) ?? (await getRecord<ServiceOrder>(ORDERS_COLLECTION, id, 8));
     if (record) return record;
     return (await redisGet<ServiceOrder[]>(ORDERS_LEGACY_KEY, [])).find((o) => o.id === id) ?? null;
   },
@@ -190,7 +190,7 @@ export const clientOrdersDB = {
     return result.record;
   },
 
-  update: async (id: string, updates: Partial<ServiceOrder>): Promise<ServiceOrder | null> => {
+  update: async (id: string, updates: Partial<ServiceOrder>, base?: ServiceOrder): Promise<ServiceOrder | null> => {
     await ensureMigrated(ORDERS_COLLECTION, () => redisGet<ServiceOrder[]>(ORDERS_LEGACY_KEY, []));
     const result = await updateRecord<ServiceOrder>(ORDERS_COLLECTION, id, (current) => {
       const next: ServiceOrder = { ...current, ...updates, updatedAt: new Date().toISOString() };
@@ -201,7 +201,7 @@ export const clientOrdersDB = {
         ];
       }
       return next;
-    });
+    }, undefined, base);
     if (!result.ok) {
       /* تعارض يعني أن أحدًا كتب قبلك: لا نكتب فوقه بصمت. */
       if (result.reason === "conflict") throw new Error("order conflict");

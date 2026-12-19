@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { nextInvoiceNumber } from "@/lib/invoice-view";
-import { createRecord, ensureMigrated, listRecords, removeRecord, updateRecord, withRecordLock } from "@/lib/record-store";
+import { createRecord, ensureMigrated, getRecord, listRecords, removeRecord, updateRecord, withRecordLock } from "@/lib/record-store";
 
 /* Upstash Redis REST API — no packages needed, works on Vercel serverless.
    On the Worker there is no Upstash configured, and the old code silently threw
@@ -584,6 +584,14 @@ function nextNumber(prefix: string, existing: string[]): string {
   return `${prefix}-${new Date().getFullYear()}-${String(highest + 1).padStart(3, "0")}`;
 }
 
+/* قراءة سجل بمعرّفه: قراءة المفتاح مباشرة (لا قائمة تتأخر)، ثم نافذة صبر
+   أطول قبل الحكم بالغياب. القائمة تبقى احتياطًا للسجلات الثابتة في الكود. */
+async function readRecordById<T extends { id: string }>(collection: string, id: string): Promise<T | null> {
+  const first = await getRecord<T>(collection, id);
+  if (first) return first;
+  return await getRecord<T>(collection, id, 8);
+}
+
 export const articlesDB = {
   getAll: () => listCollection<Article>("articles", "articles", SAMPLE_ARTICLES),
   getById: async (id: string) => (await listCollection<Article>("articles", "articles", SAMPLE_ARTICLES)).find((a) => a.id === id),
@@ -618,7 +626,7 @@ export const articlesDB = {
 
 export const projectsDB = {
   getAll: () => listCollection<Project>("projects", "projects", SAMPLE_PROJECTS),
-  getById: async (id: string) => (await listCollection<Project>("projects", "projects", SAMPLE_PROJECTS)).find((p) => p.id === id),
+  getById: async (id: string) => (await readRecordById<Project>("projects", id)) ?? (await listCollection<Project>("projects", "projects", SAMPLE_PROJECTS)).find((p) => p.id === id),
   create: async (project: Omit<Project, "id" | "createdAt">) => {
     await writeGuard("projects", "projects");
     const newProject: Project = { ...project, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, createdAt: new Date().toISOString() };
@@ -626,9 +634,9 @@ export const projectsDB = {
     if (!result.ok) throw new Error(`project create failed: ${result.reason}`);
     return result.record;
   },
-  update: async (id: string, updates: Partial<Project>) => {
+  update: async (id: string, updates: Partial<Project>, base?: Project) => {
     await writeGuard("projects", "projects");
-    const result = await updateRecord<Project>("projects", id, (current) => ({ ...current, ...updates }));
+    const result = await updateRecord<Project>("projects", id, (current) => ({ ...current, ...updates }), undefined, base);
     if (!result.ok) return undefined;
     return result.record;
   },
@@ -856,7 +864,7 @@ export interface Invoice {
 
 export const invoicesDB = {
   getAll: () => listCollection<Invoice>("invoices", "invoices", []),
-  getById: async (id: string) => (await listCollection<Invoice>("invoices", "invoices", [])).find((inv) => inv.id === id),
+  getById: async (id: string) => await readRecordById<Invoice>("invoices", id),
   /* البحث بالمعرّف العام: الرابط الخاص يعمل بمسح القائمة، وهي صغيرة عند هذا الحجم. */
   getByPublicId: async (publicId: string) => {
     if (!publicId) return undefined;
@@ -889,13 +897,14 @@ export const invoicesDB = {
     });
   },
   /* الكتابة تُرفض إن كانت الفاتورة تغيّرت منذ قرأها المستخدم، بدل أن تكتب فوقها. */
-  update: async (id: string, updates: Partial<Invoice>, expectedVersion?: number) => {
+  update: async (id: string, updates: Partial<Invoice>, expectedVersion?: number, base?: Invoice) => {
     await writeGuard("invoices", "invoices");
     const result = await updateRecord<Invoice>(
       "invoices",
       id,
       (current) => ({ ...current, ...updates, updatedAt: new Date().toISOString() }),
       expectedVersion,
+      base,
     );
     if (!result.ok) {
       if (result.reason === "conflict") throw new StoreConflictError(result.current);
@@ -1012,7 +1021,7 @@ export interface StoreOrder {
 
 export const storeOrdersDB = {
   getAll: () => listCollection<StoreOrder>("store_orders", "store_orders", []),
-  getById: async (id: string) => (await listCollection<StoreOrder>("store_orders", "store_orders", [])).find((o) => o.id === id),
+  getById: async (id: string) => await readRecordById<StoreOrder>("store_orders", id),
   create: async (data: Omit<StoreOrder, "id" | "number" | "createdAt" | "updatedAt">) => {
     await writeGuard("store_orders", "store_orders");
     const all = await listCollection<StoreOrder>("store_orders", "store_orders", []);
@@ -1027,22 +1036,25 @@ export const storeOrdersDB = {
     if (!result.ok) throw new Error(`order create failed: ${result.reason}`);
     return result.record;
   },
-  updateStatus: async (id: string, status: StoreOrder["status"]) => {
+  updateStatus: async (id: string, status: StoreOrder["status"], base?: StoreOrder) => {
     await writeGuard("store_orders", "store_orders");
-    const result = await updateRecord<StoreOrder>("store_orders", id, (current) => ({
-      ...current,
-      status,
-      updatedAt: new Date().toISOString(),
-    }));
+    const result = await updateRecord<StoreOrder>(
+      "store_orders",
+      id,
+      (current) => ({ ...current, status, updatedAt: new Date().toISOString() }),
+      undefined,
+      base,
+    );
     return result.ok;
   },
-  update: async (id: string, updates: Partial<StoreOrder>, expectedVersion?: number) => {
+  update: async (id: string, updates: Partial<StoreOrder>, expectedVersion?: number, base?: StoreOrder) => {
     await writeGuard("store_orders", "store_orders");
     const result = await updateRecord<StoreOrder>(
       "store_orders",
       id,
       (current) => ({ ...current, ...updates, updatedAt: new Date().toISOString() }),
       expectedVersion,
+      base,
     );
     if (!result.ok) {
       if (result.reason === "conflict") throw new StoreConflictError(result.current);
@@ -1063,7 +1075,7 @@ export const storeOrdersDB = {
 
 export const contractsDB = {
   getAll: () => listCollection<Contract>("contracts", "contracts", []),
-  getById: async (id: string) => (await listCollection<Contract>("contracts", "contracts", [])).find((c) => c.id === id),
+  getById: async (id: string) => await readRecordById<Contract>("contracts", id),
   create: async (data: Omit<Contract, "id" | "number" | "createdAt" | "updatedAt">) => {
     await writeGuard("contracts", "contracts");
     const all = await listCollection<Contract>("contracts", "contracts", []);
@@ -1078,13 +1090,14 @@ export const contractsDB = {
     if (!result.ok) throw new Error(`contract create failed: ${result.reason}`);
     return result.record;
   },
-  update: async (id: string, updates: Partial<Contract>, expectedVersion?: number) => {
+  update: async (id: string, updates: Partial<Contract>, expectedVersion?: number, base?: Contract) => {
     await writeGuard("contracts", "contracts");
     const result = await updateRecord<Contract>(
       "contracts",
       id,
       (current) => ({ ...current, ...updates, updatedAt: new Date().toISOString() }),
       expectedVersion,
+      base,
     );
     if (!result.ok) {
       if (result.reason === "conflict") throw new StoreConflictError(result.current);

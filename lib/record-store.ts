@@ -385,11 +385,11 @@ async function readRaw(store: RecordBackend, collection: string, id: string, att
   return null;
 }
 
-export async function getRecord<T extends { id: string }>(collection: string, id: string): Promise<T | null> {
+export async function getRecord<T extends { id: string }>(collection: string, id: string, attempts = 3): Promise<T | null> {
   const store = backend();
   if (!store) return null;
   try {
-    return parseRecord<T>(await readRaw(store, collection, id));
+    return parseRecord<T>(await readRaw(store, collection, id, attempts));
   } catch {
     return null;
   }
