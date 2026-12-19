@@ -1,5 +1,5 @@
 import { unstable_cache, revalidatePath, revalidateTag } from "next/cache";
-import { createRecord, getRecord, updateRecord } from "@/lib/record-store";
+import { getRecord, updateRecord } from "@/lib/record-store";
 
 /* ═══════════════════════════════════════════════════════════════════════════
    إعدادات الموقع
@@ -81,14 +81,10 @@ export async function saveMaintenance(patch: Partial<MaintenanceSettings>): Prom
     },
   };
 
-  const existing = await getRecord<SiteSettings>(SETTINGS_COLLECTION, SETTINGS_ID);
-  if (existing) {
-    const result = await updateRecord<SiteSettings>(SETTINGS_COLLECTION, SETTINGS_ID, () => next);
-    if (!result.ok) throw new Error(`settings update failed: ${result.reason}`);
-  } else {
-    const result = await createRecord<SiteSettings>(SETTINGS_COLLECTION, next);
-    if (!result.ok) throw new Error(`settings create failed: ${result.reason}`);
-  }
+  /* upsert واحد: الحالة المراد كتابتها هي الأساس، فلا يصير الحفظ فشلًا
+     لأن قراءة تأخّرت. */
+  const result = await updateRecord<SiteSettings>(SETTINGS_COLLECTION, SETTINGS_ID, () => next, undefined, next);
+  if (!result.ok) throw new Error(`settings save failed: ${result.reason}`);
 
   /* الصفحات العامة تحمل هذا الوسم؛ إبطاله يجعل الإغلاق أو الفتح فوريًا.
      ونمسح معه كل الصفحات المخزّنة، لأن الإغلاق يخصّ الموقع كله لا صفحة واحدة:

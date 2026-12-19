@@ -69,13 +69,20 @@ class BlobBackend implements RecordBackend {
   }
 
   async read(collection: string, id: string) {
-    const { list } = await import("@vercel/blob");
-    const { blobs } = await list({ prefix: this.path(collection, id), limit: 5, token: this.token });
-    const exact = blobs.find((blob) => blob.pathname === this.path(collection, id));
-    if (!exact) return null;
+    const { head } = await import("@vercel/blob");
+    /* قراءة المفتاح نفسه، لا قائمة البادئة. `list` تتأخر بعد الكتابة، فكانت
+       القراءة تعيد null لسجل كُتب للتو، فيُقرأ ذلك كـ«غير موجود» ويصير حفظ
+       ناجح 404 أو 400. `head` يسأل عن الـ blob بعينه، فيرى ما كتبناه. */
+    let url: string;
+    try {
+      const meta = await head(this.path(collection, id), { token: this.token });
+      url = meta.url;
+    } catch {
+      return null;
+    }
     /* عنوان الـ blob ثابت عبر الكتابة فوقه، فالـ CDN قد يقدّم النسخة القديمة.
        معامل فريد يجعل القراءة صادقة — وهي أساس التحقق من الكتابة. */
-    const res = await fetch(`${exact.url}?v=${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, {
+    const res = await fetch(`${url}?v=${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, {
       cache: "no-store",
       headers: this.access === "private" ? { authorization: `Bearer ${this.token}` } : undefined,
     });
@@ -357,7 +364,7 @@ export async function listRecords<T extends { id: string }>(collection: string):
     /* دفعات صغيرة: قراءة عشرات المستندات دفعة واحدة تُغرق الدالة بلا داعٍ. */
     for (let index = 0; index < real.length; index += 8) {
       const slice = real.slice(index, index + 8);
-      const loaded = await Promise.all(slice.map(async (item) => parseRecord<T>(await store.read(collection, item.id))));
+      const loaded = await Promise.all(slice.map(async (item) => parseRecord<T>(await readRaw(store, collection, item.id))));
       for (const record of loaded) if (record) records.push(record);
     }
     return { ok: true, records };
@@ -367,11 +374,22 @@ export async function listRecords<T extends { id: string }>(collection: string):
   }
 }
 
+/* قراءة تعيد المحاولة قبل أن تحكم بالغياب: تأخّر الرؤية على مخزن موزّع
+   ليس غيابًا. ثلاث محاولات متباعدة، ثم نقول ما رأيناه. */
+async function readRaw(store: RecordBackend, collection: string, id: string, attempts = 3): Promise<string | null> {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const raw = await store.read(collection, id).catch(() => null);
+    if (raw) return raw;
+    if (attempt < attempts - 1) await sleep(200);
+  }
+  return null;
+}
+
 export async function getRecord<T extends { id: string }>(collection: string, id: string): Promise<T | null> {
   const store = backend();
   if (!store) return null;
   try {
-    return parseRecord<T>(await store.read(collection, id));
+    return parseRecord<T>(await readRaw(store, collection, id));
   } catch {
     return null;
   }
@@ -416,30 +434,39 @@ export async function withRecordLock<T>(collection: string, id: string, fn: () =
   }
 }
 
-export async function createRecord<T extends { id: string }>(collection: string, record: T): Promise<WriteResult<T>> {
-  const first = await createOnce(collection, record);
-  if (!first.ok && (first.reason === "busy" || first.reason === "not-durable")) {
-    await sleep(150);
-    return await createOnce(collection, record);
-  }
-  return first;
+/* ── الكتابة: upsert بمفتاح السجل ───────────────────────────────────────────
+   لا شيء في مسار الكتابة يقرّر الوجود من قراءة. المخزن هو الحكم: كتابة
+   إنشاء على مفتاح مأخوذ ترفضها الكتابة الشرطية، والتحديث يكتب فوق المفتاح
+   سواء رأينا النسخة السابقة أم لا. القائمة المتأخرة قد تعيد «لا شيء» بعد
+   كتابة نجحت، وليس من حقّها أن تحوّل حفظة إلى 404 أو 400. */
+
+function isExistsError(error: unknown): boolean {
+  const text = error instanceof Error ? `${error.name} ${error.message}` : String(error);
+  return /exist|already|conflict/i.test(text);
 }
 
-async function createOnce<T extends { id: string }>(collection: string, record: T): Promise<WriteResult<T>> {
+function versionOf(record: unknown): number {
+  return ((record as StoredRecord | null | undefined)?._version ?? 0);
+}
+
+export async function createRecord<T extends { id: string }>(collection: string, record: T): Promise<WriteResult<T>> {
   const store = backend();
   if (!store) return { ok: false, reason: "no-store" };
-  const token = await acquireLock(store, collection, record.id);
-  if (!token) lockUnavailable(collection, record.id);
+  const withVersion = { ...record, _version: 1, _updatedAt: new Date().toISOString() } as unknown as T;
   try {
-    const existing = await store.read(collection, record.id);
-    if (existing) {
-      return { ok: false, reason: "conflict", current: parseRecord<T>(existing) };
+    /* التكرار يحكمه المخزن، لا قراءة قد تتأخر. */
+    await store.write(collection, record.id, JSON.stringify(withVersion), { ifAbsent: true });
+    return { ok: true, record: withVersion };
+  } catch (error) {
+    if (!isExistsError(error)) {
+      console.error("record-store create failed:", collection, record.id, error);
+      return { ok: false, reason: "not-durable" };
     }
-    const withVersion = { ...record, _version: 1, _updatedAt: new Date().toISOString() } as unknown as T;
-    return await durableWrite(store, collection, withVersion);
-  } finally {
-    await releaseLock(store, collection, record.id, token);
   }
+  const current = parseRecord<T>(await readRaw(store, collection, record.id));
+  if (current) return { ok: false, reason: "conflict", current };
+  await sleep(300);
+  return { ok: false, reason: "conflict", current: parseRecord<T>(await readRaw(store, collection, record.id, 4)) };
 }
 
 export async function updateRecord<T extends { id: string }>(
@@ -447,42 +474,47 @@ export async function updateRecord<T extends { id: string }>(
   id: string,
   mutate: (current: T) => T,
   expectedVersion?: number,
-): Promise<WriteResult<T>> {
-  const first = await updateOnce(collection, id, mutate, expectedVersion);
-  /* قفل مشغول أو قراءة تحقّق متأخرة: محاولة ثانية بعد لحظة بدل إبلاغ
-     المستخدم بالفشل على كتابة لم يحدث فيها شيء خطأ. */
-  if (!first.ok && (first.reason === "busy" || first.reason === "not-durable")) {
-    await sleep(150);
-    return await updateOnce(collection, id, mutate, expectedVersion);
-  }
-  return first;
-}
-
-async function updateOnce<T extends { id: string }>(
-  collection: string,
-  id: string,
-  mutate: (current: T) => T,
-  expectedVersion?: number,
+  base?: T,
 ): Promise<WriteResult<T>> {
   const store = backend();
   if (!store) return { ok: false, reason: "no-store" };
   const token = await acquireLock(store, collection, id);
   if (!token) lockUnavailable(collection, id);
   try {
-    const current = parseRecord<T>(await store.read(collection, id));
-    if (!current) return { ok: false, reason: "missing" };
-    const currentVersion = (current as unknown as StoredRecord)._version ?? 0;
-    if (typeof expectedVersion === "number" && currentVersion !== expectedVersion) {
+    let current = parseRecord<T>(await readRaw(store, collection, id));
+    /* بلا base وبلا نسخة مقروءة: نمنح المخزن وقتًا أطول قبل الحكم بالغياب،
+       لأن القراءة قد تكون متأخرة لا غائبة. */
+    if (!current && !base) current = parseRecord<T>(await readRaw(store, collection, id, 8));
+    if (current && typeof expectedVersion === "number" && versionOf(current) !== expectedVersion) {
       return { ok: false, reason: "conflict", current };
     }
-    const next = mutate(current);
-    const withVersion = {
-      ...next,
-      id,
-      _version: currentVersion + 1,
-      _updatedAt: new Date().toISOString(),
-    } as unknown as T;
-    return await durableWrite(store, collection, withVersion);
+    /* لم نر النسخة السابقة؟ لا يعني أنها غير موجودة. نكمل من base إن قدّمه
+       المستدعي (النسخة الثابتة أو ما يعرفه)، ونكتب upsert. */
+    const starting = current ?? base;
+    if (!starting) return { ok: false, reason: "missing" };
+    const next = mutate(starting);
+    const stamp = (version: number) => ({ ...next, id, _version: version, _updatedAt: new Date().toISOString() }) as unknown as T;
+
+    if (current) return await durableWrite(store, collection, stamp(versionOf(current) + 1));
+
+    try {
+      await store.write(collection, id, JSON.stringify(stamp(1)), { ifAbsent: true });
+      return { ok: true, record: stamp(1) };
+    } catch (error) {
+      if (!isExistsError(error)) {
+        console.error("record-store upsert failed:", collection, id, error);
+        return { ok: false, reason: "not-durable" };
+      }
+      /* المخزن يقول إن المفتاح مأخوذ ونحن لا نرى محتواه: نكتب فوقه بنيّة
+         التحديث بدل أن نقول للوحة إن الحفظ فشل. */
+      const visible = parseRecord<T>(await readRaw(store, collection, id, 4));
+      if (!visible) return await durableWrite(store, collection, stamp(1));
+      if (typeof expectedVersion === "number" && versionOf(visible) !== expectedVersion) {
+        return { ok: false, reason: "conflict", current: visible };
+      }
+      const merged = mutate(visible);
+      return await durableWrite(store, collection, { ...merged, id, _version: versionOf(visible) + 1, _updatedAt: new Date().toISOString() } as unknown as T);
+    }
   } finally {
     await releaseLock(store, collection, id, token);
   }
@@ -494,18 +526,17 @@ export async function removeRecord(collection: string, id: string, expectedVersi
   const token = await acquireLock(store, collection, id);
   if (!token) lockUnavailable(collection, id);
   try {
-    const current = parseRecord<StoredRecord>(await store.read(collection, id));
-    if (!current) return { ok: false, reason: "missing" };
-    if (typeof expectedVersion === "number" && (current._version ?? 0) !== expectedVersion) {
+    const current = parseRecord<StoredRecord>(await readRaw(store, collection, id));
+    if (current && typeof expectedVersion === "number" && (current._version ?? 0) !== expectedVersion) {
       return { ok: false, reason: "conflict", current };
     }
     try {
+      /* الحذف لا يشترط أن نرى السجل: حذف مفتاح غير مرئي نجاح لا فشل. */
       await store.remove(collection, id);
     } catch (error) {
       console.error("record-store delete failed:", collection, id, error);
       return { ok: false, reason: "not-durable" };
     }
-    /* الحذف نجح عند المخزن. القراءة بعده فحص اتساق لا حكم. */
     void (async () => {
       for (let attempt = 0; attempt < 4; attempt += 1) {
         const after = await store.read(collection, id).catch(() => null);

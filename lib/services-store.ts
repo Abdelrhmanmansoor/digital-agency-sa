@@ -179,38 +179,38 @@ export async function saveService(slug: string, input: ServiceSaveInput): Promis
   const clean = cleanSlug(slug);
   if (!clean) return { ok: false, reason: "invalid" };
   const current = await getRecord<StoredService>(SERVICES_COLLECTION, clean);
-  const base = current ?? (STATIC_BY_SLUG.get(clean) ? ({ ...STATIC_BY_SLUG.get(clean), id: clean } as StoredService) : null);
+  const staticEntry = STATIC_BY_SLUG.get(clean);
+  /* الحفظ على رابط موجود هو تحديث، سواء رأينا النسخة السابقة أم لا. الأساس:
+     النسخة المقروءة، ثم نسخة الكود، ثم ما يحمله الطلب نفسه إن كان كاملًا. */
+  const fromInput =
+    input.ar?.trim() && input.en?.trim() && input.cat
+      ? ({ id: clean, slug: clean, ar: input.ar.trim(), en: input.en.trim(), cat: input.cat } as unknown as StoredService)
+      : null;
+  const base = current ?? (staticEntry ? ({ ...staticEntry, id: clean } as StoredService) : null) ?? fromInput;
   if (!base) return { ok: false, reason: "missing" };
 
   const patch = pick({ ...input, slug: clean });
   if (patch.ar !== undefined && !String(patch.ar).trim()) return { ok: false, reason: "invalid" };
   if (patch.en !== undefined && !String(patch.en).trim()) return { ok: false, reason: "invalid" };
 
-  if (!current) {
-    const now = new Date().toISOString();
-    const record: StoredService = {
-      ...base,
+  const now = new Date().toISOString();
+  /* upsert واحد: يُنشئ إن لم يوجد، ويحدّث إن وُجد، ولا يسأل قراءةً عن الوجود. */
+  const result = await updateRecord<StoredService>(
+    SERVICES_COLLECTION,
+    clean,
+    (stored) => ({
+      ...stored,
       ...(patch as Partial<StoredService>),
       id: clean,
       slug: clean,
-      published: (patch.published as boolean | undefined) ?? base.published ?? true,
-      order: (patch.order as number | undefined) ?? base.order ?? STATIC_ORDER.get(clean) ?? 0,
-      createdAt: now,
+      published: (patch.published as boolean | undefined) ?? stored.published ?? true,
+      order: (patch.order as number | undefined) ?? stored.order ?? STATIC_ORDER.get(clean) ?? 0,
+      createdAt: stored.createdAt ?? now,
       updatedAt: now,
-    };
-    const created = await createRecord<StoredService>(SERVICES_COLLECTION, record);
-    if (!created.ok) return { ok: false, reason: created.reason === "conflict" ? "exists" : "write" };
-    clearServicesCache();
-    return { ok: true, service: created.record };
-  }
-
-  const result = await updateRecord<StoredService>(SERVICES_COLLECTION, clean, (stored) => ({
-    ...stored,
-    ...(patch as Partial<StoredService>),
-    id: clean,
-    slug: clean,
-    updatedAt: new Date().toISOString(),
-  }));
+    }),
+    undefined,
+    base,
+  );
   if (!result.ok) return { ok: false, reason: result.reason === "missing" ? "missing" : "write" };
   clearServicesCache();
   return { ok: true, service: result.record };

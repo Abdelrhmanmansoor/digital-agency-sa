@@ -109,16 +109,23 @@ export async function savePost(input: BlogSaveInput): Promise<{ ok: boolean; rea
   if (Object.keys(patch).length === 0) return { ok: false, reason: "invalid" };
 
   const now = new Date().toISOString();
-  if (existing) {
-    const result = await updateRecord<StoredPost>(BLOG_COLLECTION, input.id, (current) => ({ ...current, ...patch, id: input.id, updatedAt: now }));
-    if (!result.ok) return { ok: false, reason: "write" };
-    clearBlogCache();
-    return { ok: true };
-  }
-
-  const record: StoredPost = { ...(base as Article), ...(patch as Partial<StoredPost>), id: input.id, published: (patch.published as boolean | undefined) ?? true, updatedAt: now };
-  const created = await createRecord<StoredPost>(BLOG_COLLECTION, record);
-  if (!created.ok) return { ok: false, reason: created.reason === "conflict" ? "write" : "write" };
+  const starting = existing ?? (base ? ({ ...(base as Article), id: input.id } as StoredPost) : null);
+  if (!starting) return { ok: false, reason: "missing" };
+  /* upsert واحد: لا فرع يعتمد على قراءة قد تتأخر. */
+  const result = await updateRecord<StoredPost>(
+    BLOG_COLLECTION,
+    input.id,
+    (current) => ({
+      ...current,
+      ...patch,
+      id: input.id,
+      published: (patch.published as boolean | undefined) ?? current.published ?? true,
+      updatedAt: now,
+    }),
+    undefined,
+    starting,
+  );
+  if (!result.ok) return { ok: false, reason: result.reason === "missing" ? "missing" : "write" };
   clearBlogCache();
   return { ok: true };
 }
