@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { AiSample } from "@/lib/ai-media-samples";
 import { aiImage, aiVideo } from "@/lib/ai-media-samples";
 import type { Locale } from "@/lib/site";
 import { OPT_MEDIA, fallbackToOriginal, optSrc, optSrcSet } from "@/lib/responsive";
@@ -44,7 +43,12 @@ export function ShareButton({ title, url, locale }: { title: string; url: string
   );
 }
 
-export function ProjectGallery({ id, title, samples, locale }: { id: string; title: string; samples: AiSample[]; locale: Locale }) {
+/* The gallery only ever shows one language. Sending every sample's alt text in
+   Arabic, English and French meant the page serialised and hydrated three times
+   the copy it can display, on a page that already carries 198 images. */
+export type GallerySample = { file: string; video?: boolean; alt: string };
+
+export function ProjectGallery({ id, title, samples, locale }: { id: string; title: string; samples: GallerySample[]; locale: Locale }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const [index, setIndex] = useState<number | null>(null);
@@ -65,14 +69,14 @@ export function ProjectGallery({ id, title, samples, locale }: { id: string; tit
     <>
       <div className={styles.previewGrid}>
         {samples.slice(0, 3).map((sample, i) => (
-          <button key={sample.file} type="button" className={styles.preview} onClick={(event) => open(i, event.currentTarget)} aria-label={sample.video ? `${t.play} · ${sample.alt[locale]}` : sample.alt[locale]}>
+          <button key={sample.file} type="button" className={styles.preview} onClick={(event) => open(i, event.currentTarget)} aria-label={sample.video ? `${t.play} · ${sample.alt}` : sample.alt}>
             {/* These portfolio images are sized and compressed before deployment. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={optSrc(aiImage(sample.file), 400)}
               srcSet={optSrcSet(aiImage(sample.file), OPT_MEDIA)}
               sizes="(max-width: 760px) 30vw, 190px"
-              alt={sample.alt[locale]}
+              alt={sample.alt}
               loading="lazy"
               decoding="async"
               onError={fallbackToOriginal(aiImage(sample.file))}
@@ -104,7 +108,7 @@ export function ProjectGallery({ id, title, samples, locale }: { id: string; tit
           {item && (
             <>
               {item.video ? (
-                <video className={styles.dialogMedia} key={item.file} src={aiVideo(item.file)} poster={optSrc(aiImage(item.file), 800)} controls playsInline preload="metadata" aria-label={item.alt[locale]} />
+                <video className={styles.dialogMedia} key={item.file} src={aiVideo(item.file)} poster={optSrc(aiImage(item.file), 800)} controls playsInline preload="metadata" aria-label={item.alt} />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -113,19 +117,19 @@ export function ProjectGallery({ id, title, samples, locale }: { id: string; tit
                   src={optSrc(aiImage(item.file), 800)}
                   srcSet={optSrcSet(aiImage(item.file), OPT_MEDIA)}
                   sizes="(max-width: 900px) 92vw, 750px"
-                  alt={item.alt[locale]}
+                  alt={item.alt}
                   decoding="async"
                   onError={fallbackToOriginal(aiImage(item.file))}
                 />
               )}
               <div className={styles.dialogCaption} aria-live="polite">
-                <span>{item.alt[locale]}</span>
+                <span>{item.alt}</span>
                 <bdi>{new Intl.NumberFormat(locale).format((index ?? 0) + 1)} / {new Intl.NumberFormat(locale).format(samples.length)}</bdi>
               </div>
               <div className={styles.dialogNav}>
                 <button type="button" onClick={() => move(-1)}>{t.prev}</button>
                 <select aria-label={t.choose} value={index ?? 0} onChange={(event) => setIndex(Number(event.target.value))}>
-                  {samples.map((sample, sampleIndex) => <option key={sample.file} value={sampleIndex}>{sample.alt[locale]}</option>)}
+                  {samples.map((sample, sampleIndex) => <option key={sample.file} value={sampleIndex}>{sample.alt}</option>)}
                 </select>
                 <button type="button" onClick={() => move(1)}>{t.next}</button>
               </div>

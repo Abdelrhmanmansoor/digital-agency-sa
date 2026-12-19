@@ -156,7 +156,12 @@ export function PortfolioWork({ locale }: { locale: Locale }) {
                   </ul>
                 </div>
                 <div className={styles.projectMedia} data-reveal data-reveal-delay="120">
-                  <ProjectGallery id={project.id} title={project.title[locale]} samples={project.samples} locale={locale} />
+                  <ProjectGallery
+                    id={project.id}
+                    title={project.title[locale]}
+                    samples={project.samples.map((s) => ({ file: s.file, video: s.video, alt: s.alt[locale] }))}
+                    locale={locale}
+                  />
                   <ShareButton title={project.title[locale]} url={url} locale={locale} />
                 </div>
               </article>

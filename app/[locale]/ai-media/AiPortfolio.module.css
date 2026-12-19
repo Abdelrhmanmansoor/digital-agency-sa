@@ -143,7 +143,13 @@
 
 .index a:hover { background: #3e2b1f; color: #fffaf1; }
 
+/* The page carries four of these, each with a gallery of posters, below a wall
+   of eighty tiles. Laying all of them out up front was a second and a half of
+   Style & Layout; a section is now laid out when it comes near the viewport, and
+   keeps its measured height afterwards so the scrollbar does not jump. */
 .project {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr);
   gap: clamp(22px, 4.6vw, 66px);

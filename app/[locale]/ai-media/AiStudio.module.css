@@ -311,6 +311,8 @@
 
 /* ═══ 3. Library wall ═══ */
 .wall {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
   position: relative;
   isolation: isolate;
   overflow: hidden;

@@ -3,6 +3,22 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-20 (day) — the AI media page stops laying out what nobody sees
+
+/ar/ai-media was the page still over the line at 970 ms TBT. Two causes:
+- every gallery sample carried its alt text in Arabic, English and French, so the
+  page serialised and hydrated three times the copy it can ever show;
+- the page is about 30,000 px tall with four galleries and an eighty-tile wall,
+  and all of it was laid out before the first paint (Style & Layout alone was
+  1.5 s).
+
+The gallery now receives one locale's alt text, and the project sections and the
+tile wall use content-visibility: auto with a remembered intrinsic size.
+
+Local mobile Lighthouse on /ar/ai-media: TBT 1,170 -> 600 ms, score 76 -> 85,
+CLS 0, LCP 1.4 s. Checked the rendered pixels at the top, the wall and a project
+section, and that #hotel-sofitel still lands under the header.
+
 ## 2026-12-20 — stop prefetching the menu nobody opened
 
 The mobile drawer and the header's dropdown panels are in the DOM while closed,
