@@ -582,6 +582,9 @@ async function writeGuard(collection: string, legacyKey: string): Promise<void> 
    صدر فعلًا، ثم يزيد واحدًا مع كل مستند. */
 const COUNTERS = "counters";
 
+/* آخر رقم فاتورة صدر فعلًا في الإنتاج. يُرفع يدويًا مع كل إصدار جديد. */
+const INVOICE_NUMBER_FLOOR = 77;
+
 export class DocumentNumberError extends Error {
   constructor(message = "document-number-unavailable") {
     super(message);
@@ -591,12 +594,16 @@ export class DocumentNumberError extends Error {
 
 async function nextDocumentNumber(
   name: string,
+  floor: number,
   seed: () => Promise<number>,
   format: (value: number) => string,
 ): Promise<string> {
   return await withRecordLock(COUNTERS, name, async () => {
     const counter = await getRecord<{ id: string; value: number }>(COUNTERS, name);
-    const base = typeof counter?.value === "number" ? counter.value : await seed();
+    /* الحدّ الأدنى محفوظ في الكود: عدّاد يبدأ من الصفر أو من قائمة المستندات
+       الموجودة يعيد إصدار أرقام صدرت فعلًا. القيمة = أعلى ما بين العدّاد
+       المحفوظ، وما هو موجود، والأرضية. */
+    const base = Math.max(typeof counter?.value === "number" ? counter.value : 0, await seed(), floor);
     const value = base + 1;
     const result = await updateRecord<{ id: string; value: number }>(
       COUNTERS,
@@ -947,6 +954,9 @@ export const invoicesDB = {
       () =>
         nextDocumentNumber(
           "invoice",
+          /* أُصدرت حتى S0000077 الليلة (S0000074–S0000077 وثائق اختبار).
+             الأرضية تمنع إعادة إصدار أي رقم منها. */
+          INVOICE_NUMBER_FLOOR,
           async () => {
             const all = await listCollection<Invoice>("invoices", "invoices", []);
             let highest = 0;
@@ -1100,6 +1110,7 @@ export const storeOrdersDB = {
       () =>
         nextDocumentNumber(
           "order",
+          0,
           async () => {
             const all = await listCollection<StoreOrder>("store_orders", "store_orders", []);
             let highest = 0;
@@ -1167,6 +1178,7 @@ export const contractsDB = {
       () =>
         nextDocumentNumber(
           "contract",
+          0,
           async () => {
             const all = await listCollection<Contract>("contracts", "contracts", []);
             let highest = 0;

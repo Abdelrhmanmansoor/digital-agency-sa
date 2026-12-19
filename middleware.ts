@@ -73,7 +73,11 @@ export async function middleware(request: NextRequest) {
      lifetime: a redirect must not be cached, because the redirect off `/`
      depends on the visitor's language. Anything under the client dashboard or
      the admin area never gets one. */
-  const shared = !pathname.includes("/dashboard") && !pathname.startsWith("/admin");
+  /* صفحات السجل الواحد (خدمة، مقال) تُرسم لكل طلب وتقرأ سجلها بمفتاحه: لا
+     نضعها على الحافة أبدًا. رأس no-store من الصفحة لا يكفي إذا أضفنا هنا
+     رأسًا يقول للـ CDN احتفظ بها 300 ثانية — والـ CDN يطيع الثاني. */
+  const singleRecord = /^\/(ar|en|fr)\/(services|blog)\/[^/]+\/?$/.test(pathname);
+  const shared = !singleRecord && !pathname.includes("/dashboard") && !pathname.startsWith("/admin");
   if (request.method === "GET" && shared && response.status === 200) {
     response.headers.set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=3600");
     response.headers.set("CDN-Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
