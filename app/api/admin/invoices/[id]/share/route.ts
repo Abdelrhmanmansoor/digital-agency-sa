@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { invoicesDB, type Invoice } from "@/lib/db";
+import { invoicesDB, StoreConflictError, type Invoice } from "@/lib/db";
 import { generatePublicId, hashSharePassword } from "@/lib/invoice-share";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +57,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
   }
 
-  const updated = await invoicesDB.update(id, updates);
+  const version = typeof body.version === "number" ? body.version : undefined;
+  let updated;
+  try {
+    updated = await invoicesDB.update(id, updates, version);
+  } catch (error) {
+    if (error instanceof StoreConflictError) {
+      return NextResponse.json({ error: "conflict", current: error.current }, { status: 409 });
+    }
+    return NextResponse.json({ error: "Write failed" }, { status: 503 });
+  }
   if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   /* لا يعود الهاش إلى الواجهة — فقط ما إذا كانت هناك كلمة مرور. */

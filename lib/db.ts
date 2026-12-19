@@ -1,5 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { nextInvoiceNumber } from "@/lib/invoice-view";
+import { createRecord, ensureMigrated, listRecords, removeRecord, updateRecord, withRecordLock } from "@/lib/record-store";
 
 /* Upstash Redis REST API — no packages needed, works on Vercel serverless.
    On the Worker there is no Upstash configured, and the old code silently threw
@@ -547,86 +548,127 @@ const SAMPLE_PROJECTS: Project[] = [
   },
 ];
 
+
+/* ── مجموعات السجلات ────────────────────────────────────────────────────────
+   كل مجموعة (فواتير، عقود، طلبات، رسائل، مقالات، أعمال) صارت سجلًا لكل عنصر
+   بدل مصفوفة واحدة. القراءة تسقط إلى المصفوفة القديمة ما دام لم يُكتب شيء،
+   وأول كتابة تنقل القديم مرة واحدة. */
+export class StoreConflictError extends Error {
+  constructor(public current: unknown) {
+    super("conflict");
+    this.name = "StoreConflictError";
+  }
+}
+
+async function listCollection<T extends { id: string }>(collection: string, legacyKey: string, fallback: T[]): Promise<T[]> {
+  const listed = await listRecords<T>(collection);
+  if (listed.ok && listed.records.length > 0) {
+    return [...listed.records].sort((a, b) =>
+      String((b as { createdAt?: string }).createdAt ?? "").localeCompare(String((a as { createdAt?: string }).createdAt ?? "")),
+    );
+  }
+  return await redisGet<T[]>(legacyKey, fallback);
+}
+
+async function writeGuard(collection: string, legacyKey: string): Promise<void> {
+  await ensureMigrated(collection, () => redisGet<{ id: string }[]>(legacyKey, []));
+}
+
+function nextNumber(prefix: string, existing: string[]): string {
+  let highest = 0;
+  const pattern = new RegExp(`^${prefix}-\\d{4}-(\\d+)$`);
+  for (const number of existing) {
+    const match = pattern.exec(number ?? "");
+    if (match) highest = Math.max(highest, Number(match[1]));
+  }
+  return `${prefix}-${new Date().getFullYear()}-${String(highest + 1).padStart(3, "0")}`;
+}
+
 export const articlesDB = {
-  getAll: () => redisGet<Article[]>("articles", SAMPLE_ARTICLES),
-  getById: async (id: string) => {
-    const all = await redisGet<Article[]>("articles", SAMPLE_ARTICLES);
-    return all.find((a) => a.id === id);
-  },
+  getAll: () => listCollection<Article>("articles", "articles", SAMPLE_ARTICLES),
+  getById: async (id: string) => (await listCollection<Article>("articles", "articles", SAMPLE_ARTICLES)).find((a) => a.id === id),
   create: async (article: Omit<Article, "id" | "createdAt" | "updatedAt">) => {
-    const all = await redisGet<Article[]>("articles", SAMPLE_ARTICLES);
+    await writeGuard("articles", "articles");
     const newArticle: Article = {
       ...article,
-      id: Date.now().toString(),
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    await redisSet("articles", [newArticle, ...all]);
-    return newArticle;
+    const result = await createRecord<Article>("articles", newArticle);
+    if (!result.ok) throw new Error(`article create failed: ${result.reason}`);
+    return result.record;
   },
   update: async (id: string, updates: Partial<Article>) => {
-    const all = await redisGet<Article[]>("articles", SAMPLE_ARTICLES);
-    const updated = all.map((a) =>
-      a.id === id ? { ...a, ...updates, updatedAt: new Date().toISOString() } : a
-    );
-    await redisSet("articles", updated);
-    return updated.find((a) => a.id === id);
+    await writeGuard("articles", "articles");
+    const result = await updateRecord<Article>("articles", id, (current) => ({
+      ...current,
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    }));
+    if (!result.ok) return undefined;
+    return result.record;
   },
   delete: async (id: string) => {
-    const all = await redisGet<Article[]>("articles", SAMPLE_ARTICLES);
-    await redisSet("articles", all.filter((a) => a.id !== id));
+    await writeGuard("articles", "articles");
+    const result = await removeRecord("articles", id);
+    return result.ok;
   },
 };
 
 export const projectsDB = {
-  getAll: () => redisGet<Project[]>("projects", SAMPLE_PROJECTS),
-  getById: async (id: string) => {
-    const all = await redisGet<Project[]>("projects", SAMPLE_PROJECTS);
-    return all.find((p) => p.id === id);
-  },
+  getAll: () => listCollection<Project>("projects", "projects", SAMPLE_PROJECTS),
+  getById: async (id: string) => (await listCollection<Project>("projects", "projects", SAMPLE_PROJECTS)).find((p) => p.id === id),
   create: async (project: Omit<Project, "id" | "createdAt">) => {
-    const all = await redisGet<Project[]>("projects", SAMPLE_PROJECTS);
-    const newProject: Project = {
-      ...project,
-      id: Date.now().toString(),
-      createdAt: new Date().toISOString(),
-    };
-    await redisSet("projects", [...all, newProject]);
-    return newProject;
+    await writeGuard("projects", "projects");
+    const newProject: Project = { ...project, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, createdAt: new Date().toISOString() };
+    const result = await createRecord<Project>("projects", newProject);
+    if (!result.ok) throw new Error(`project create failed: ${result.reason}`);
+    return result.record;
   },
   update: async (id: string, updates: Partial<Project>) => {
-    const all = await redisGet<Project[]>("projects", SAMPLE_PROJECTS);
-    const updated = all.map((p) => (p.id === id ? { ...p, ...updates } : p));
-    await redisSet("projects", updated);
-    return updated.find((p) => p.id === id);
+    await writeGuard("projects", "projects");
+    const result = await updateRecord<Project>("projects", id, (current) => ({ ...current, ...updates }));
+    if (!result.ok) return undefined;
+    return result.record;
   },
   delete: async (id: string) => {
-    const all = await redisGet<Project[]>("projects", SAMPLE_PROJECTS);
-    await redisSet("projects", all.filter((p) => p.id !== id));
+    await writeGuard("projects", "projects");
+    const result = await removeRecord("projects", id);
+    return result.ok;
   },
 };
 
 export const messagesDB = {
-  getAll: () => redisGet<Message[]>("messages", []),
-  readInbox: () => redisGet<unknown>("messages", [], null),
+  getAll: () => listCollection<Message>("messages", "messages", []),
+  readInbox: async () => {
+    const listed = await listRecords<Message>("messages");
+    if (!listed.ok) return null;
+    if (listed.records.length > 0) {
+      return listed.records.sort((a, b) => String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")));
+    }
+    return await redisGet<unknown>("messages", [], null);
+  },
   create: async (message: Omit<Message, "id" | "createdAt" | "status">) => {
-    const all = await redisGet<Message[]>("messages", []);
+    await writeGuard("messages", "messages");
     const newMessage: Message = {
       ...message,
-      id: Date.now().toString(),
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       status: "new",
       createdAt: new Date().toISOString(),
     };
-    const stored = await redisSet("messages", [newMessage, ...all]);
-    return { message: newMessage, stored };
+    const result = await createRecord<Message>("messages", newMessage);
+    return { message: newMessage, stored: result.ok };
   },
   update: async (id: string, status: Message["status"]) => {
-    const all = await redisGet<Message[]>("messages", []);
-    await redisSet("messages", all.map((m) => (m.id === id ? { ...m, status } : m)));
+    await writeGuard("messages", "messages");
+    const result = await updateRecord<Message>("messages", id, (current) => ({ ...current, status }));
+    return result.ok;
   },
   delete: async (id: string) => {
-    const all = await redisGet<Message[]>("messages", []);
-    await redisSet("messages", all.filter((m) => m.id !== id));
+    await writeGuard("messages", "messages");
+    const result = await removeRecord("messages", id);
+    return result.ok;
   },
 };
 
@@ -813,53 +855,62 @@ export interface Invoice {
 }
 
 export const invoicesDB = {
-  getAll: () => redisGet<Invoice[]>("invoices", []),
-  getById: async (id: string) => {
-    const all = await redisGet<Invoice[]>("invoices", []);
-    return all.find((inv) => inv.id === id);
-  },
-  /* البحث بالمعرّف العام. القائمة كلها تحت مفتاح واحد في Redis، فالمسح
-     الخطّي هنا مقصود ورخيص عند هذا الحجم — ولا يحتاج فهرسًا إضافيًا. */
+  getAll: () => listCollection<Invoice>("invoices", "invoices", []),
+  getById: async (id: string) => (await listCollection<Invoice>("invoices", "invoices", [])).find((inv) => inv.id === id),
+  /* البحث بالمعرّف العام: الرابط الخاص يعمل بمسح القائمة، وهي صغيرة عند هذا الحجم. */
   getByPublicId: async (publicId: string) => {
     if (!publicId) return undefined;
-    const all = await redisGet<Invoice[]>("invoices", []);
-    return all.find((inv) => inv.publicId === publicId);
+    return (await listCollection<Invoice>("invoices", "invoices", [])).find((inv) => inv.publicId === publicId);
   },
   /** عدّاد مشاهدات خفيف — لا يكسر شيئًا إذا فشل */
   recordView: async (id: string) => {
-    const all = await redisGet<Invoice[]>("invoices", []);
-    const updated = all.map((inv) =>
-      inv.id === id
-        ? { ...inv, viewCount: (inv.viewCount ?? 0) + 1, lastViewedAt: new Date().toISOString() }
-        : inv
-    );
-    await redisSet("invoices", updated);
+    await writeGuard("invoices", "invoices");
+    await updateRecord<Invoice>("invoices", id, (inv) => ({
+      ...inv,
+      viewCount: (inv.viewCount ?? 0) + 1,
+      lastViewedAt: new Date().toISOString(),
+    }));
   },
   create: async (data: Omit<Invoice, "id" | "number" | "createdAt" | "updatedAt">) => {
-    const all = await redisGet<Invoice[]>("invoices", []);
-    /* سلسلة واحدة يتابعها هو: S ثم سبعة أرقام. الرقم يُشتق من أعلى رقم
-       مستخدم، فلو أُعيد إنشاء القائمة أو فشل عدّاد لا يتكرر رقم فاتورة. */
-    const newInvoice: Invoice = {
-      ...data,
-      id: Date.now().toString(),
-      number: nextInvoiceNumber(all),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    await redisSet("invoices", [newInvoice, ...all]);
-    return newInvoice;
+    await writeGuard("invoices", "invoices");
+    /* إسناد الرقم داخل قفل واحد: فاتورتان في اللحظة نفسها لا تأخذان رقمًا واحدًا. */
+    return await withRecordLock("invoices", "__number__", async () => {
+      const all = await listCollection<Invoice>("invoices", "invoices", []);
+      const newInvoice: Invoice = {
+        ...data,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        number: nextInvoiceNumber(all),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      const result = await createRecord<Invoice>("invoices", newInvoice);
+      if (!result.ok) throw new Error(`invoice create failed: ${result.reason}`);
+      return result.record;
+    });
   },
-  update: async (id: string, updates: Partial<Invoice>) => {
-    const all = await redisGet<Invoice[]>("invoices", []);
-    const updated = all.map((inv) =>
-      inv.id === id ? { ...inv, ...updates, updatedAt: new Date().toISOString() } : inv
+  /* الكتابة تُرفض إن كانت الفاتورة تغيّرت منذ قرأها المستخدم، بدل أن تكتب فوقها. */
+  update: async (id: string, updates: Partial<Invoice>, expectedVersion?: number) => {
+    await writeGuard("invoices", "invoices");
+    const result = await updateRecord<Invoice>(
+      "invoices",
+      id,
+      (current) => ({ ...current, ...updates, updatedAt: new Date().toISOString() }),
+      expectedVersion,
     );
-    await redisSet("invoices", updated);
-    return updated.find((inv) => inv.id === id);
+    if (!result.ok) {
+      if (result.reason === "conflict") throw new StoreConflictError(result.current);
+      return undefined;
+    }
+    return result.record;
   },
-  delete: async (id: string) => {
-    const all = await redisGet<Invoice[]>("invoices", []);
-    await redisSet("invoices", all.filter((inv) => inv.id !== id));
+  delete: async (id: string, expectedVersion?: number) => {
+    await writeGuard("invoices", "invoices");
+    const result = await removeRecord("invoices", id, expectedVersion);
+    if (!result.ok) {
+      if (result.reason === "conflict") throw new StoreConflictError(result.current);
+      return false;
+    }
+    return true;
   },
 };
 
@@ -960,65 +1011,94 @@ export interface StoreOrder {
 }
 
 export const storeOrdersDB = {
-  getAll: () => redisGet<StoreOrder[]>("store_orders", []),
-  getById: async (id: string) => {
-    const all = await redisGet<StoreOrder[]>("store_orders", []);
-    return all.find((o) => o.id === id);
-  },
+  getAll: () => listCollection<StoreOrder>("store_orders", "store_orders", []),
+  getById: async (id: string) => (await listCollection<StoreOrder>("store_orders", "store_orders", [])).find((o) => o.id === id),
   create: async (data: Omit<StoreOrder, "id" | "number" | "createdAt" | "updatedAt">) => {
-    const all = await redisGet<StoreOrder[]>("store_orders", []);
-    const year = new Date().getFullYear();
-    const counter = await redisIncr(`store_order_counter_${year}`);
+    await writeGuard("store_orders", "store_orders");
+    const all = await listCollection<StoreOrder>("store_orders", "store_orders", []);
     const newOrder: StoreOrder = {
       ...data,
-      id: Date.now().toString(),
-      number: `ORD-${year}-${String(counter).padStart(3, "0")}`,
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      number: nextNumber("ORD", all.map((order) => order.number)),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    await redisSet("store_orders", [newOrder, ...all]);
-    return newOrder;
+    const result = await createRecord<StoreOrder>("store_orders", newOrder);
+    if (!result.ok) throw new Error(`order create failed: ${result.reason}`);
+    return result.record;
   },
   updateStatus: async (id: string, status: StoreOrder["status"]) => {
-    const all = await redisGet<StoreOrder[]>("store_orders", []);
-    const updated = all.map((o) =>
-      o.id === id ? { ...o, status, updatedAt: new Date().toISOString() } : o
+    await writeGuard("store_orders", "store_orders");
+    const result = await updateRecord<StoreOrder>("store_orders", id, (current) => ({
+      ...current,
+      status,
+      updatedAt: new Date().toISOString(),
+    }));
+    return result.ok;
+  },
+  update: async (id: string, updates: Partial<StoreOrder>, expectedVersion?: number) => {
+    await writeGuard("store_orders", "store_orders");
+    const result = await updateRecord<StoreOrder>(
+      "store_orders",
+      id,
+      (current) => ({ ...current, ...updates, updatedAt: new Date().toISOString() }),
+      expectedVersion,
     );
-    await redisSet("store_orders", updated);
-    return updated.find((o) => o.id === id);
+    if (!result.ok) {
+      if (result.reason === "conflict") throw new StoreConflictError(result.current);
+      return undefined;
+    }
+    return result.record;
+  },
+  delete: async (id: string, expectedVersion?: number) => {
+    await writeGuard("store_orders", "store_orders");
+    const result = await removeRecord("store_orders", id, expectedVersion);
+    if (!result.ok) {
+      if (result.reason === "conflict") throw new StoreConflictError(result.current);
+      return false;
+    }
+    return true;
   },
 };
 
 export const contractsDB = {
-  getAll: () => redisGet<Contract[]>("contracts", []),
-  getById: async (id: string) => {
-    const all = await redisGet<Contract[]>("contracts", []);
-    return all.find((c) => c.id === id);
-  },
+  getAll: () => listCollection<Contract>("contracts", "contracts", []),
+  getById: async (id: string) => (await listCollection<Contract>("contracts", "contracts", [])).find((c) => c.id === id),
   create: async (data: Omit<Contract, "id" | "number" | "createdAt" | "updatedAt">) => {
-    const all = await redisGet<Contract[]>("contracts", []);
-    const year = new Date().getFullYear();
-    const counter = await redisIncr(`contract_counter_${year}`);
+    await writeGuard("contracts", "contracts");
+    const all = await listCollection<Contract>("contracts", "contracts", []);
     const newContract: Contract = {
       ...data,
-      id: Date.now().toString(),
-      number: `CTR-${year}-${String(counter).padStart(3, "0")}`,
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      number: nextNumber("C", all.map((contract) => contract.number)),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    await redisSet("contracts", [newContract, ...all]);
-    return newContract;
+    const result = await createRecord<Contract>("contracts", newContract);
+    if (!result.ok) throw new Error(`contract create failed: ${result.reason}`);
+    return result.record;
   },
-  update: async (id: string, updates: Partial<Contract>) => {
-    const all = await redisGet<Contract[]>("contracts", []);
-    const updated = all.map((c) =>
-      c.id === id ? { ...c, ...updates, updatedAt: new Date().toISOString() } : c
+  update: async (id: string, updates: Partial<Contract>, expectedVersion?: number) => {
+    await writeGuard("contracts", "contracts");
+    const result = await updateRecord<Contract>(
+      "contracts",
+      id,
+      (current) => ({ ...current, ...updates, updatedAt: new Date().toISOString() }),
+      expectedVersion,
     );
-    await redisSet("contracts", updated);
-    return updated.find((c) => c.id === id);
+    if (!result.ok) {
+      if (result.reason === "conflict") throw new StoreConflictError(result.current);
+      return undefined;
+    }
+    return result.record;
   },
-  delete: async (id: string) => {
-    const all = await redisGet<Contract[]>("contracts", []);
-    await redisSet("contracts", all.filter((c) => c.id !== id));
+  delete: async (id: string, expectedVersion?: number) => {
+    await writeGuard("contracts", "contracts");
+    const result = await removeRecord("contracts", id, expectedVersion);
+    if (!result.ok) {
+      if (result.reason === "conflict") throw new StoreConflictError(result.current);
+      return false;
+    }
+    return true;
   },
 };
