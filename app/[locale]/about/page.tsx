@@ -96,9 +96,17 @@ const copy = {
   },
 } as const;
 
+/* French reads the English page body; the metadata is written for French
+   readers so the tab and the search result are not in English. */
+const frMeta = {
+  title: "À propos | Un studio pour les boutiques Salla et Zid | Solimanx",
+  description:
+    "Un studio pour les marchands Salla et Zid en Arabie saoudite et dans le Golfe : boutiques, identité, référencement, marketing. Notre méthode et nos limites.",
+} as const;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const d = copy[locale === "ar" ? "ar" : "en"];
+  const d = locale === "fr" ? { ...copy.en, ...frMeta } : copy[locale === "ar" ? "ar" : "en"];
   const canonical = `${SITE_URL}/${locale}/about`;
   return {
     title: d.title,

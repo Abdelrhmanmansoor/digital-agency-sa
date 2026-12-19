@@ -37,9 +37,17 @@ const seo = {
   },
 } as const;
 
+/* French reads the English page body, but a French tab, search result and shared
+   link should not be in English, so the metadata is written for French readers. */
+const frMeta = {
+  title: "Services : design de boutiques Salla et Zid, référencement | Solimanx",
+  description:
+    "Boutique Salla clé en main, thème sur mesure, conversion, référencement, identité visuelle et automatisation. Commandez directement ou écrivez-nous.",
+} as const;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const d = seo[locale === "ar" ? "ar" : "en"];
+  const d = locale === "fr" ? frMeta : seo[locale === "ar" ? "ar" : "en"];
   return {
     title: d.title,
     description: d.description,
