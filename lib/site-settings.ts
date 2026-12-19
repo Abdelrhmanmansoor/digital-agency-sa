@@ -1,4 +1,4 @@
-import { unstable_cache, revalidateTag } from "next/cache";
+import { unstable_cache, revalidatePath, revalidateTag } from "next/cache";
 import { createRecord, getRecord, updateRecord } from "@/lib/record-store";
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -53,7 +53,7 @@ async function loadSettings(): Promise<SiteSettings> {
 }
 
 /** الإعداد كما تقرأه الصفحات العامة: مولّد مسبقًا ومتجدد كل دقيقة. */
-export const readSiteSettings = unstable_cache(loadSettings, ["site-settings"], { revalidate: 60, tags: [TAG] });
+export const readSiteSettings = unstable_cache(loadSettings, ["site-settings"], { revalidate: 15, tags: [TAG] });
 
 /** القراءة الطازجة للوحة الإدارة: الإدارة ترى الحقيقة الآن لا نسخة الدقيقة. */
 export async function readSiteSettingsFresh(): Promise<SiteSettings> {
@@ -80,7 +80,10 @@ export async function saveMaintenance(patch: Partial<MaintenanceSettings>): Prom
     if (!result.ok) throw new Error(`settings create failed: ${result.reason}`);
   }
 
-  /* الصفحات العامة تحمل هذا الوسم؛ إبطاله يجعل الإغلاق أو الفتح فوريًا. */
+  /* الصفحات العامة تحمل هذا الوسم؛ إبطاله يجعل الإغلاق أو الفتح فوريًا.
+     ونمسح معه كل الصفحات المخزّنة، لأن الإغلاق يخصّ الموقع كله لا صفحة واحدة:
+     صفحة لا تقرأ المخزن أصلًا (من نحن، تواصل) يجب أن ترى المفتاح فورًا. */
   revalidateTag(TAG);
+  revalidatePath("/", "layout");
   return next;
 }

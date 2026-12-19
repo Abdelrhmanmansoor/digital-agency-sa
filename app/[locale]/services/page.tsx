@@ -46,6 +46,10 @@ const frMeta = {
     "Boutique Salla clé en main, thème sur mesure, conversion, référencement, identité visuelle et automatisation. Commandez directement ou écrivez-nous.",
 } as const;
 
+/* دليل الخدمات من المخزن: لكل طلب، وإلا بقي الزائر على نسخة البناء. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const d = locale === "fr" ? frMeta : seo[locale === "ar" ? "ar" : "en"];

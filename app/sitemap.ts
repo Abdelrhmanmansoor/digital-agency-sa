@@ -37,6 +37,10 @@ function alternates(path: string) {
   return { languages: hreflangMap(path) };
 }
 
+/* خريطة الموقع من المخزن: لكل طلب، حتى لا تُعلن صفحة أُخفيت أو تنسى صفحة أُضيفت. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   /* الخدمات كما هي في المخزن: المخفي لا يُفهرس، والجديد يُفهرس. */

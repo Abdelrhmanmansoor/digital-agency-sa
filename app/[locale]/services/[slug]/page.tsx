@@ -12,6 +12,10 @@ interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
 
+/* صفحة الخدمة من المخزن: لكل طلب، وإلا بقي نص الخدمة القديم بعد الحفظ. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function generateStaticParams() {
   return CATALOG.flatMap((s) => ["ar", "en", "fr"].map((locale) => ({ locale, slug: s.slug })));
 }

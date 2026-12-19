@@ -33,6 +33,10 @@ const seo = {
   },
 } as const;
 
+/* فهرس المدونة من المخزن: لكل طلب. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

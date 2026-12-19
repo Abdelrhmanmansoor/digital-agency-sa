@@ -7,8 +7,8 @@ import { SITE_URL } from "@/lib/site";
 
    The feed carries the Arabic edition — the site's x-default locale — with
    each item linking to its own article page. */
-export const dynamic = "force-static";
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const esc = (s: string) =>
   s

@@ -29,7 +29,7 @@ export function isStaticPost(id: string): boolean {
 }
 
 let cache: { at: number; posts: StoredPost[] } | null = null;
-const CACHE_TTL_MS = 60_000;
+const CACHE_TTL_MS = 5_000;
 
 export function clearBlogCache() {
   cache = null;

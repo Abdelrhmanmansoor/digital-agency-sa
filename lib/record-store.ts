@@ -90,6 +90,9 @@ class BlobBackend implements RecordBackend {
       addRandomSuffix: false,
       allowOverwrite: !opts?.ifAbsent,
       contentType: "application/json",
+      /* بلا كاش على حافة الشبكة: القراءة بعد الكتابة يجب أن ترى ما كُتب،
+         وإلا رفضنا كتابة نجحت وقلنا «فشلت» — وهو ما كان يحدث في الإنتاج. */
+      cacheControlMaxAge: 0,
       token: this.token,
     });
   }
@@ -369,13 +372,19 @@ export async function getRecord<T extends { id: string }>(collection: string, id
 
 async function durableWrite<T extends { id: string }>(store: RecordBackend, collection: string, record: T): Promise<WriteResult<T>> {
   await store.write(collection, record.id, JSON.stringify(record));
-  /* لا نقول «تم» قبل أن نقرأ ما كتبناه. */
-  const readBack = parseRecord<T>(await store.read(collection, record.id));
+  /* لا نقول «تم» قبل أن نقرأ ما كتبناه. والقراءة قد تتأخر لحظة على مخزن
+     موزّع، فنعيدها ثلاث مرات قبل أن نحكم بالفشل: كتابة نجحت ثم رددناها
+     «فشلت» أسوأ من انتظار مئتي مللي ثانية. */
   const expected = (record as unknown as StoredRecord)._version;
-  if (!readBack || readBack.id !== record.id || (readBack as unknown as StoredRecord)._version !== expected) {
-    return { ok: false, reason: "not-durable" };
+  let readBack: T | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    readBack = parseRecord<T>(await store.read(collection, record.id));
+    if (readBack && readBack.id === record.id && (readBack as unknown as StoredRecord)._version === expected) {
+      return { ok: true, record: readBack };
+    }
+    await sleep(80 + attempt * 120);
   }
-  return { ok: true, record: readBack };
+  return { ok: false, reason: "not-durable" };
 }
 
 /** قفل على مفتاح واحد يسمح بتسلسل قرار يخص المجموعة كلها، مثل إسناد رقم. */
@@ -392,6 +401,15 @@ export async function withRecordLock<T>(collection: string, id: string, fn: () =
 }
 
 export async function createRecord<T extends { id: string }>(collection: string, record: T): Promise<WriteResult<T>> {
+  const first = await createOnce(collection, record);
+  if (!first.ok && (first.reason === "busy" || first.reason === "not-durable")) {
+    await sleep(150);
+    return await createOnce(collection, record);
+  }
+  return first;
+}
+
+async function createOnce<T extends { id: string }>(collection: string, record: T): Promise<WriteResult<T>> {
   const store = backend();
   if (!store) return { ok: false, reason: "no-store" };
   const token = await acquireLock(store, collection, record.id);
@@ -409,6 +427,22 @@ export async function createRecord<T extends { id: string }>(collection: string,
 }
 
 export async function updateRecord<T extends { id: string }>(
+  collection: string,
+  id: string,
+  mutate: (current: T) => T,
+  expectedVersion?: number,
+): Promise<WriteResult<T>> {
+  const first = await updateOnce(collection, id, mutate, expectedVersion);
+  /* قفل مشغول أو قراءة تحقّق متأخرة: محاولة ثانية بعد لحظة بدل إبلاغ
+     المستخدم بالفشل على كتابة لم يحدث فيها شيء خطأ. */
+  if (!first.ok && (first.reason === "busy" || first.reason === "not-durable")) {
+    await sleep(150);
+    return await updateOnce(collection, id, mutate, expectedVersion);
+  }
+  return first;
+}
+
+async function updateOnce<T extends { id: string }>(
   collection: string,
   id: string,
   mutate: (current: T) => T,

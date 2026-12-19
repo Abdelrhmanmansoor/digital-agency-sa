@@ -37,7 +37,7 @@ export function isStaticService(slug: string): boolean {
    المخزن في كل طلب تُضيف زمنًا بلا فائدة، فنبقي النتيجة دقيقة واحدة في
    الذاكرة، ونمسحها فورًا عند أي حفظ من اللوحة. */
 let cache: { at: number; services: StoredService[] } | null = null;
-const CACHE_TTL_MS = 60_000;
+const CACHE_TTL_MS = 5_000;
 
 export function clearServicesCache() {
   cache = null;
