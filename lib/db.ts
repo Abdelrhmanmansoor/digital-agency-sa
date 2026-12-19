@@ -1,4 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { nextInvoiceNumber } from "@/lib/invoice-view";
 
 /* Upstash Redis REST API — no packages needed, works on Vercel serverless.
    On the Worker there is no Upstash configured, and the old code silently threw
@@ -836,12 +837,12 @@ export const invoicesDB = {
   },
   create: async (data: Omit<Invoice, "id" | "number" | "createdAt" | "updatedAt">) => {
     const all = await redisGet<Invoice[]>("invoices", []);
-    const year = new Date().getFullYear();
-    const counter = await redisIncr(`invoice_counter_${year}`);
+    /* سلسلة واحدة يتابعها هو: S ثم سبعة أرقام. الرقم يُشتق من أعلى رقم
+       مستخدم، فلو أُعيد إنشاء القائمة أو فشل عدّاد لا يتكرر رقم فاتورة. */
     const newInvoice: Invoice = {
       ...data,
       id: Date.now().toString(),
-      number: `INV-${year}-${String(counter).padStart(3, "0")}`,
+      number: nextInvoiceNumber(all),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };

@@ -1,325 +1,197 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import AdminSidebar from "@/components/admin/AdminSidebar";
-import { Invoice } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { invoicesDB, type Invoice } from "@/lib/db";
+import { Desk, DeskSection, Icon } from "@/components/admin/Desk";
+import styles from "@/components/admin/Desk.module.css";
+import {
+  arabicDate,
+  dueLabel,
+  money,
+  currencyLabel,
+  remainingOf,
+  stateLabel,
+  stateOf,
+  summarize,
+  type InvoiceState,
+} from "@/lib/invoice-view";
 
-const STATUS_LABELS: Record<string, string> = {
-  draft: "مسودة",
-  sent: "مُرسلة",
-  paid: "مدفوعة",
-  cancelled: "ملغاة",
+/* حالة التخزين: الفواتير تُقرأ من نفس مخزن الطلبات. إن لم يكن مضبوطًا في
+   البيئة فالقائمة الفارغة كذبة، فنقولها صريحة بدلًا من «لا توجد فواتير». */
+const storeConfigured = Boolean(
+  (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) || process.env.BLOB_READ_WRITE_TOKEN,
+);
+
+const FILTERS = [
+  { key: "all", label: "الكل" },
+  { key: "open", label: "مفتوحة" },
+  { key: "overdue", label: "متأخرة" },
+  { key: "draft", label: "مسودات" },
+  { key: "paid", label: "مدفوعة" },
+] as const;
+
+const TONE: Record<InvoiceState, { bg: string; fg: string }> = {
+  draft: { bg: "#efece4", fg: "#5d5a52" },
+  sent: { bg: "#eaf1f7", fg: "#1f4f7a" },
+  partial: { bg: "#fdf2d8", fg: "#7a5a05" },
+  paid: { bg: "#e8f3ea", fg: "#1f5b3a" },
+  overdue: { bg: "#fbe9e5", fg: "#8a2f1d" },
+  cancelled: { bg: "#f0eeea", fg: "#6b675f" },
 };
 
-const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  draft: { bg: "rgba(255,255,255,0.08)", text: "#aaa" },
-  sent: { bg: "rgba(66,133,244,0.15)", text: "#4285F4" },
-  paid: { bg: "rgba(34,197,94,0.15)", text: "#22C55E" },
-  cancelled: { bg: "rgba(239,68,68,0.15)", text: "#EF4444" },
-};
-
-function fmt(n: number) {
-  return n.toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function matches(invoice: Invoice, filter: string): boolean {
+  const state = stateOf(invoice);
+  if (filter === "all") return true;
+  if (filter === "open") return state === "sent" || state === "partial" || state === "overdue";
+  return state === filter;
 }
 
-export default function InvoicesPage() {
-  const router = useRouter();
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("all");
-  const [query, setQuery] = useState("");
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState<string | null>(null);
+function InvoiceRow({ invoice }: { invoice: Invoice }) {
+  const state = stateOf(invoice);
+  const tone = TONE[state];
+  const remaining = remainingOf(invoice);
+  return (
+    <li>
+      <Link href={`/admin/invoices/${invoice.id}`} prefetch={false} className={styles.row} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
+        <span style={{ display: "grid", gap: 3, minWidth: 0 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
+            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 12.5, fontWeight: 700, color: "var(--ochre)", direction: "ltr" }}>
+              {invoice.number}
+            </span>
+            <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 20, background: tone.bg, color: tone.fg }}>
+              {stateLabel(state)}
+            </span>
+          </span>
+          <strong style={{ fontSize: 14.5, overflowWrap: "anywhere" }} dir="auto">
+            {invoice.clientName || "بلا اسم"}
+          </strong>
+          <small style={{ fontSize: 11.5 }}>
+            {state === "overdue" ? `تأخرت · ${dueLabel(invoice).replace("استحقاق ", "كان الاستحقاق ")}` : dueLabel(invoice)}
+          </small>
+        </span>
+        <span style={{ display: "grid", justifyItems: "end", gap: 3, textAlign: "end" }}>
+          <strong style={{ fontSize: 15, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+            {money(invoice.total)} <span style={{ fontSize: 11, color: "var(--muted)" }}>{currencyLabel(invoice.currency)}</span>
+          </strong>
+          {state === "partial" && (
+            <small style={{ fontSize: 11, whiteSpace: "nowrap" }}>متبقٍ {money(remaining)}</small>
+          )}
+          <Icon name="arrow" />
+        </span>
+      </Link>
+    </li>
+  );
+}
 
-  useEffect(() => {
-    fetch("/api/admin/invoices")
-      .then((r) => {
-        if (r.status === 401) { router.push("/admin"); return null; }
-        return r.json();
-      })
-      .then((data) => { if (data) setInvoices(data); })
-      .finally(() => setLoading(false));
-  }, [router]);
+export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  if (!(await getSession())) redirect("/admin");
+  const params = await searchParams;
+  const filter = FILTERS.some((f) => f.key === params.status) ? (params.status as string) : "open";
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("هل تريد حذف هذه الفاتورة؟")) return;
-    setDeleting(id);
-    await fetch(`/api/admin/invoices/${id}`, { method: "DELETE" });
-    setInvoices((prev) => prev.filter((inv) => inv.id !== id));
-    setDeleting(null);
-  };
-
-  /* بحث واحد يغطي رقم الفاتورة واسم العميل والشركة — لا حاجة لأكثر من ذلك
-     عند هذا الحجم. */
-  const needle = query.trim().toLowerCase();
-  const filtered = invoices
-    .filter((inv) => filter === "all" || inv.status === filter)
-    .filter((inv) =>
-      !needle ||
-      [inv.number, inv.clientName, inv.clientCompany, inv.clientEmail]
-        .some((field) => (field ?? "").toLowerCase().includes(needle))
-    );
-
-  const copyLink = async (inv: Invoice) => {
-    if (!inv.publicId) return;
-    const url = `${window.location.origin}/invoice/${inv.publicId}`;
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      const el = document.createElement("textarea");
-      el.value = url;
-      document.body.appendChild(el);
-      el.select();
-      try { document.execCommand("copy"); } catch { /* تجاهل */ }
-      document.body.removeChild(el);
-    }
-    setCopiedId(inv.id);
-    setTimeout(() => setCopiedId(null), 1800);
-  };
+  const invoices = storeConfigured ? await invoicesDB.getAll() : [];
+  const summary = summarize(invoices);
+  const rows = invoices
+    .filter((invoice) => matches(invoice, filter))
+    .sort((a, b) => {
+      /* المتأخرة أولًا ثم الأقرب استحقاقًا: هذا ترتيب ما يحتاج متابعة، لا
+         ترتيب ما أُنشئ آخرًا. */
+      const order: Record<string, number> = { overdue: 0, sent: 1, partial: 1, draft: 2, paid: 3, cancelled: 4 };
+      const byState = (order[stateOf(a)] ?? 9) - (order[stateOf(b)] ?? 9);
+      if (byState !== 0) return byState;
+      return (a.dueDate || "9999").localeCompare(b.dueDate || "9999");
+    });
 
   return (
-    <div>
-      <AdminSidebar />
-      <div className="admin-main" style={{ background: "#0A0A0A", padding: "40px 48px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>
-
-        {/* Header */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "24px" }}>
-          <div>
-            <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>
-              الفواتير
-            </h1>
-            <p style={{ fontSize: "14px", color: "rgba(255,255,255,0.62)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
-              إنشاء وإدارة فواتير العملاء
-            </p>
-          </div>
-          <Link href="/admin/invoices/new">
-            <button
-              style={{
-                background: "#F0B100",
-                color: "#0A0A0A",
-                border: "none",
-                borderRadius: "10px",
-                padding: "12px 24px",
-                fontSize: "15px",
-                fontWeight: 700,
-                cursor: "pointer",
-                fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
-              }}
-            >
-              + فاتورة جديدة
-            </button>
+    <Desk active="/admin/invoices" title="الفواتير" subtitle="أنشئ فاتورة، أرسلها، واعرف المستحق والمتأخر بنظرة.">
+      <section data-own-spacing className={styles.hero}>
+        <p className={styles.eyebrow}>المستحق الآن</p>
+        <h2 style={{ fontSize: 30, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
+          {money(summary.outstanding)} <span style={{ fontSize: 16, fontWeight: 600 }}>ر.س</span>
+        </h2>
+        <p style={{ fontSize: 13, opacity: 0.9 }}>
+          {storeConfigured
+            ? summary.overdueCount > 0
+              ? `${summary.overdueCount} فاتورة متأخرة بمبلغ ${money(summary.overdueTotal)} ر.س · ${summary.openCount} فاتورة مفتوحة`
+              : summary.openCount > 0
+                ? `${summary.openCount} فاتورة مفتوحة، ولا شيء متأخر`
+                : "لا فواتير مفتوحة الآن"
+            : "مخزن الفواتير غير مضبوط في هذه البيئة"}
+        </p>
+        <div className={styles.actions} style={{ marginTop: 4 }}>
+          <Link href="/admin/invoices/new" prefetch={false} className={styles.action} style={{ minHeight: 46, padding: "10px 16px", fontSize: 14.5 }}>
+            + فاتورة جديدة
           </Link>
         </div>
+      </section>
 
-        {/* Search */}
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="ابحث برقم الفاتورة أو اسم العميل..."
-          style={{
-            width: "100%",
-            maxWidth: "420px",
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: "10px",
-            padding: "11px 16px",
-            color: "#FAFAF7",
-            fontSize: "14px",
-            fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
-            outline: "none",
-            marginBottom: "16px",
-          }}
-        />
+      {!storeConfigured && (
+        <p className={styles.notice} role="status">
+          ما قدرنا نقرأ الفواتير الآن لأن مخزن البيانات غير مضبوط. لن تُحفظ فاتورة جديدة قبل ضبطه.
+        </p>
+      )}
 
-        {/* Filter tabs */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "24px" }}>
-          {["all", "draft", "sent", "paid", "cancelled"].map((s) => (
-            <button
-              key={s}
-              onClick={() => setFilter(s)}
+      <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }} role="tablist" aria-label="تصفية الفواتير">
+        {FILTERS.map((item) => {
+          const active = filter === item.key;
+          return (
+            <Link
+              key={item.key}
+              href={`/admin/invoices?status=${item.key}`}
+              prefetch={false}
+              role="tab"
+              aria-selected={active}
               style={{
-                background: filter === s ? "rgba(240,177,0,0.15)" : "rgba(255,255,255,0.04)",
-                border: `1px solid ${filter === s ? "rgba(240,177,0,0.4)" : "rgba(255,255,255,0.08)"}`,
-                color: filter === s ? "#F0B100" : "rgba(255,255,255,0.5)",
-                borderRadius: "8px",
-                padding: "8px 12px",
-                minHeight: "44px",
-                fontSize: "13px",
-                cursor: "pointer",
-                fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
+                flex: "none",
+                minHeight: 42,
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "0 13px",
+                borderRadius: 999,
+                fontSize: 13,
+                fontWeight: 700,
+                border: `1px solid ${active ? "#e0c17a" : "var(--line)"}`,
+                background: active ? "#fcf0c9" : "var(--card)",
+                color: active ? "var(--ochre)" : "var(--muted)",
               }}
             >
-              {s === "all" ? "الكل" : STATUS_LABELS[s]}
-            </button>
-          ))}
-        </div>
+              {item.label}
+            </Link>
+          );
+        })}
+      </div>
 
-        {/* Table */}
-        {loading ? (
-          <div style={{ color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>
-            جارٍ التحميل...
-          </div>
-        ) : filtered.length === 0 ? (
-          <div style={{ color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>
-            لا توجد فواتير
-          </div>
+      <DeskSection title={filter === "all" ? "كل الفواتير" : FILTERS.find((f) => f.key === filter)?.label ?? "الفواتير"}>
+        {rows.length > 0 ? (
+          <ul className={styles.list}>
+            {rows.map((invoice) => (
+              <InvoiceRow key={invoice.id} invoice={invoice} />
+            ))}
+          </ul>
         ) : (
-          <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "14px", overflowX: "auto" }}>
-            <table style={{ width: "100%", minWidth: "720px", borderCollapse: "collapse" }}>
-              <thead>
-                <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-                  {["رقم الفاتورة", "العميل", "الإجمالي", "تاريخ الإصدار", "الحالة", "الرابط الخاص", "إجراءات"].map((h) => (
-                    <th
-                      key={h}
-                      style={{
-                        padding: "14px 20px",
-                        textAlign: "right",
-                        fontFamily: "Space Mono, monospace",
-                        fontSize: "10px",
-                        color: "rgba(255,255,255,0.62)",
-                        letterSpacing: "0.1em",
-                        fontWeight: 400,
-                      }}
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((inv) => (
-                  <tr
-                    key={inv.id}
-                    style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}
-                  >
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{ fontFamily: "Space Mono, monospace", fontSize: "13px", color: "#F0B100", fontWeight: 600 }}>
-                        {inv.number}
-                      </span>
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <div style={{ fontSize: "14px", fontWeight: 600, color: "#FAFAF7" }}>
-                        {inv.clientName}
-                      </div>
-                      {inv.clientCompany && (
-                        <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "2px" }}>
-                          {inv.clientCompany}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{ fontFamily: "Space Mono, monospace", fontSize: "13px", color: "#FAFAF7" }}>
-                        {fmt(inv.total)} {inv.currency}
-                      </span>
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{ fontFamily: "Space Mono, monospace", fontSize: "11px", color: "rgba(255,255,255,0.5)" }}>
-                        {new Date(inv.issueDate).toLocaleDateString("ar-SA")}
-                      </span>
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{
-                        padding: "4px 12px",
-                        borderRadius: "20px",
-                        fontSize: "12px",
-                        fontWeight: 600,
-                        background: STATUS_COLORS[inv.status]?.bg,
-                        color: STATUS_COLORS[inv.status]?.text,
-                        fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
-                      }}>
-                        {STATUS_LABELS[inv.status] ?? inv.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      {!inv.publicId ? (
-                        <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace" }}>
-                          — لم يُنشأ
-                        </span>
-                      ) : (
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <button
-                            onClick={() => copyLink(inv)}
-                            title={`/invoice/${inv.publicId}`}
-                            style={{
-                              background: copiedId === inv.id ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.05)",
-                              border: `1px solid ${copiedId === inv.id ? "rgba(34,197,94,0.35)" : "rgba(255,255,255,0.1)"}`,
-                              color: copiedId === inv.id ? "#22C55E" : "rgba(255,255,255,0.6)",
-                              borderRadius: "6px",
-                              padding: "6px 12px",
-                              fontSize: "12px",
-                              cursor: "pointer",
-                              fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
-                            }}
-                          >
-                            {copiedId === inv.id ? "تم النسخ ✓" : "نسخ الرابط"}
-                          </button>
-                          {inv.shareEnabled === false && (
-                            <span style={{ fontSize: "11px", color: "#EF4444", fontFamily: "Space Mono, monospace" }}>موقوف</span>
-                          )}
-                          {inv.sharePasswordHash && (
-                            <span title="محمية بكلمة مرور" style={{ fontSize: "12px" }}>🔒</span>
-                          )}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <div style={{ display: "flex", gap: "8px" }}>
-                        <Link href={`/admin/invoices/${inv.id}`}>
-                          <button style={{
-                            background: "rgba(240,177,0,0.1)",
-                            border: "1px solid rgba(240,177,0,0.3)",
-                            color: "#F0B100",
-                            borderRadius: "6px",
-                            padding: "6px 12px",
-                            fontSize: "12px",
-                            cursor: "pointer",
-                            fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
-                          }}>
-                            عرض
-                          </button>
-                        </Link>
-                        <Link href={`/admin/invoices/${inv.id}/edit`}>
-                          <button style={{
-                            background: "rgba(255,255,255,0.05)",
-                            border: "1px solid rgba(255,255,255,0.1)",
-                            color: "rgba(255,255,255,0.6)",
-                            borderRadius: "6px",
-                            padding: "6px 12px",
-                            fontSize: "12px",
-                            cursor: "pointer",
-                            fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
-                          }}>
-                            تعديل
-                          </button>
-                        </Link>
-                        <button
-                          onClick={() => handleDelete(inv.id)}
-                          disabled={deleting === inv.id}
-                          style={{
-                            background: "rgba(239,68,68,0.08)",
-                            border: "1px solid rgba(239,68,68,0.2)",
-                            color: "#EF4444",
-                            borderRadius: "6px",
-                            padding: "6px 12px",
-                            fontSize: "12px",
-                            cursor: "pointer",
-                            fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
-                            opacity: deleting === inv.id ? 0.5 : 1,
-                          }}
-                        >
-                          حذف
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className={styles.empty}>
+            <span className={styles.icon}>
+              <Icon name="bill" />
+            </span>
+            <h3>{invoices.length === 0 ? "ما فيه فواتير بعد" : "ما فيه فواتير في هذا التصنيف"}</h3>
+            <p>
+              {invoices.length === 0
+                ? "أول فاتورة تُنشأ هنا تأخذ رقمًا في سلسلة S، وتظهر للعميل برابط خاص."
+                : "جرّب تصنيفًا آخر، أو أنشئ فاتورة جديدة."}
+            </p>
+            {invoices.length === 0 && (
+              <Link href="/admin/invoices/new" prefetch={false} className={styles.action} style={{ minHeight: 44 }}>
+                إنشاء فاتورة
+              </Link>
+            )}
           </div>
         )}
-      </div>
-    </div>
+      </DeskSection>
+
+      {invoices.length > 0 && (
+        <p className={styles.muted} style={{ fontSize: 11.5, textAlign: "center" }}>
+          آخر تحديث للقائمة: {arabicDate(new Date().toISOString())}
+        </p>
+      )}
+    </Desk>
   );
 }
