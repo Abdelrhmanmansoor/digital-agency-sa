@@ -582,6 +582,9 @@ async function writeGuard(collection: string, legacyKey: string): Promise<void> 
    صدر فعلًا، ثم يزيد واحدًا مع كل مستند. */
 const COUNTERS = "counters";
 
+/* أرضية ترقيم العقود: أول عقد صدر كان C-2026-001، فلا يُعاد رقم دونه. */
+export const CONTRACT_NUMBER_FLOOR = 2;
+
 /* آخر رقم فاتورة صدر فعلًا في الإنتاج. يُرفع يدويًا مع كل إصدار جديد. */
 const INVOICE_NUMBER_FLOOR = 77;
 
@@ -1178,7 +1181,7 @@ export const contractsDB = {
       () =>
         nextDocumentNumber(
           "contract",
-          0,
+          CONTRACT_NUMBER_FLOOR,
           async () => {
             const all = await listCollection<Contract>("contracts", "contracts", []);
             let highest = 0;
