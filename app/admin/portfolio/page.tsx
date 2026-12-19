@@ -1,38 +1,29 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { projectsDB, type Project } from "@/lib/db";
+import { readWorkEntries } from "@/lib/work-showcase";
 import { Desk, DeskSection, Icon } from "@/components/admin/Desk";
 import styles from "@/components/admin/Desk.module.css";
-
-const CATEGORY_LABELS: Record<string, string> = {
-  salla: "متاجر سلة",
-  zid: "متاجر زد",
-  websites: "مواقع",
-  branding: "هوية بصرية",
-  marketing: "تسويق",
-};
 
 export default async function PortfolioPage() {
   if (!(await getSession())) redirect("/admin");
 
-  const projects = await projectsDB.getAll();
-  const featured = projects.filter((project) => project.featured).length;
-  const rows = [...projects].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  /* معرض الرئيسية الحقيقي: أعمال الكود + سجلات المخزن، بحالتها. */
+  const rows = await readWorkEntries();
+  const live = rows.filter((entry) => entry.published).length;
+  const hidden = rows.length - live;
 
   return (
     <Desk active="/admin/portfolio" section="المحتوى" title="نماذج الأعمال" subtitle="الأعمال المعروضة في الموقع، وترتيب ظهورها.">
       <section data-own-spacing className={styles.hero}>
         <p className={styles.eyebrow}>معرض الأعمال</p>
         <h2 style={{ fontSize: 30, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
-          {projects.length} <span style={{ fontSize: 16, fontWeight: 600 }}>عمل</span>
+          {rows.length} <span style={{ fontSize: 16, fontWeight: 600 }}>عمل</span>
         </h2>
         <p style={{ fontSize: 13, opacity: 0.9 }}>
-          {projects.length === 0
+          {rows.length === 0
             ? "ما فيه أعمال بعد."
-            : featured > 0
-              ? `${featured} منها مميّز في الصفحة الرئيسية`
-              : "ولا واحد منها مميّز في الرئيسية"}
+            : `${live} في معرض الرئيسية${hidden > 0 ? ` · ${hidden} مخفي` : ""}`}
         </p>
         <div className={styles.actions} style={{ marginTop: 4 }}>
           <Link href="/admin/portfolio/new" prefetch={false} className={styles.action} style={{ minHeight: 46, padding: "10px 16px", fontSize: 14.5 }}>
@@ -44,20 +35,18 @@ export default async function PortfolioPage() {
       <DeskSection title="كل الأعمال">
         {rows.length > 0 ? (
           <ul className={styles.list}>
-            {rows.map((project: Project) => (
-              <li key={project.id}>
-                <Link href={`/admin/portfolio/${project.id}/edit`} prefetch={false} className={styles.row} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
+            {rows.map((entry) => (
+              <li key={entry.key}>
+                <Link href={`/admin/portfolio/${entry.key}`} prefetch={false} className={styles.row} style={{ gridTemplateColumns: "minmax(0,1fr) auto", opacity: entry.published ? 1 : 0.7 }}>
                   <span style={{ display: "grid", gap: 3, minWidth: 0 }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
-                      {project.featured && (
-                        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 20, background: "#fcf0c9", color: "var(--ochre)" }}>
-                          مميّز
-                        </span>
-                      )}
-                      <small style={{ fontSize: 10.5 }}>{CATEGORY_LABELS[project.category] ?? project.category}</small>
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 20, background: entry.published ? "#e8f3ea" : "#f0eeea", color: entry.published ? "#1f5b3a" : "#6b675f" }}>
+                        {entry.published ? "في الرئيسية" : "مخفي"}
+                      </span>
+                      <small style={{ fontSize: 10.5, direction: "ltr" }}>{entry.domain}</small>
                     </span>
-                    <strong style={{ fontSize: 14.5, overflowWrap: "anywhere" }} dir="auto">{project.nameAr || project.nameEn}</strong>
-                    <small style={{ fontSize: 11.5 }} dir="ltr">{project.url && project.url !== "#" ? project.url : "بلا رابط"}</small>
+                    <strong style={{ fontSize: 14.5, overflowWrap: "anywhere" }} dir="auto">{entry.name}</strong>
+                    <small style={{ fontSize: 11.5 }} dir="ltr">{entry.url || "بلا رابط"}</small>
                   </span>
                   <Icon name="arrow" />
                 </Link>

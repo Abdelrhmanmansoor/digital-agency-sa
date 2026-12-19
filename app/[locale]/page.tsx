@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import HomeExperience from "@/components/home/HomeExperience";
+import { readWorkEntries } from "@/lib/work-showcase";
 import SiteShell from "@/components/layout/SiteShell";
 import { HOME_FAQ } from "@/lib/home-faq";
 import { SITE_URL } from "@/lib/site";
@@ -67,5 +68,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Solimanx", item: `${SITE_URL}/${lang}` }] },
     ],
   };
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /><SiteShell><HomeExperience locale={lang} /></SiteShell></>;
+  /* المعرض من المخزن فوق الكود: الأعمال الثلاثة عشر كما هي حتى يعدّلها،
+     وسجل بلا أصل في الكود يبقى مخفيًا حتى ينشره هو. */
+  const entries = await readWorkEntries();
+  const showcase = entries
+    .filter((entry) => entry.published)
+    .map((entry) => ({
+      key: entry.key,
+      name: entry.name,
+      note: entry.note,
+      url: entry.url,
+      domain: entry.domain,
+      shot: entry.shot ?? entry.fallback ?? "",
+      fallback: entry.fallback,
+      noSeo: entry.noSeo,
+    }));
+
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /><SiteShell><HomeExperience locale={lang} showcase={showcase} /></SiteShell></>;
 }

@@ -13,7 +13,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const project = await projectsDB.create(body);
+    /* العمل الجديد يبدأ مخفيًا: لا يظهر في الرئيسية حتى يُنشر من اللوحة. */
+    const project = await projectsDB.create({ ...body, published: body?.published === true });
     return NextResponse.json(project, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Invalid data" }, { status: 400 });

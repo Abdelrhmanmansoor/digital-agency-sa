@@ -20,7 +20,7 @@ import { MARKETS } from "@/lib/markets";
 import HomeFaq from "./HomeFaq";
 import CategorySlider from "./CategorySlider";
 import AiPortfolio from "./AiPortfolio";
-import WorkShowcase from "./WorkShowcase";
+import WorkShowcase, { type ShowcaseItem } from "./WorkShowcase";
 import { homeFeed } from "@/lib/ai-portfolio";
 import styles from "./HomeExperience.module.css";
 
@@ -376,7 +376,7 @@ function daysLabel(n: number, lang: Lang) {
   return `${n} ${lang === "fr" ? "jours" : "days"}`;
 }
 
-export default function HomeExperience({ locale: rawLocale }: { locale: string }) {
+export default function HomeExperience({ locale: rawLocale, showcase }: { locale: string; showcase?: ShowcaseItem[] }) {
   const lang = (rawLocale in copy ? rawLocale : "en") as Lang;
   const t = copy[lang];
   const faq = HOME_FAQ[lang] ?? HOME_FAQ.en;
@@ -662,7 +662,7 @@ export default function HomeExperience({ locale: rawLocale }: { locale: string }
           <WorkShowcase
             lang={lang}
             visit={t.visit}
-            items={WORK.map((p) => ({ key: p.key, name: p.name, note: p.note, url: p.url, domain: p.domain, shot: liveShot(p), fallback: p.shot, noSeo: p.noSeo }))}
+            items={showcase ?? WORK.map((p) => ({ key: p.key, name: p.name, note: p.note, url: p.url, domain: p.domain, shot: liveShot(p), fallback: p.shot, noSeo: p.noSeo }))}
           />
         </div>
       </section>

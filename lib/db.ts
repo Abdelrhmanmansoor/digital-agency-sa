@@ -151,6 +151,8 @@ export interface Article {
 
 export interface Project {
   id: string;
+  /** يظهر في معرض الرئيسية؟ السجل الجديد يبدأ مخفيًا حتى يظهره هو. */
+  published?: boolean;
   nameAr: string;
   nameEn: string;
   descriptionAr: string;
