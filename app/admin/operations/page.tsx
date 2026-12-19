@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { readInbox } from "@/lib/admin-inbox";
 import { clientOrdersDB } from "@/lib/client-db";
 import { contractsDB, invoicesDB } from "@/lib/db";
+import { readServices } from "@/lib/services-store";
 import { ActionTile, Desk, DeskSection, Icon } from "@/components/admin/Desk";
 import { DeskSignOut } from "@/components/admin/DeskSignOut";
 import styles from "@/components/admin/Desk.module.css";
@@ -40,12 +41,14 @@ function AttentionRow({ href, icon, label, detail }: { href: string; icon: "mail
 export default async function OperationsPage() {
   if (!(await getSession())) redirect("/admin");
 
-  const [inbox, invoices, contracts, orders] = await Promise.all([
+  const [inbox, invoices, contracts, orders, services] = await Promise.all([
     readInbox(),
     storeConfigured ? invoicesDB.getAll() : Promise.resolve([]),
     storeConfigured ? contractsDB.getAll() : Promise.resolve([]),
     storeConfigured ? clientOrdersDB.getAll() : Promise.resolve([]),
+    readServices(),
   ]);
+  const servicesCount = services.length;
 
   const newLeads = inbox.ok ? inbox.leads.filter((lead) => lead.status === "new").length : 0;
   const summary = summarize(invoices);

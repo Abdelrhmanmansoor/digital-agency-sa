@@ -3,7 +3,8 @@ import Link from "next/link";
 import SiteShell from "@/components/layout/SiteShell";
 import { PageHero, PageShell, Section, SectionHead, ui } from "@/components/layout/PageShell";
 import { PRODUCTS } from "@/lib/store-data";
-import { CATALOG, CATALOG_CATEGORIES } from "@/lib/services-catalog";
+import { CATALOG_CATEGORIES } from "@/lib/services-catalog";
+import { readServices } from "@/lib/services-store";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 import { getWhatsAppLink } from "@/lib/utils";
 import CatalogBrowser from "@/components/services/CatalogBrowser";
@@ -60,6 +61,8 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   const ar = locale === "ar";
   const d = seo[ar ? "ar" : "en"];
+  /* الخدمات من المخزن مع الكود، والمخفي منها لا يظهر للزائر. */
+  const catalog = await readServices();
   const items = [...PRODUCTS].filter((p) => p.inStock).sort((a, b) => a.order - b.order);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -84,7 +87,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
           crumbsLabel={ar ? "مسار التنقل" : "Breadcrumb"}
           aside={
             <a href="#catalog" className={ui.pillLink}>
-              {ar ? `تصفّح الدليل الكامل (${CATALOG.length.toLocaleString("ar-SA")} خدمة)` : `Browse the full catalogue (${CATALOG.length} services)`}
+              {ar ? `تصفّح الدليل الكامل (${catalog.length.toLocaleString("ar-SA")} خدمة)` : `Browse the full catalogue (${catalog.length} services)`}
             </a>
           }
         />
@@ -107,12 +110,12 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
         </Section>
 
         <Section id="catalog">
-          <SectionHead kicker={ar ? "الدليل" : "Catalog"} title={d.catalogTitle} lead={d.catalogLead(CATALOG.length)} />
+          <SectionHead kicker={ar ? "الدليل" : "Catalog"} title={d.catalogTitle} lead={d.catalogLead(catalog.length)} />
           <CatalogBrowser
             locale={ar ? "ar" : "en"}
             whatsappBase={getWhatsAppLink()}
             categories={CATALOG_CATEGORIES.map((c) => ({ id: c.id, name: ar ? c.ar : c.en, blurb: ar ? c.blurbAr : c.blurbEn }))}
-            services={CATALOG.map((x) => ({
+            services={catalog.map((x) => ({
               slug: x.slug,
               cat: x.cat,
               name: ar ? x.ar : x.en,

@@ -17,6 +17,7 @@ export default async function DashboardPage() {
       <ActionTile icon="bill" title="الفواتير" subtitle="عرض وإدارة الفواتير" href="/admin/invoices"/>
       <ActionTile icon="file" title="العقود" subtitle="العقود الحالية" href="/admin/contracts"/>
       <ActionTile icon="person" title="العملاء" subtitle="قائمة العملاء الحالية" href="/admin/clients"/>
+      <ActionTile icon="web" title="الخدمات" subtitle="أضف وعدّل خدمات الموقع" href="/admin/services"/>
       <ActionTile icon="grid" title="كل الأقسام" subtitle="الأدوات المتاحة الآن" href="/admin/operations"/>
     </div></DeskSection></div>
   </Desk>;

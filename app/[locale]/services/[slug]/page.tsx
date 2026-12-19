@@ -3,15 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteShell from "@/components/layout/SiteShell";
 import { PageShell, PageHero, Section, SectionHead, ui } from "@/components/layout/PageShell";
-import { CATALOG, CATALOG_CATEGORIES, type CatalogService } from "@/lib/services-catalog";
+import { CATALOG, CATALOG_CATEGORIES } from "@/lib/services-catalog";
+import { readPublishedService, readServices } from "@/lib/services-store";
 import { SITE_URL, hreflangMap } from "@/lib/site";
 import { getWhatsAppLink } from "@/lib/utils";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
-
-const bySlug = (slug: string): CatalogService | undefined => CATALOG.find((s) => s.slug === slug);
 
 export async function generateStaticParams() {
   return CATALOG.flatMap((s) => ["ar", "en", "fr"].map((locale) => ({ locale, slug: s.slug })));
@@ -68,7 +67,7 @@ const copy = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const s = bySlug(slug);
+  const s = await readPublishedService(slug);
   if (!s) return { title: "Not found", robots: { index: false, follow: false } };
   const ar = locale === "ar";
   const name = ar ? s.ar : s.en;
@@ -97,7 +96,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CatalogServicePage({ params }: Props) {
   const { locale, slug } = await params;
-  const s = bySlug(slug);
+  /* الدليل من المخزن إن وُجد، وإلا من الكود. المخفي لا صفحة له. */
+  const catalog = await readServices();
+  const s = catalog.find((item) => item.slug === slug);
   if (!s) notFound();
 
   const ar = locale === "ar";
@@ -110,8 +111,8 @@ export default async function CatalogServicePage({ params }: Props) {
   const catHref = `/${locale}/services#cat-${cat.id}`;
   /* Neighbours in the catalogue first (the services listed around this one
      are the closest in scope), then the rest of the category. */
-  const siblings = CATALOG.filter((x) => x.cat === s.cat && x.slug !== s.slug);
-  const at = CATALOG.filter((x) => x.cat === s.cat).findIndex((x) => x.slug === s.slug);
+  const siblings = catalog.filter((x) => x.cat === s.cat && x.slug !== s.slug);
+  const at = catalog.filter((x) => x.cat === s.cat).findIndex((x) => x.slug === s.slug);
   const related = [...siblings.slice(at), ...siblings.slice(0, at)].slice(0, 3);
 
   const jsonLd = {

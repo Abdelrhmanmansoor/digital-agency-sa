@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/lib/store-data";
-import { CATALOG } from "@/lib/services-catalog";
+import { readServices } from "@/lib/services-store";
 import { ARTICLES } from "@/lib/articles";
 import { MARKETS } from "@/lib/markets";
 import { CITY_LANDINGS, PRACTICE_LANDINGS } from "@/lib/legal-landing";
@@ -37,8 +37,10 @@ function alternates(path: string) {
   return { languages: hreflangMap(path) };
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
+  /* الخدمات كما هي في المخزن: المخفي لا يُفهرس، والجديد يُفهرس. */
+  const services = await readServices();
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of LOCALES) {
@@ -64,7 +66,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
 
     /* The service catalogue: one page per service, priced only by quote. */
-    for (const service of CATALOG) {
+    for (const service of services) {
       const path = `/services/${service.slug}`;
       entries.push({
         url: `${SITE_URL}/${locale}${path}`,
