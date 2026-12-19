@@ -1,175 +1,230 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import AdminSidebar from "@/components/admin/AdminSidebar";
-import { Contract } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { contractsDB, type Contract } from "@/lib/db";
+import { Desk, DeskSection, Icon } from "@/components/admin/Desk";
+import styles from "@/components/admin/Desk.module.css";
+import { arabicDate, money, round2 } from "@/lib/invoice-view";
 
-const TYPE_LABELS: Record<string, string> = {
+/* نفس قاعدة الفواتير: إن لم يكن المخزن مضبوطًا فالقائمة الفارغة ليست «لا عقود»،
+   بل مخزن لم يُقرأ. نقولها صريحة بدلًا من طمأنة كاذبة. */
+const storeConfigured = Boolean(
+  (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) || process.env.BLOB_READ_WRITE_TOKEN,
+);
+
+const TYPE_LABELS: Record<Contract["type"], string> = {
   "service-agreement": "عقد خدمات",
   maintenance: "صيانة ودعم",
   marketing: "تسويق رقمي",
   custom: "مخصص",
 };
 
-const STATUS_LABELS: Record<string, string> = {
+type ContractStatus = Contract["status"];
+
+const STATUS_LABELS: Record<ContractStatus, string> = {
   draft: "مسودة",
   active: "نشط",
   completed: "مكتمل",
   terminated: "منتهي",
 };
 
-const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  draft: { bg: "rgba(255,255,255,0.08)", text: "#aaa" },
-  active: { bg: "rgba(240,177,0,0.15)", text: "#F0B100" },
-  completed: { bg: "rgba(34,197,94,0.15)", text: "#22C55E" },
-  terminated: { bg: "rgba(239,68,68,0.15)", text: "#EF4444" },
+const STATUS_TONE: Record<ContractStatus, { bg: string; fg: string }> = {
+  draft: { bg: "#efece4", fg: "#5d5a52" },
+  active: { bg: "#eaf1f7", fg: "#1f4f7a" },
+  completed: { bg: "#e8f3ea", fg: "#1f5b3a" },
+  terminated: { bg: "#f0eeea", fg: "#6b675f" },
 };
 
-function fmt(n: number) {
-  return n.toLocaleString("en-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const FILTERS = [
+  { key: "all", label: "الكل" },
+  { key: "active", label: "نشطة" },
+  { key: "draft", label: "مسودات" },
+  { key: "completed", label: "مكتملة" },
+  { key: "terminated", label: "منتهية" },
+] as const;
+
+/** عدّ عربي سليم: للمثنى صيغته، وللجمع صيغته. «2 عقود سارية» تُقرأ كترجمة،
+    و«عقدان ساريان» تُقرأ كلامًا. */
+function arabicCount(n: number, one: string, two: string, few: string, many: string): string {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  return `${n} ${n >= 3 && n <= 10 ? few : many}`;
 }
 
-export default function ContractsPage() {
-  const router = useRouter();
-  const [contracts, setContracts] = useState<Contract[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("all");
-  const [deleting, setDeleting] = useState<string | null>(null);
+/** آخر يوم تنفيذ = تاريخ البدء + أيام التنفيذ. نهايته بتوقيت الرياض حتى لا
+    يظهر العقد «قارب على الانتهاء» قبل أن ينتهي يومه. */
+function deliveryEnd(contract: Contract): number {
+  const start = Date.parse(`${(contract.startDate || "").slice(0, 10)}T00:00:00+03:00`);
+  const days = Number(contract.deliveryDays) || 0;
+  return Number.isFinite(start) ? start + days * 86_400_000 + 86_399_000 : Number.POSITIVE_INFINITY;
+}
 
-  useEffect(() => {
-    fetch("/api/admin/contracts")
-      .then((r) => {
-        if (r.status === 401) { router.push("/admin"); return null; }
-        return r.json();
-      })
-      .then((data) => { if (data) setContracts(data); })
-      .finally(() => setLoading(false));
-  }, [router]);
+function ContractRow({ contract }: { contract: Contract }) {
+  const status = contract.status;
+  const tone = STATUS_TONE[status] ?? STATUS_TONE.draft;
+  const endingSoon = status === "active" && deliveryEnd(contract) - Date.now() < 7 * 86_400_000;
+  return (
+    <li>
+      <Link href={`/admin/contracts/${contract.id}`} prefetch={false} className={styles.row} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
+        <span style={{ display: "grid", gap: 3, minWidth: 0 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
+            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 12.5, fontWeight: 700, color: "var(--ochre)", direction: "ltr" }}>
+              {contract.number}
+            </span>
+            <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 20, background: tone.bg, color: tone.fg }}>
+              {STATUS_LABELS[status] ?? status}
+            </span>
+          </span>
+          <strong style={{ fontSize: 14.5, overflowWrap: "anywhere" }} dir="auto">
+            {contract.clientName || "بلا اسم"}
+          </strong>
+          <small style={{ fontSize: 11.5 }} dir="auto">
+            {TYPE_LABELS[contract.type] ?? contract.type}
+            {contract.startDate ? ` · بدأ ${arabicDate(contract.startDate)}` : ""}
+          </small>
+        </span>
+        <span style={{ display: "grid", justifyItems: "end", gap: 3, textAlign: "end" }}>
+          <strong style={{ fontSize: 15, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+            {money(contract.totalAmount)} <span style={{ fontSize: 11, color: "var(--muted)" }}>ر.س</span>
+          </strong>
+          {endingSoon && (
+            <small style={{ fontSize: 11, fontWeight: 700, color: "#7a5a05", whiteSpace: "nowrap" }}>
+              ينتهي تنفيذه قريبًا
+            </small>
+          )}
+          <Icon name="arrow" />
+        </span>
+      </Link>
+    </li>
+  );
+}
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("هل تريد حذف هذا العقد؟")) return;
-    setDeleting(id);
-    await fetch(`/api/admin/contracts/${id}`, { method: "DELETE" });
-    setContracts((prev) => prev.filter((c) => c.id !== id));
-    setDeleting(null);
-  };
+export default async function ContractsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  if (!(await getSession())) redirect("/admin");
+  const params = await searchParams;
+  const filter = FILTERS.some((f) => f.key === params.status) ? (params.status as string) : "all";
 
-  const filtered =
-    filter === "all" ? contracts : contracts.filter((c) => c.status === filter);
+  const contracts = storeConfigured ? await contractsDB.getAll() : [];
+  const active = contracts.filter((c) => c.status === "active");
+  const activeValue = round2(active.reduce((sum, c) => sum + (Number(c.totalAmount) || 0), 0));
+  const endingSoon = active.filter((c) => deliveryEnd(c) - Date.now() < 7 * 86_400_000).length;
+  const drafts = contracts.filter((c) => c.status === "draft").length;
+
+  const rows = contracts
+    .filter((c) => filter === "all" || c.status === filter)
+    .sort((a, b) => {
+      /* النشط أولًا ثم المسودة: هذا ترتيب ما يحتاج متابعة، لا ترتيب الأحدث. */
+      const order: Record<ContractStatus, number> = { active: 0, draft: 1, completed: 2, terminated: 3 };
+      const byStatus = (order[a.status] ?? 9) - (order[b.status] ?? 9);
+      if (byStatus !== 0) return byStatus;
+      return (b.startDate || "").localeCompare(a.startDate || "");
+    });
 
   return (
-    <div>
-      <AdminSidebar />
-      <div className="admin-main" style={{ background: "#0A0A0A", padding: "40px 48px", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>
-
-        {/* Header */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "32px" }}>
-          <div>
-            <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#FAFAF7", margin: 0 }}>العقود</h1>
-            <p style={{ fontSize: "14px", color: "rgba(255,255,255,0.62)", margin: "4px 0 0", fontFamily: "Space Mono, monospace" }}>
-              إنشاء وإدارة عقود العملاء حسب القانون السعودي
-            </p>
-          </div>
-          <Link href="/admin/contracts/new">
-            <button style={{ background: "#F0B100", color: "#0A0A0A", border: "none", borderRadius: "10px", padding: "12px 24px", fontSize: "15px", fontWeight: 700, cursor: "pointer", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>
-              + عقد جديد
-            </button>
+    <Desk active="/admin/contracts" section="العقود" title="العقود" subtitle="كل عقد في بطاقة: مع من، على ماذا، وبكم.">
+      <section data-own-spacing className={styles.hero}>
+        <p className={styles.eyebrow}>قيمة العقود السارية</p>
+        <h2 style={{ fontSize: 30, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
+          {money(activeValue)} <span style={{ fontSize: 16, fontWeight: 600 }}>ر.س</span>
+        </h2>
+        <p style={{ fontSize: 13, opacity: 0.9 }}>
+          {!storeConfigured
+            ? "مخزن العقود غير مضبوط في هذه البيئة"
+            : contracts.length === 0
+              ? "لا عقود بعد"
+              : [
+                  arabicCount(active.length, "عقد واحد ساري", "عقدان ساريان", "عقود سارية", "عقدًا ساريًا"),
+                  endingSoon > 0
+                    ? arabicCount(
+                        endingSoon,
+                        "وواحد ينتهي خلال أسبوع",
+                        "واثنان ينتهيان خلال أسبوع",
+                        "تنتهي خلال أسبوع",
+                        "تنتهي خلال أسبوع",
+                      )
+                    : "",
+                  drafts > 0
+                    ? arabicCount(drafts, "ومسودة واحدة لم تُفعّل", "ومسودتان لم تُفعّلا", "مسودات لم تُفعّل", "مسودة لم تُفعّل")
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+        </p>
+        <div className={styles.actions} style={{ marginTop: 4 }}>
+          <Link href="/admin/contracts/new" prefetch={false} className={styles.action} style={{ minHeight: 46, padding: "10px 16px", fontSize: 14.5 }}>
+            + عقد جديد
           </Link>
         </div>
+      </section>
 
-        {/* Filter tabs */}
-        <div style={{ display: "flex", gap: "8px", marginBottom: "24px" }}>
-          {["all", "draft", "active", "completed", "terminated"].map((s) => (
-            <button
-              key={s}
-              onClick={() => setFilter(s)}
+      {!storeConfigured && (
+        <p className={styles.notice} role="status">
+          ما قدرنا نقرأ العقود الآن لأن مخزن البيانات غير مضبوط. لن يُحفظ عقد جديد قبل ضبطه.
+        </p>
+      )}
+
+      <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }} role="tablist" aria-label="تصفية العقود">
+        {FILTERS.map((item) => {
+          const isActive = filter === item.key;
+          return (
+            <Link
+              key={item.key}
+              href={`/admin/contracts?status=${item.key}`}
+              prefetch={false}
+              role="tab"
+              aria-selected={isActive}
               style={{
-                background: filter === s ? "rgba(240,177,0,0.15)" : "rgba(255,255,255,0.04)",
-                border: `1px solid ${filter === s ? "rgba(240,177,0,0.4)" : "rgba(255,255,255,0.08)"}`,
-                color: filter === s ? "#F0B100" : "rgba(255,255,255,0.5)",
-                borderRadius: "8px",
-                padding: "8px 16px",
-                fontSize: "13px",
-                cursor: "pointer",
-                fontFamily: "'ThmanyahSans', 'Zain', sans-serif",
+                flex: "none",
+                minHeight: 42,
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "0 13px",
+                borderRadius: 999,
+                fontSize: 13,
+                fontWeight: 700,
+                border: `1px solid ${isActive ? "#e0c17a" : "var(--line)"}`,
+                background: isActive ? "#fcf0c9" : "var(--card)",
+                color: isActive ? "var(--ochre)" : "var(--muted)",
               }}
             >
-              {s === "all" ? "الكل" : STATUS_LABELS[s]}
-            </button>
-          ))}
-        </div>
+              {item.label}
+            </Link>
+          );
+        })}
+      </div>
 
-        {/* Table */}
-        {loading ? (
-          <div style={{ color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>جارٍ التحميل...</div>
-        ) : filtered.length === 0 ? (
-          <div style={{ color: "rgba(255,255,255,0.62)", fontFamily: "Space Mono, monospace", fontSize: "13px", textAlign: "center", marginTop: "80px" }}>لا توجد عقود</div>
+      <DeskSection title={filter === "all" ? "كل العقود" : FILTERS.find((f) => f.key === filter)?.label ?? "العقود"}>
+        {rows.length > 0 ? (
+          <ul className={styles.list}>
+            {rows.map((contract) => (
+              <ContractRow key={contract.id} contract={contract} />
+            ))}
+          </ul>
         ) : (
-          <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "14px", overflow: "hidden" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
-                <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-                  {["رقم العقد", "العميل", "نوع الخدمة", "المبلغ", "تاريخ البدء", "الحالة", "إجراءات"].map((h) => (
-                    <th key={h} style={{ padding: "14px 20px", textAlign: "right", fontFamily: "Space Mono, monospace", fontSize: "10px", color: "rgba(255,255,255,0.62)", letterSpacing: "0.1em", fontWeight: 400 }}>
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((c) => (
-                  <tr key={c.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{ fontFamily: "Space Mono, monospace", fontSize: "13px", color: "#F0B100", fontWeight: 600 }}>{c.number}</span>
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <div style={{ fontSize: "14px", fontWeight: 600, color: "#FAFAF7" }}>{c.clientName}</div>
-                      {c.clientCompany && <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.62)", marginTop: "2px" }}>{c.clientCompany}</div>}
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.6)", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>
-                        {TYPE_LABELS[c.type] ?? c.type}
-                      </span>
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{ fontFamily: "Space Mono, monospace", fontSize: "13px", color: "#FAFAF7" }}>{fmt(c.totalAmount)} SAR</span>
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{ fontFamily: "Space Mono, monospace", fontSize: "11px", color: "rgba(255,255,255,0.5)" }}>
-                        {new Date(c.startDate).toLocaleDateString("ar-SA")}
-                      </span>
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <span style={{ padding: "4px 12px", borderRadius: "20px", fontSize: "12px", fontWeight: 600, background: STATUS_COLORS[c.status]?.bg, color: STATUS_COLORS[c.status]?.text, fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>
-                        {STATUS_LABELS[c.status] ?? c.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: "16px 20px" }}>
-                      <div style={{ display: "flex", gap: "8px" }}>
-                        <Link href={`/admin/contracts/${c.id}`}>
-                          <button style={{ background: "rgba(240,177,0,0.1)", border: "1px solid rgba(240,177,0,0.3)", color: "#F0B100", borderRadius: "6px", padding: "6px 12px", fontSize: "12px", cursor: "pointer", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>عرض</button>
-                        </Link>
-                        <Link href={`/admin/contracts/${c.id}/edit`}>
-                          <button style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)", borderRadius: "6px", padding: "6px 12px", fontSize: "12px", cursor: "pointer", fontFamily: "'ThmanyahSans', 'Zain', sans-serif" }}>تعديل</button>
-                        </Link>
-                        <button
-                          onClick={() => handleDelete(c.id)}
-                          disabled={deleting === c.id}
-                          style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)", color: "#EF4444", borderRadius: "6px", padding: "6px 12px", fontSize: "12px", cursor: "pointer", fontFamily: "'ThmanyahSans', 'Zain', sans-serif", opacity: deleting === c.id ? 0.5 : 1 }}
-                        >
-                          حذف
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className={styles.empty}>
+            <span className={styles.icon}>
+              <Icon name="file" />
+            </span>
+            <h3>{contracts.length === 0 ? "ما فيه عقود بعد" : "ما فيه عقود في هذا التصنيف"}</h3>
+            <p>
+              {contracts.length === 0
+                ? "أول عقد يُنشأ هنا يأخذ رقمًا في سلسلة C، ويُطبع من صفحته ويُشارك مع العميل."
+                : "جرّب تصنيفًا آخر، أو أنشئ عقدًا جديدًا."}
+            </p>
+            {contracts.length === 0 && (
+              <Link href="/admin/contracts/new" prefetch={false} className={styles.action} style={{ minHeight: 44 }}>
+                إنشاء عقد
+              </Link>
+            )}
           </div>
         )}
-      </div>
-    </div>
+      </DeskSection>
+
+      {contracts.length > 0 && (
+        <p className={styles.muted} style={{ fontSize: 11.5, textAlign: "center" }}>
+          الحذف من صفحة العقد، حتى لا يُحذف عقد بضغطة عابرة.
+        </p>
+      )}
+    </Desk>
   );
 }
