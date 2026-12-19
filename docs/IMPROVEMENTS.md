@@ -3,6 +3,30 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-20 (night) — the gallery viewer loads only when someone opens one
+
+/ar/ai-media carries twenty-one collections. Each one shipped its modal viewer,
+its counter, its jump list and its share handlers in the first load, although the
+viewer is only reachable by tapping a preview. A visitor who never opens a
+collection paid for all of it.
+
+The viewer is now its own chunk, fetched on the first tap. What stays in the
+server HTML is unchanged: the three previews per collection with their alt text
+and the "view collection" button. Checked on the built page: previews and button
+present, no <dialog> in the HTML, one <dialog> and the right image after a tap,
+CLS 0 before and after.
+
+Initial script payload for /ar/ai-media: 12 files, 681 KB uncompressed, with the
+viewer chunk absent until it is used. Local mobile Lighthouse on the same box did
+not move: 1,086 and 1,113 ms TBT against a 600 ms reading earlier the same night.
+The shared chunk 1255 and the webpack runtime show identical code at higher
+scripting time in those runs, so the box was busier, not the page slower. Not
+claiming a TBT win for this one.
+
+Next up: chunk 1255 (838-1,064 ms of scripting on its own) is where the blocking
+time actually sits. That is the next target, not more of this refactor.
+
+
 ## 2026-12-20 (day) — the AI media page stops laying out what nobody sees
 
 /ar/ai-media was the page still over the line at 970 ms TBT. Two causes:
