@@ -1,6 +1,7 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { CATALOG_CATEGORIES } from "@/lib/services-catalog";
 import { LOCALES } from "@/lib/site";
+import { SERVICES_TAG } from "@/lib/services-store";
 import type { ServiceSaveInput } from "@/lib/services-store";
 
 const CATS = new Set(CATALOG_CATEGORIES.map((category) => category.id));
@@ -8,6 +9,7 @@ const CATS = new Set(CATALOG_CATEGORIES.map((category) => category.id));
 /* كل مسار يتأثر بكتابة الخدمات: صفحة الدليل، صفحة الخدمة بثلاث لغات،
    وخريطة الموقع. بلا هذا يبقى الزائر يرى النسخة القديمة من الكاش. */
 export function refreshServicePaths(slug?: string) {
+  revalidateTag(SERVICES_TAG);
   revalidatePath("/services");
   revalidatePath("/sitemap.xml");
   for (const locale of LOCALES) {

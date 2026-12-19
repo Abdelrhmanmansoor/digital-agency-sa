@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { CATALOG, type CatalogService, type ServiceCat } from "@/lib/services-catalog";
 import { createRecord, getRecord, listRecords, removeRecord, updateRecord } from "@/lib/record-store";
 
@@ -37,6 +38,7 @@ export function isStaticService(slug: string): boolean {
    المخزن في كل طلب تُضيف زمنًا بلا فائدة، فنبقي النتيجة دقيقة واحدة في
    الذاكرة، ونمسحها فورًا عند أي حفظ من اللوحة. */
 let cache: { at: number; services: StoredService[] } | null = null;
+export const SERVICES_TAG = "services";
 const CACHE_TTL_MS = 5_000;
 
 export function clearServicesCache() {
@@ -44,10 +46,19 @@ export function clearServicesCache() {
 }
 
 /** يدمج الكود والمخزن: المخزن يعدّل حقول الخدمة المعروفة ويضيف الجديدة. */
+/* قراءة القائمة من المخزن تمرّ عبر كاش بيانات واحد بوسم: صفحة الخدمة تبقى
+   مولّدة مسبقًا وتُخدَم من كاش الحافة، والحفظ يُبطل الوسم فتظهر فورًا.
+   بلا هذا كانت كل صفحة تلمس المخزن في كل طلب (scan على Upstash) فتصير
+   ديناميكية وتدفع زمن الشبكة مع كل زيارة. */
+const loadServicesCached = unstable_cache(loadServices, ["services-list"], {
+  revalidate: 300,
+  tags: [SERVICES_TAG],
+});
+
 export async function readServices(options: { includeHidden?: boolean } = {}): Promise<StoredService[]> {
   const now = Date.now();
   if (!cache || now - cache.at > CACHE_TTL_MS) {
-    cache = { at: now, services: await loadServices() };
+    cache = { at: now, services: await loadServicesCached() };
   }
   const merged = cache.services;
   return options.includeHidden ? merged : merged.filter((service) => service.published !== false);

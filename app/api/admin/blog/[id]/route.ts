@@ -1,5 +1,6 @@
+import { BLOG_TAG } from "@/lib/blog-store";
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { readPost, savePost, type BlogSaveInput } from "@/lib/blog-store";
 import { LOCALES } from "@/lib/site";
@@ -40,6 +41,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: result.reason === "invalid" ? "بيانات ناقصة" : "ما قدرنا نحفظ" }, { status: 400 });
   }
 
+  revalidateTag(BLOG_TAG);
   revalidatePath("/blog");
   revalidatePath("/sitemap.xml");
   revalidatePath("/feed.xml");

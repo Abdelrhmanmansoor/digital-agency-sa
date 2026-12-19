@@ -40,8 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /* الصفحة الرئيسية تعرض بيانات من المخزن (الإعدادات ومعرض الأعمال لاحقًا)،
    فتُرسم لكل طلب حتى لا يبقى الزائر على نسخة البناء بعد أي حفظ. */
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+/* الرئيسية تعرض من المخزن (الإعدادات والمعرض)، فتُخدَم من كاش الحافة ويُبطلها كل حفظ. */
+export const revalidate = 300;
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

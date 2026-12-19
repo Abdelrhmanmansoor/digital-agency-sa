@@ -47,8 +47,8 @@ const frMeta = {
 } as const;
 
 /* دليل الخدمات من المخزن: لكل طلب، وإلا بقي الزائر على نسخة البناء. */
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+/* دليل الخدمات من المخزن: كاش حافة يُبطل عند الحفظ. */
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;

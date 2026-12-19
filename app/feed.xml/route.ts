@@ -7,8 +7,8 @@ import { SITE_URL } from "@/lib/site";
 
    The feed carries the Arabic edition — the site's x-default locale — with
    each item linking to its own article page. */
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+/* خريطة الموقع والـ feed: كاش حافة يُبطل عند أي حفظ. */
+export const revalidate = 300;
 
 const esc = (s: string) =>
   s
@@ -45,7 +45,7 @@ ${items}
   return new Response(xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=86400",
     },
   });
 }

@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { ARTICLES } from "@/lib/articles";
 import type { Article } from "@/lib/blog/types";
 import { createRecord, getRecord, listRecords, updateRecord } from "@/lib/record-store";
@@ -29,6 +30,7 @@ export function isStaticPost(id: string): boolean {
 }
 
 let cache: { at: number; posts: StoredPost[] } | null = null;
+export const BLOG_TAG = "blog";
 const CACHE_TTL_MS = 5_000;
 
 export function clearBlogCache() {
@@ -56,16 +58,22 @@ async function loadPosts(): Promise<StoredPost[]> {
 }
 
 /** المقالات كما يراها الزائر: المخفي لا يظهر. */
+/* القائمة عبر كاش بيانات بوسم: المقال يُخدَم من كاش الحافة، والحفظ يُبطله. */
+const loadPostsCached = unstable_cache(loadPosts, ["blog-posts"], {
+  revalidate: 300,
+  tags: [BLOG_TAG],
+});
+
 export async function readPosts(): Promise<StoredPost[]> {
   const now = Date.now();
-  if (!cache || now - cache.at > CACHE_TTL_MS) cache = { at: now, posts: await loadPosts() };
+  if (!cache || now - cache.at > CACHE_TTL_MS) cache = { at: now, posts: await loadPostsCached() };
   return cache.posts.filter((post) => post.published !== false);
 }
 
 /** كل المقالات بما فيها المخفي، للوحة الإدارة. */
 export async function readPostsForAdmin(): Promise<StoredPost[]> {
   const now = Date.now();
-  if (!cache || now - cache.at > CACHE_TTL_MS) cache = { at: now, posts: await loadPosts() };
+  if (!cache || now - cache.at > CACHE_TTL_MS) cache = { at: now, posts: await loadPostsCached() };
   return cache.posts;
 }
 

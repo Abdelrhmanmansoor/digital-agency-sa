@@ -13,8 +13,8 @@ interface Props {
 }
 
 /* صفحة الخدمة من المخزن: لكل طلب، وإلا بقي نص الخدمة القديم بعد الحفظ. */
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+/* صفحة الخدمة من المخزن: كاش حافة يُبطل عند الحفظ. */
+export const revalidate = 300;
 
 export async function generateStaticParams() {
   return CATALOG.flatMap((s) => ["ar", "en", "fr"].map((locale) => ({ locale, slug: s.slug })));

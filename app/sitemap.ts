@@ -38,8 +38,8 @@ function alternates(path: string) {
 }
 
 /* خريطة الموقع من المخزن: لكل طلب، حتى لا تُعلن صفحة أُخفيت أو تنسى صفحة أُضيفت. */
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+/* خريطة الموقع والـ feed: كاش حافة يُبطل عند أي حفظ. */
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();

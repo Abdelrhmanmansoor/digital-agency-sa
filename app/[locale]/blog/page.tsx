@@ -34,8 +34,8 @@ const seo = {
 } as const;
 
 /* فهرس المدونة من المخزن: لكل طلب. */
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+/* فهرس المدونة من المخزن: كاش حافة يُبطل عند الحفظ. */
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
