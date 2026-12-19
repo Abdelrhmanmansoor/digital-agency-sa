@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "@/components/admin/Desk.module.css";
 import type { StoredPost } from "@/lib/blog-store";
+import RichTextBody from "@/components/admin/RichTextBody";
 
 const field: React.CSSProperties = {
   width: "100%",
@@ -93,7 +94,7 @@ export default function BlogEditor({ post }: { post: StoredPost }) {
           <h2 style={{ fontSize: 17 }}>العربي</h2>
           <label style={label}>العنوان<input value={titleAr} onChange={(e) => setTitleAr(e.target.value)} style={field} /></label>
           <label style={label}>المقتطف<textarea value={excerptAr} onChange={(e) => setExcerptAr(e.target.value)} style={{ ...area, minHeight: 90 }} /></label>
-          <label style={label}>نص المقال (HTML أو نص عادي)<textarea value={contentAr} onChange={(e) => setContentAr(e.target.value)} style={{ ...area, minHeight: 320, fontFamily: "'Space Mono', monospace", fontSize: 13 }} /></label>
+          <RichTextBody label="نص المقال" value={post.contentAr} onChange={setContentAr} />
           <label style={label}>كلمات البحث (بفاصلة)<input value={keywordsAr} onChange={(e) => setKeywordsAr(e.target.value)} style={field} /></label>
         </section>
 
@@ -101,7 +102,7 @@ export default function BlogEditor({ post }: { post: StoredPost }) {
           <h2 style={{ fontSize: 17 }}>English</h2>
           <label style={label}>Title<input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} style={field} /></label>
           <label style={label}>Excerpt<textarea value={excerptEn} onChange={(e) => setExcerptEn(e.target.value)} style={{ ...area, minHeight: 90 }} /></label>
-          <label style={label}>Article body (HTML or plain)<textarea value={contentEn} onChange={(e) => setContentEn(e.target.value)} style={{ ...area, minHeight: 320, fontFamily: "'Space Mono', monospace", fontSize: 13 }} /></label>
+          <RichTextBody label="Article body" value={post.contentEn} onChange={setContentEn} />
           <label style={label}>Keywords (comma separated)<input value={keywordsEn} onChange={(e) => setKeywordsEn(e.target.value)} style={field} /></label>
         </section>
       </div>
