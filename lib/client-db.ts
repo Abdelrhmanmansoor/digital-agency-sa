@@ -93,30 +93,51 @@ export interface ServiceOrder {
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 
-export const clientUsersDB = {
-  getByEmail: (email: string) =>
-    redisGet<ClientUser | null>(`client:user:email:${email.toLowerCase()}`, null),
+/* ── حسابات العملاء ─────────────────────────────────────────────────────────
+   كانت في Upstash بمفتاحين لكل عميل (بالمعرّف وبالبريد). لما انتقل الموقع إلى
+   Blob اختفى Upstash فصار التسجيل يردّ 503، أي أن بوابة العميل كلها ميتة.
+   صارت الحسابات مستندًا لكل عميل في نفس مخزن الإدارة: كتابة بقفل، وقراءة
+   للتحقق، وكلمة المرور مخزّنة كـ hash كما كانت. البحث بالبريد يمرّ على قائمة
+   صغيرة (عدد العملاء بالمئات لا الملايين)، وهو أدق من مفتاح مكرر. */
+const CLIENT_USERS_COLLECTION = "client-users";
 
-  getById: (id: string) =>
-    redisGet<ClientUser | null>(`client:user:${id}`, null),
+async function readClientUsers(): Promise<ClientUser[]> {
+  const listed = await listRecords<ClientUser>(CLIENT_USERS_COLLECTION);
+  return listed.ok ? listed.records : [];
+}
+
+export const clientUsersDB = {
+  getByEmail: async (email: string): Promise<ClientUser | null> => {
+    const wanted = email.trim().toLowerCase();
+    const users = await readClientUsers();
+    const found = users.find((user) => (user.email ?? "").trim().toLowerCase() === wanted);
+    if (found) return found;
+    /* حسابات قديمة من عهد Upstash: تُقرأ لو كان Upstash مضبوطًا. */
+    return await redisGet<ClientUser | null>(`client:user:email:${wanted}`, null);
+  },
+
+  getById: async (id: string): Promise<ClientUser | null> => {
+    const record = await getRecord<ClientUser>(CLIENT_USERS_COLLECTION, id);
+    if (record) return record;
+    return await redisGet<ClientUser | null>(`client:user:${id}`, null);
+  },
 
   create: async (data: Omit<ClientUser, "id" | "createdAt">): Promise<ClientUser> => {
     const user: ClientUser = {
       ...data,
+      email: data.email.trim().toLowerCase(),
       id: `cu_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       createdAt: new Date().toISOString(),
     };
-    await redisSet(`client:user:${user.id}`, user);
-    await redisSet(`client:user:email:${user.email.toLowerCase()}`, user);
-    return user;
+    const result = await createRecord<ClientUser>(CLIENT_USERS_COLLECTION, user);
+    if (!result.ok) throw new Error(`client user create failed: ${result.reason}`);
+    return result.record;
   },
 
   update: async (id: string, updates: Partial<ClientUser>): Promise<void> => {
-    const user = await redisGet<ClientUser | null>(`client:user:${id}`, null);
-    if (!user) return;
-    const updated = { ...user, ...updates };
-    await redisSet(`client:user:${id}`, updated);
-    await redisSet(`client:user:email:${updated.email.toLowerCase()}`, updated);
+    const patch: Partial<ClientUser> = { ...updates };
+    if (patch.email) patch.email = patch.email.trim().toLowerCase();
+    await updateRecord<ClientUser>(CLIENT_USERS_COLLECTION, id, (current) => ({ ...current, ...patch }));
   },
 };
 

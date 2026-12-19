@@ -7,9 +7,6 @@ import { rateLimit, getClientIp } from "@/lib/rate-limit";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    return NextResponse.json({ error: "إنشاء الحسابات غير متاح حالياً. استخدم نموذج التواصل." }, { status: 503 });
-  }
   // Rate limit: 5 registrations per IP per hour
   const ip = getClientIp(req);
   const rl = await rateLimit(`register:${ip}`, 5, 3600);
