@@ -1,4 +1,4 @@
-import { ARTICLES } from "@/lib/articles";
+import { readPosts } from "@/lib/blog-store";
 import { SITE_URL } from "@/lib/site";
 
 /* An RSS feed for the journal. Fifty articles with no feed means no reader,
@@ -8,6 +8,7 @@ import { SITE_URL } from "@/lib/site";
    The feed carries the Arabic edition — the site's x-default locale — with
    each item linking to its own article page. */
 export const dynamic = "force-static";
+export const revalidate = 300;
 
 const esc = (s: string) =>
   s
@@ -16,8 +17,9 @@ const esc = (s: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-export function GET() {
-  const items = ARTICLES.map((a) => {
+export async function GET() {
+  const posts = await readPosts();
+  const items = posts.map((a) => {
     const url = `${SITE_URL}/ar/blog/${a.id}`;
     return `    <item>
       <title>${esc(a.titleAr)}</title>

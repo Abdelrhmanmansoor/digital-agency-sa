@@ -4,7 +4,8 @@ import Link from "next/link";
 import { getWhatsAppLink } from "@/lib/utils";
 import styles from "./Article.module.css";
 import { notFound } from "next/navigation";
-import { ARTICLES, getArticle, relatedArticles, clusterOf } from "@/lib/articles";
+import { ARTICLES, clusterOf } from "@/lib/articles";
+import { readPosts, readPublishedPost } from "@/lib/blog-store";
 import { SITE_URL, LOCALES, hreflangMap, OG_IMAGE } from "@/lib/site";
 import { PageShell, PageHero, Section } from "@/components/layout/PageShell";
 
@@ -18,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; id: string }>;
 }): Promise<Metadata> {
   const { locale, id } = await params;
-  const article = getArticle(id);
+  const article = await readPublishedPost(id);
   if (!article) return { title: "Article Not Found", robots: { index: false, follow: false } };
 
   const isAr = locale === "ar";
@@ -53,12 +54,16 @@ export default async function BlogArticlePage({
 }) {
   const { locale, id } = await params;
   const isRTL = locale === "ar";
-  const article = getArticle(id);
+  const article = await readPublishedPost(id);
 
   if (!article) notFound();
 
   const cluster = clusterOf(article.cluster);
-  const related = relatedArticles(id);
+  /* المقالات القريبة: نفس المحور أولًا، ثم الأحدث من بقية المدونة. */
+  const posts = await readPosts();
+  const sameCluster = posts.filter((post) => post.id !== article.id && post.cluster === article.cluster);
+  const others = posts.filter((post) => post.id !== article.id && post.cluster !== article.cluster);
+  const related = [...sameCluster, ...others].slice(0, 3);
   const lang = (locale === "ar" ? "ar" : locale === "fr" ? "fr" : "en") as "ar" | "en" | "fr";
   const canonical = `${SITE_URL}/${locale}/blog/${article.id}`;
   const title = isRTL ? article.titleAr : article.titleEn;

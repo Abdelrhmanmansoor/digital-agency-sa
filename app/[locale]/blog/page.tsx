@@ -3,7 +3,7 @@ import SiteShell from "@/components/layout/SiteShell";
 import Link from "next/link";
 import BlogIndex from "@/components/blog/BlogIndex";
 import { PageHero, PageShell, Section } from "@/components/layout/PageShell";
-import { ARTICLES } from "@/lib/articles";
+import { readPosts } from "@/lib/blog-store";
 import { SITE_URL, LOCALES, hreflangMap, OG_IMAGE } from "@/lib/site";
 
 const seo = {
@@ -75,6 +75,8 @@ export default async function BlogPage({
   const lang = (locale in seo ? locale : "en") as keyof typeof seo;
   const data = seo[lang];
   const isRTL = locale === "ar";
+  /* المدونة من المخزن مع الكود: المخفي لا يظهر في الفهرس. */
+  const posts = await readPosts();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -88,7 +90,7 @@ export default async function BlogPage({
         publisher: { "@type": "Organization", name: "Solimanx", url: SITE_URL },
         /* Articles carry no hero image — the index is typographic — so no
            `image` is declared rather than declaring one that does not exist. */
-        blogPost: ARTICLES.map((a) => ({
+        blogPost: posts.map((a) => ({
           "@type": "BlogPosting",
           headline: isRTL ? a.titleAr : a.titleEn,
           url: `${SITE_URL}/${locale}/blog/${a.id}`,
@@ -118,7 +120,7 @@ export default async function BlogPage({
             lead={data.lead}
           />
           <Section tight>
-            <BlogIndex locale={locale} />
+            <BlogIndex locale={locale} posts={posts} />
           </Section>
         </PageShell>
       </SiteShell>

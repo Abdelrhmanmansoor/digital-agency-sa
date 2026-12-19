@@ -2,19 +2,20 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ARTICLES, CLUSTERS } from "@/lib/articles";
+import { CLUSTERS } from "@/lib/articles";
+import type { StoredPost } from "@/lib/blog-store";
 import type { ClusterId } from "@/lib/articles";
 import styles from "./BlogIndex.module.css";
 
 /* Fifty articles need a way in. The filter is cluster-based rather than the
    old four loose tags, and every article stays in the server HTML — the
    filter hides cards rather than fetching, so crawlers see the full index. */
-export default function BlogIndex({ locale }: { locale: string }) {
+export default function BlogIndex({ locale, posts }: { locale: string; posts: StoredPost[] }) {
   const [active, setActive] = useState<ClusterId | "all">("all");
   const isRTL = locale === "ar";
   const lang = (locale === "ar" ? "ar" : locale === "fr" ? "fr" : "en") as "ar" | "en" | "fr";
 
-  const visible = active === "all" ? ARTICLES : ARTICLES.filter((a) => a.cluster === active);
+  const visible = active === "all" ? posts : posts.filter((a) => a.cluster === active);
   const activeCluster = CLUSTERS.find((c) => c.id === active);
 
   const label = {
@@ -38,10 +39,10 @@ export default function BlogIndex({ locale }: { locale: string }) {
           
         >
           {label.all}
-          <span>{ARTICLES.length}</span>
+          <span>{posts.length}</span>
         </button>
         {CLUSTERS.map((cluster) => {
-          const n = ARTICLES.filter((a) => a.cluster === cluster.id).length;
+          const n = posts.filter((a) => a.cluster === cluster.id).length;
           return (
             <button
               key={cluster.id}

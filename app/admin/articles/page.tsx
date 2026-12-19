@@ -1,68 +1,49 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { articlesDB, type Article } from "@/lib/db";
+import { readPostsForAdmin } from "@/lib/blog-store";
+import { CLUSTERS } from "@/lib/blog/types";
 import { Desk, DeskSection, Icon } from "@/components/admin/Desk";
 import styles from "@/components/admin/Desk.module.css";
 import { arabicDate } from "@/lib/invoice-view";
 
-const STATUS_LABELS: Record<Article["status"], string> = {
-  published: "منشور",
-  draft: "مسودة",
-  scheduled: "مجدول",
-};
-
-const STATUS_TONE: Record<Article["status"], { bg: string; fg: string }> = {
-  published: { bg: "#e8f3ea", fg: "#1f5b3a" },
-  draft: { bg: "#efece4", fg: "#5d5a52" },
-  scheduled: { bg: "#fdf2d8", fg: "#7a5a05" },
-};
+const CLUSTER_LABEL = new Map(CLUSTERS.map((cluster) => [cluster.id, cluster.ar]));
 
 const FILTERS = [
   { key: "all", label: "الكل" },
   { key: "published", label: "منشور" },
-  { key: "draft", label: "مسودات" },
-  { key: "scheduled", label: "مجدول" },
+  { key: "hidden", label: "مخفي" },
 ] as const;
 
-export default async function ArticlesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function ArticlesPage({ searchParams }: { searchParams: Promise<{ state?: string }> }) {
   if (!(await getSession())) redirect("/admin");
   const params = await searchParams;
-  const filter = FILTERS.some((item) => item.key === params.status) ? (params.status as string) : "all";
+  const state = FILTERS.some((item) => item.key === params.state) ? (params.state as string) : "all";
 
-  const articles = await articlesDB.getAll();
-  const published = articles.filter((article) => article.status === "published").length;
-  const drafts = articles.filter((article) => article.status === "draft").length;
-  const rows = articles
-    .filter((article) => filter === "all" || article.status === filter)
-    .sort((a, b) => String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")));
+  /* المدونة الحقيقية: نفس المقالات التي تُقرأ في الموقع، لا مخزن المقالات القديم. */
+  const posts = await readPostsForAdmin();
+  const hidden = posts.filter((post) => post.published === false).length;
+  const rows = posts.filter((post) => (state === "all" ? true : state === "hidden" ? post.published === false : post.published !== false));
 
   return (
-    <Desk active="/admin/articles" section="المحتوى" title="المقالات" subtitle="كل مقال في سطر: عنوانه، تصنيفه، وحالته.">
+    <Desk active="/admin/articles" section="المحتوى" title="المقالات" subtitle="مقالات المدونة كما هي على الموقع: عدّل، أخفِ، وأعد.">
       <section data-own-spacing className={styles.hero}>
         <p className={styles.eyebrow}>مدونة الموقع</p>
         <h2 style={{ fontSize: 30, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
-          {articles.length} <span style={{ fontSize: 16, fontWeight: 600 }}>مقال</span>
+          {posts.length} <span style={{ fontSize: 16, fontWeight: 600 }}>مقال</span>
         </h2>
         <p style={{ fontSize: 13, opacity: 0.9 }}>
-          {articles.length === 0
-            ? "ما فيه مقالات بعد."
-            : [published > 0 ? `${published} منشور` : "", drafts > 0 ? `${drafts} مسودة` : ""].filter(Boolean).join(" · ")}
+          {hidden === 0 ? "كل المقالات منشورة." : `${hidden} مخفي · ${posts.length - hidden} منشور`}
         </p>
-        <div className={styles.actions} style={{ marginTop: 4 }}>
-          <Link href="/admin/articles/new" prefetch={false} className={styles.action} style={{ minHeight: 46, padding: "10px 16px", fontSize: 14.5 }}>
-            + مقال جديد
-          </Link>
-        </div>
       </section>
 
       <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }} role="tablist" aria-label="تصفية المقالات">
         {FILTERS.map((item) => {
-          const active = filter === item.key;
+          const active = state === item.key;
           return (
             <Link
               key={item.key}
-              href={`/admin/articles?status=${item.key}`}
+              href={`/admin/articles?state=${item.key}`}
               prefetch={false}
               role="tab"
               aria-selected={active}
@@ -78,39 +59,38 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
         })}
       </div>
 
-      <DeskSection title={filter === "all" ? "كل المقالات" : FILTERS.find((item) => item.key === filter)?.label ?? "المقالات"}>
+      <DeskSection title={state === "hidden" ? "المقالات المخفية" : state === "published" ? "المنشورة" : "كل المقالات"}>
         {rows.length > 0 ? (
           <ul className={styles.list}>
-            {rows.map((article) => {
-              const tone = STATUS_TONE[article.status] ?? STATUS_TONE.draft;
-              return (
-                <li key={article.id}>
-                  <Link href={`/admin/articles/${article.id}/edit`} prefetch={false} className={styles.row} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
-                    <span style={{ display: "grid", gap: 3, minWidth: 0 }}>
-                      <span style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
-                        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 20, background: tone.bg, color: tone.fg }}>
-                          {STATUS_LABELS[article.status] ?? article.status}
-                        </span>
-                        {article.category && <small style={{ fontSize: 10.5 }}>{article.category}</small>}
-                      </span>
-                      <strong style={{ fontSize: 14.5, overflowWrap: "anywhere" }} dir="auto">{article.titleAr || article.titleEn}</strong>
-                      <small style={{ fontSize: 11.5 }}>{arabicDate(article.publishedAt || article.createdAt)}</small>
+            {rows.map((post) => (
+              <li key={post.id}>
+                <Link href={`/admin/articles/${encodeURIComponent(post.id)}`} prefetch={false} className={styles.row} style={{ gridTemplateColumns: "minmax(0,1fr) auto", opacity: post.published === false ? 0.7 : 1 }}>
+                  <span style={{ display: "grid", gap: 3, minWidth: 0 }}>
+                    <span style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
+                      {post.published === false && (
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 20, background: "#f0eeea", color: "#6b675f" }}>مخفي</span>
+                      )}
+                      <small style={{ fontSize: 10.5 }}>{CLUSTER_LABEL.get(post.cluster) ?? post.cluster}</small>
                     </span>
-                    <Icon name="arrow" />
-                  </Link>
-                </li>
-              );
-            })}
+                    <strong style={{ fontSize: 14.5, overflowWrap: "anywhere" }} dir="auto">{post.titleAr}</strong>
+                    <small style={{ fontSize: 11.5 }}>{arabicDate(post.date)}</small>
+                  </span>
+                  <Icon name="arrow" />
+                </Link>
+              </li>
+            ))}
           </ul>
         ) : (
           <div className={styles.empty}>
             <span className={styles.icon}><Icon name="web" /></span>
-            <h3>{articles.length === 0 ? "ما فيه مقالات بعد" : "ما فيه مقالات في هذا التصنيف"}</h3>
-            <p>{articles.length === 0 ? "أول مقال تكتبه يظهر في المدونة وصفحاته تُفهرس." : "جرّب تصنيفًا آخر."}</p>
-            <Link href="/admin/articles/new" prefetch={false} className={styles.action} style={{ minHeight: 44 }}>كتابة مقال</Link>
+            <h3>ما فيه مقالات في هذا التصنيف</h3>
+            <p>غيّر التصنيف أو افتح مقالًا من القائمة الكاملة.</p>
           </div>
         )}
       </DeskSection>
+      <p className={styles.muted} style={{ fontSize: 11.5, textAlign: "center" }}>
+        {posts.length} مقالًا. الإخفاء يوقف الصفحة عن الزوار وجوجل، والحذف غير متاح لأن الروابط مفهرسة.
+      </p>
     </Desk>
   );
 }

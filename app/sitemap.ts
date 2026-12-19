@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/lib/store-data";
 import { readServices } from "@/lib/services-store";
-import { ARTICLES } from "@/lib/articles";
+import { readPosts } from "@/lib/blog-store";
 import { MARKETS } from "@/lib/markets";
 import { CITY_LANDINGS, PRACTICE_LANDINGS } from "@/lib/legal-landing";
 import { SITE_URL, LOCALES, hreflangMap } from "@/lib/site";
@@ -41,6 +41,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   /* الخدمات كما هي في المخزن: المخفي لا يُفهرس، والجديد يُفهرس. */
   const services = await readServices();
+  /* المدونة كما في المخزن: المخفي لا يُفهرس. */
+  const posts = await readPosts();
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of LOCALES) {
@@ -77,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
 
-    for (const article of ARTICLES) {
+    for (const article of posts) {
       const path = `/blog/${article.id}`;
       entries.push({
         url: `${SITE_URL}/${locale}${path}`,
