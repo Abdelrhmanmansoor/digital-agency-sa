@@ -5,6 +5,7 @@ import { clientOrdersDB } from "@/lib/client-db";
 import { Desk, Icon } from "@/components/admin/Desk";
 import styles from "@/components/admin/Desk.module.css";
 import OrderEditor from "@/components/admin/OrderEditor";
+import OrderDeleteButton from "@/components/admin/OrderDeleteButton";
 import { arabicDate } from "@/lib/invoice-view";
 import { ORDER_FILE_TYPE_LABELS, ORDER_STATUS_LABELS, ORDER_STATUS_TONE } from "@/lib/orders-view";
 
@@ -30,15 +31,18 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   return (
     <Desk active="/admin/orders" section="طلبات العملاء" title={order.title || order.serviceNameAr || "طلب"} subtitle={`${order.userName || "بلا اسم"} · ${order.serviceNameAr || ""}`.replace(/ · $/, "")}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <Link href="/admin/orders" prefetch={false} className={styles.link}>
-          <Icon name="back" />
-          كل الطلبات
-        </Link>
-        <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 9px", borderRadius: 20, background: tone.bg, color: tone.fg }}>
-          {ORDER_STATUS_LABELS[order.status] ?? order.status}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "space-between" }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <Link href="/admin/orders" prefetch={false} className={styles.link}>
+            <Icon name="back" />
+            كل الطلبات
+          </Link>
+          <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 9px", borderRadius: 20, background: tone.bg, color: tone.fg }}>
+            {ORDER_STATUS_LABELS[order.status] ?? order.status}
+          </span>
+          <small>{arabicDate(order.createdAt)}</small>
         </span>
-        <small>{arabicDate(order.createdAt)}</small>
+        <OrderDeleteButton id={order.id} title={order.title || order.serviceNameAr || "طلب"} />
       </div>
 
       <section className={styles.panel}>

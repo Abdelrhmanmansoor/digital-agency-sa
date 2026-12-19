@@ -82,3 +82,20 @@ export async function PUT(
   const updated = await clientOrdersDB.update(id, updates);
   return NextResponse.json({ order: updated });
 }
+
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { id } = await params;
+  if (!id || !/^[a-zA-Z0-9_-]{1,64}$/.test(id)) {
+    return NextResponse.json({ error: "Invalid order ID" }, { status: 400 });
+  }
+
+  const deleted = await clientOrdersDB.delete(id);
+  if (!deleted) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json({ deleted: true });
+}

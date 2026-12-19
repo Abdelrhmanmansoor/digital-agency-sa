@@ -164,7 +164,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
       {orders.length > 0 && (
         <p className={styles.muted} style={{ fontSize: 11.5, textAlign: "center" }}>
-          أي تغيير في الحالة يظهر للعميل في لوحته، ويُسجَّل في سجل الطلب.
+          أي تغيير في الحالة يظهر للعميل في لوحته ويُسجَّل في سجل الطلب. الحذف من صفحة الطلب.
         </p>
       )}
     </Desk>

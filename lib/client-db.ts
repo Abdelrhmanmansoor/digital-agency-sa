@@ -1,5 +1,5 @@
 // Client Dashboard — data layer (follows radar-db.ts pattern)
-import { createRecord, ensureMigrated, getRecord, listRecords, updateRecord } from "@/lib/record-store";
+import { createRecord, ensureMigrated, getRecord, listRecords, removeRecord, updateRecord } from "@/lib/record-store";
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -187,5 +187,15 @@ export const clientOrdersDB = {
       return null;
     }
     return result.record;
+  },
+
+  /* الحذف مثل الفواتير: removeRecord يتحقق بالقراءة أن المستند ذهب فعلًا،
+     ولا نقول «انحذف» قبل ذلك. */
+  delete: async (id: string): Promise<boolean> => {
+    /* طلب قديم ما زال في المصفوفة القديمة لا وجود له كمستند بعد؛ ننقل القديم
+       أولًا ثم نحذف، وإلا رجع الحذف «غير موجود» على طلب ظاهر أمامك. */
+    await ensureMigrated(ORDERS_COLLECTION, () => redisGet<ServiceOrder[]>(ORDERS_LEGACY_KEY, []));
+    const result = await removeRecord(ORDERS_COLLECTION, id);
+    return result.ok;
   },
 };
