@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { STORE_UNAVAILABLE_MESSAGE } from "@/lib/store-health";
 import { getSession } from "@/lib/auth";
 import { deleteService, isStaticService, saveService, type ServiceSaveInput } from "@/lib/services-store";
 import { refreshServicePaths } from "@/lib/services-admin";
@@ -30,11 +31,13 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ slug
   try {
     result = await saveService(slug, body);
   } catch {
-    return NextResponse.json({ error: "المخزن ما استجاب. جرّب بعد قليل." }, { status: 503 });
+    return NextResponse.json({ error: STORE_UNAVAILABLE_MESSAGE }, { status: 503 });
   }
   if (!result.ok) {
     const message = result.reason === "missing" ? "ما وجدنا الخدمة" : result.reason === "invalid" ? "بيانات ناقصة" : "ما قدرنا نحفظ. جرّب مرة ثانية.";
-    return NextResponse.json({ error: message }, { status: result.reason === "missing" ? 404 : 400 });
+    /* فشل الكتابة عند المخزن = 503، لا 400: البيانات سليمة والمخزن هو المتوقف. */
+    const status = result.reason === "missing" ? 404 : result.reason === "invalid" ? 400 : 503;
+    return NextResponse.json({ error: status === 503 ? STORE_UNAVAILABLE_MESSAGE : message }, { status });
   }
 
   refreshServicePaths(slug);
@@ -55,9 +58,12 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   try {
     result = await deleteService(slug);
   } catch {
-    return NextResponse.json({ error: "المخزن ما استجاب. جرّب بعد قليل." }, { status: 503 });
+    return NextResponse.json({ error: STORE_UNAVAILABLE_MESSAGE }, { status: 503 });
   }
-  if (!result.ok) return NextResponse.json({ error: "ما قدرنا نحذف الخدمة" }, { status: result.reason === "missing" ? 404 : 400 });
+  if (!result.ok) {
+    const status = result.reason === "missing" ? 404 : 503;
+    return NextResponse.json({ error: status === 503 ? STORE_UNAVAILABLE_MESSAGE : "ما قدرنا نحذف الخدمة" }, { status });
+  }
 
   refreshServicePaths(slug);
   return NextResponse.json({ deleted: true });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { STORE_UNAVAILABLE_MESSAGE } from "@/lib/store-health";
 import { getSession } from "@/lib/auth";
 import { CLOSE_GUARD_ACTIVE, CLOSE_GUARD_NOTE_AR, readSiteSettingsFresh, saveMaintenance } from "@/lib/site-settings";
 
@@ -44,6 +45,6 @@ export async function PUT(req: NextRequest) {
     const settings = await saveMaintenance(patch);
     return NextResponse.json({ settings });
   } catch {
-    return NextResponse.json({ error: "المخزن ما استجاب. جرّب بعد قليل." }, { status: 503 });
+    return NextResponse.json({ error: STORE_UNAVAILABLE_MESSAGE }, { status: 503 });
   }
 }

@@ -1,5 +1,6 @@
 import { BLOG_TAG } from "@/lib/blog-store";
 import { NextRequest, NextResponse } from "next/server";
+import { STORE_UNAVAILABLE_MESSAGE } from "@/lib/store-health";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { readPost, savePost, type BlogSaveInput } from "@/lib/blog-store";
@@ -35,10 +36,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   try {
     result = await savePost({ ...body, id });
   } catch {
-    return NextResponse.json({ error: "المخزن ما استجاب. جرّب بعد قليل." }, { status: 503 });
+    return NextResponse.json({ error: STORE_UNAVAILABLE_MESSAGE }, { status: 503 });
   }
   if (!result.ok) {
-    return NextResponse.json({ error: result.reason === "invalid" ? "بيانات ناقصة" : "ما قدرنا نحفظ" }, { status: 400 });
+    /* فشل كتابة = 503؛ البيانات الناقصة وحدها 400. */
+    const status = result.reason === "invalid" ? 400 : 503;
+    return NextResponse.json({ error: status === 503 ? STORE_UNAVAILABLE_MESSAGE : "بيانات ناقصة" }, { status });
   }
 
   revalidateTag(BLOG_TAG);

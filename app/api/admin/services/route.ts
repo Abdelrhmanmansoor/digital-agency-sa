@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { STORE_UNAVAILABLE_MESSAGE } from "@/lib/store-health";
 import { getSession } from "@/lib/auth";
 import { createService, type ServiceSaveInput } from "@/lib/services-store";
 import { refreshServicePaths, validateServiceInput } from "@/lib/services-admin";
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
   try {
     result = await createService(body);
   } catch {
-    return NextResponse.json({ error: "المخزن ما استجاب. جرّب بعد قليل." }, { status: 503 });
+    return NextResponse.json({ error: STORE_UNAVAILABLE_MESSAGE }, { status: 503 });
   }
   if (!result.ok) {
     const message =

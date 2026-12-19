@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { seriesNumber } from "@/lib/invoice-view";
-import { createRecord, ensureMigrated, getRecord, listRecords, removeRecord, updateRecord, withRecordLock } from "@/lib/record-store";
+import { createRecord, ensureMigrated, getRecord, listRecords, nextCounterNumber, removeRecord, updateRecord } from "@/lib/record-store";
 
 /* Upstash Redis REST API — no packages needed, works on Vercel serverless.
    On the Worker there is no Upstash configured, and the old code silently threw
@@ -595,29 +595,48 @@ export class DocumentNumberError extends Error {
   }
 }
 
+/* إسناد رقم مستند: بلا قفل، وبكتابة شرطية واحدة.
+   كل رقم يُحجز بسجل خاص به (`invoice:78`) بكتابة ifAbsent: المخزن نفسه هو من
+   يحكم من أخذ الرقم. لا قفل على العدّاد ولا انتظار، فلا يمكن أن يصير «مشغول».
+   من يخسر الحجز يجرّب الرقم التالي، حتى يجد رقمًا حرًا. */
 async function nextDocumentNumber(
   name: string,
   floor: number,
   seed: () => Promise<number>,
   format: (value: number) => string,
 ): Promise<string> {
-  return await withRecordLock(COUNTERS, name, async () => {
-    const counter = await getRecord<{ id: string; value: number }>(COUNTERS, name);
-    /* الحدّ الأدنى محفوظ في الكود: عدّاد يبدأ من الصفر أو من قائمة المستندات
-       الموجودة يعيد إصدار أرقام صدرت فعلًا. القيمة = أعلى ما بين العدّاد
-       المحفوظ، وما هو موجود، والأرضية. */
-    const base = Math.max(typeof counter?.value === "number" ? counter.value : 0, await seed(), floor);
-    const value = base + 1;
-    const result = await updateRecord<{ id: string; value: number }>(
-      COUNTERS,
-      name,
-      () => ({ id: name, value }),
-      undefined,
-      { id: name, value: base },
-    );
-    if (!result.ok) throw new DocumentNumberError(`counter ${name}: ${result.reason}`);
-    return format(value);
-  });
+  /* عدّاد المخزن أولًا (D1): تحديث واحد ذرّي، لا قفل ولا انتظار ولا تصادم. */
+  const fromCounter = await nextCounterNumber(name, floor);
+  if (fromCounter !== null) return format(fromCounter);
+
+  const pointer = await getRecord<{ id: string; value: number }>(COUNTERS, name);
+  /* الأرضية في الكود: عدّاد يبدأ من الصفر أو من المستندات الموجودة يعيد إصدار
+     أرقام صدرت فعلًا. البذرة تُقرأ مرة واحدة فقط عند أول استخدام. */
+  const base = Math.max(
+    typeof pointer?.value === "number" ? pointer.value : 0,
+    pointer ? 0 : await seed(),
+    floor,
+  );
+
+  let candidate = base + 1;
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    const claim = await createRecord<{ id: string; value: number }>(COUNTERS, { id: `${name}:${candidate}`, value: candidate });
+    if (claim.ok) {
+      /* مؤشر العدّاد للقراءة السريعة في المرة القادمة. ليس سلطة: الحجز هو السلطة. */
+      void updateRecord<{ id: string; value: number }>(COUNTERS, name, () => ({ id: name, value: candidate }), undefined, {
+        id: name,
+        value: candidate,
+      }).catch(() => undefined);
+      return format(candidate);
+    }
+    if (claim.reason === "conflict") {
+      candidate += 1;
+      continue;
+    }
+    /* المخزن لم يجب: محاولة أخرى بالرقم نفسه قبل الحكم بالفشل. */
+    await new Promise((resolve) => setTimeout(resolve, 60));
+  }
+  throw new DocumentNumberError(`counter ${name}: exhausted`);
 }
 
 /* إنشاء مستند مرقّم: يحاول بالأرقام التالية عند التعارض بدل أن يفشل برسالة
@@ -956,7 +975,7 @@ export const invoicesDB = {
       (record) => createRecord<Invoice>("invoices", record),
       () =>
         nextDocumentNumber(
-          "invoice",
+          "invoices",
           /* أُصدرت حتى S0000077 الليلة (S0000074–S0000077 وثائق اختبار).
              الأرضية تمنع إعادة إصدار أي رقم منها. */
           INVOICE_NUMBER_FLOOR,
@@ -1112,7 +1131,7 @@ export const storeOrdersDB = {
       (record) => createRecord<StoreOrder>("store_orders", record),
       () =>
         nextDocumentNumber(
-          "order",
+          "orders",
           0,
           async () => {
             const all = await listCollection<StoreOrder>("store_orders", "store_orders", []);
@@ -1180,7 +1199,7 @@ export const contractsDB = {
       (record) => createRecord<Contract>("contracts", record),
       () =>
         nextDocumentNumber(
-          "contract",
+          "contracts",
           CONTRACT_NUMBER_FLOOR,
           async () => {
             const all = await listCollection<Contract>("contracts", "contracts", []);

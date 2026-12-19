@@ -26,12 +26,12 @@ export interface StoredRecord {
 }
 
 export interface RecordBackend {
-  kind: "blob" | "redis" | "kv" | "memory";
+  kind: "blob" | "redis" | "kv" | "memory" | "d1";
   /** هل يستطيع رفض الكتابة إن كان المفتاح موجودًا؟ أساس القفل. */
   conditionalWrite: boolean;
   list(collection: string): Promise<{ id: string; uploadedAt: string }[]>;
   read(collection: string, id: string): Promise<string | null>;
-  write(collection: string, id: string, body: string, opts?: { ifAbsent?: boolean }): Promise<void>;
+  write(collection: string, id: string, body: string, opts?: { ifAbsent?: boolean; expectedVersion?: number }): Promise<void>;
   remove(collection: string, id: string): Promise<void>;
 }
 
@@ -90,7 +90,7 @@ class BlobBackend implements RecordBackend {
     return await res.text();
   }
 
-  async write(collection: string, id: string, body: string, opts?: { ifAbsent?: boolean }) {
+  async write(collection: string, id: string, body: string, opts?: { ifAbsent?: boolean; expectedVersion?: number }) {
     const { put } = await import("@vercel/blob");
     await put(this.path(collection, id), body, {
       access: this.access,
@@ -107,6 +107,109 @@ class BlobBackend implements RecordBackend {
   async remove(collection: string, id: string) {
     const { del } = await import("@vercel/blob");
     await del(this.path(collection, id), { token: this.token });
+  }
+}
+
+/* ── Cloudflare D1 ──────────────────────────────────────────────────────────
+   المخزن: D1 عبر واجهة Cloudflare HTTP (الموقع على Vercel، فلا binding).
+
+     records(collection TEXT, id TEXT, body TEXT, version INTEGER, updated_at TEXT,
+             PRIMARY KEY (collection, id))
+     counters(name TEXT PRIMARY KEY, value INTEGER NOT NULL)   -- value = الرقم التالي
+
+   الحجب والنسخ صارا شرطيين في القاعدة نفسها: `INSERT … ON CONFLICT DO NOTHING`
+   لأخذ القفل، و`UPDATE … WHERE version = ?` لفحص النسخة. لا قائمة تتأخر. */
+class D1Backend implements RecordBackend {
+  kind = "d1" as const;
+  conditionalWrite = true;
+  constructor(
+    private accountId: string,
+    private databaseId: string,
+    private token: string,
+    private baseUrl = "https://api.cloudflare.com/client/v4",
+  ) {}
+
+  private async run<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<{ rows: T[]; changes: number }> {
+    const res = await fetch(`${this.baseUrl}/accounts/${this.accountId}/d1/database/${this.databaseId}/query`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ sql, params }),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`d1 http ${res.status}: ${text.slice(0, 200)}`);
+    }
+    const data = (await res.json()) as {
+      success?: boolean;
+      errors?: { message?: string }[];
+      result?: { results?: T[]; success?: boolean; meta?: { changes?: number } }[];
+    };
+    if (!data.success || !data.result?.length) {
+      throw new Error(`d1 query failed: ${data.errors?.[0]?.message ?? "unknown"}`);
+    }
+    const first = data.result[0];
+    if (first?.success === false) throw new Error("d1 statement failed");
+    return { rows: first?.results ?? [], changes: first?.meta?.changes ?? 0 };
+  }
+
+  async list(collection: string) {
+    const { rows } = await this.run<{ id: string; updated_at: string }>(
+      "SELECT id, updated_at FROM records WHERE collection = ? ORDER BY id",
+      [collection],
+    );
+    return rows.map((row) => ({ id: row.id, uploadedAt: row.updated_at }));
+  }
+
+  async read(collection: string, id: string) {
+    const { rows } = await this.run<{ body: string }>("SELECT body FROM records WHERE collection = ? AND id = ?", [collection, id]);
+    return rows[0]?.body ?? null;
+  }
+
+  async write(collection: string, id: string, body: string, opts?: { ifAbsent?: boolean; expectedVersion?: number }) {
+    const now = new Date().toISOString();
+    if (opts?.ifAbsent) {
+      const { changes } = await this.run(
+        "INSERT INTO records (collection, id, body, version, updated_at) VALUES (?, ?, ?, 1, ?) ON CONFLICT (collection, id) DO NOTHING",
+        [collection, id, body, now],
+      );
+      if (changes === 0) throw new Error("exists");
+      return;
+    }
+    if (typeof opts?.expectedVersion === "number") {
+      const { changes } = await this.run(
+        "UPDATE records SET body = ?, version = version + 1, updated_at = ? WHERE collection = ? AND id = ? AND version = ?",
+        [body, now, collection, id, opts.expectedVersion],
+      );
+      if (changes === 0) throw new Error("conflict");
+      return;
+    }
+    const { changes } = await this.run(
+      "UPDATE records SET body = ?, version = version + 1, updated_at = ? WHERE collection = ? AND id = ?",
+      [body, now, collection, id],
+    );
+    if (changes === 0) throw new Error("not-durable");
+  }
+
+  async remove(collection: string, id: string) {
+    await this.run("DELETE FROM records WHERE collection = ? AND id = ?", [collection, id]);
+  }
+
+  /** الرقم التالي من عدّاد D1: تحديث واحد ذرّي يعيد القيمة قبل الزيادة. */
+  async nextCounter(name: string, floor: number): Promise<number | null> {
+    const { rows } = await this.run<{ value: number }>(
+      "UPDATE counters SET value = value + 1 WHERE name = ? RETURNING value - 1 AS value",
+      [name],
+    );
+    const value = rows[0]?.value;
+    if (typeof value === "number") return Math.max(value, floor + 1);
+    /* لا صف للعدّاد: يُنشأ بأرضية الكود + 1 ويُعطى الرقم الحالي. */
+    const created = await this.run<{ value: number }>(
+      "INSERT INTO counters (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = counters.value + 1 RETURNING value - 1 AS value",
+      [name, Math.max(floor, 0) + 2],
+    );
+    const first = created.rows[0]?.value;
+    return typeof first === "number" ? Math.max(first, floor + 1) : null;
   }
 }
 
@@ -152,7 +255,7 @@ class KeyValueBackend implements RecordBackend {
     return await this.get(this.recordKey(collection, id));
   }
 
-  async write(collection: string, id: string, body: string, opts?: { ifAbsent?: boolean }) {
+  async write(collection: string, id: string, body: string, opts?: { ifAbsent?: boolean; expectedVersion?: number }) {
     if (opts?.ifAbsent) {
       if (this.setNx) {
         const acquired = await this.setNx(this.recordKey(collection, id), body);
@@ -211,7 +314,7 @@ export class MemoryBackend implements RecordBackend {
     return this.bucket(collection).get(id) ?? null;
   }
 
-  async write(collection: string, id: string, body: string, opts?: { ifAbsent?: boolean }) {
+  async write(collection: string, id: string, body: string, opts?: { ifAbsent?: boolean; expectedVersion?: number }) {
     await this.wait();
     const bucket = this.bucket(collection);
     if (opts?.ifAbsent && bucket.has(id)) throw new Error("exists");
@@ -232,12 +335,32 @@ export class MemoryBackend implements RecordBackend {
 
 let backendOverride: RecordBackend | null = null;
 
+/** الرقم التالي من عدّاد المخزن (D1) — ذرّي، بلا قفل. null يعني: المخزن لا يدعمه. */
+export async function nextCounterNumber(name: string, floor: number): Promise<number | null> {
+  const store = backend();
+  if (store instanceof D1Backend) return await store.nextCounter(name, floor);
+  return null;
+}
+
+export function backendName(): string {
+  const store = backend();
+  return store ? store.kind : "none";
+}
+
 export function useBackend(backend: RecordBackend | null) {
   backendOverride = backend;
 }
 
 function backend(): RecordBackend | null {
   if (backendOverride) return backendOverride;
+  /* D1 أولًا: هو المخزن الحالي. Blob يبقى احتياطًا للقراءة فقط لو ضبط متغيّره
+     ولم تُضبط D1. */
+  const d1Account = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const d1Database = process.env.CLOUDFLARE_D1_DATABASE_ID;
+  const d1Token = process.env.CLOUDFLARE_D1_TOKEN || process.env.CLOUDFLARE_D1_API_TOKEN;
+  if (d1Account && d1Database && d1Token) {
+    return new D1Backend(d1Account, d1Database, d1Token, process.env.CLOUDFLARE_D1_BASE_URL || undefined);
+  }
   const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
   if (blobToken) {
     return new BlobBackend(blobToken, process.env.BLOB_ACCESS === "public" ? "public" : "private");
@@ -262,7 +385,10 @@ function backend(): RecordBackend | null {
         return typeof data?.result === "string" ? data.result : null;
       },
       async (key, value) => {
-        await call("/pipeline", { method: "POST", body: JSON.stringify([["SET", key, value]]) });
+        const res = await call("/pipeline", { method: "POST", body: JSON.stringify([["SET", key, value]]) });
+        /* كتابة رفضها المخزن يجب أن تُرمى، لا أن تُبتلع: كتمها يجعل الحفظ
+           يقول «تم» لمستند لم يُكتب. */
+        if (!res.ok) throw new Error("store write failed");
       },
       async (key) => {
         await call("/pipeline", { method: "POST", body: JSON.stringify([["DEL", key]]) });
@@ -401,8 +527,15 @@ export async function getRecord<T extends { id: string }>(collection: string, id
    ثم يُغلق الموقع بعد دقائق. */
 async function durableWrite<T extends { id: string }>(store: RecordBackend, collection: string, record: T): Promise<WriteResult<T>> {
   try {
-    await store.write(collection, record.id, JSON.stringify(record));
+    /* فحص النسخة على المخزن نفسه حيث يدعمه (D1): تحديث مشروط بالإصدار الذي
+       قرأناه، فلا تكتب كتابة فوق تعديل غيره. */
+    const version = (record as unknown as StoredRecord)._version;
+    const expectedVersion = typeof version === "number" && version > 1 ? version - 1 : undefined;
+    await store.write(collection, record.id, JSON.stringify(record), expectedVersion === undefined ? undefined : { expectedVersion });
   } catch (error) {
+    if (error instanceof Error && /conflict/.test(error.message)) {
+      return { ok: false, reason: "conflict", current: null };
+    }
     console.error("record-store write failed:", collection, record.id, error);
     return { ok: false, reason: "not-durable" };
   }
