@@ -138,7 +138,7 @@ export default function AdminPortalClient({
       <div style={{ ...card, borderColor: "#5a4a2a" }}>
         <h1 style={{ fontSize: 18, margin: "0 0 8px" }}>التخزين مش متظبط</h1>
         <p style={{ color: "#cfcabd", fontSize: 14, margin: 0 }}>
-          ضيف UPSTASH_REDIS_REST_URL و UPSTASH_REDIS_REST_TOKEN في متغيرات Vercel، وبعدها الصفحة دي هتشتغل.
+          ضيف UPSTASH_REDIS_REST_URL و UPSTASH_REDIS_REST_TOKEN في متغيرات Cloudflare، وبعدها الصفحة دي هتشتغل.
         </p>
       </div>
     );

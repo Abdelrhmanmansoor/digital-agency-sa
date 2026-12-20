@@ -14,7 +14,7 @@ export default async function AdminProjectPage({ params }: { params: Promise<{ i
       <div style={{ background: "#1a1410", border: "1px solid #5a4a2a", borderRadius: 12, padding: 20 }}>
         <h1 style={{ fontSize: 18, margin: "0 0 8px" }}>التخزين مش متظبط</h1>
         <p style={{ color: "#cfcabd", fontSize: 14, margin: 0 }}>
-          ضيف متغيّرات Upstash في Vercel وبعدها الصفحة دي هتشتغل.
+          ضيف متغيّرات Upstash في Cloudflare وبعدها الصفحة دي هتشتغل.
         </p>
       </div>
     );
