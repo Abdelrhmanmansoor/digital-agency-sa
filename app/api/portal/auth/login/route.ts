@@ -3,6 +3,7 @@ import { validateAdmin } from "@/lib/auth";
 import { createPortalToken, setPortalCookie, verifyPassword } from "@/lib/portal/auth";
 import { nowIso } from "@/lib/portal/ids";
 import { activity, users } from "@/lib/portal/store";
+import { clearRateLimit, hitRateLimit } from "@/lib/portal/ratelimit";
 
 export const runtime = "nodejs";
 
@@ -15,6 +16,17 @@ export async function POST(request: NextRequest) {
 
   if (!email || !password) {
     return NextResponse.json({ error: "missing_credentials" }, { status: 400 });
+  }
+
+  /* 8 tries per email per 10 minutes, counted in Upstash so it survives
+     cold starts and holds across instances. */
+  const limitKey = `login:${email}`;
+  const limit = await hitRateLimit(limitKey, 8, 600);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "too_many_attempts", retryAfterSeconds: limit.retryAfterSeconds },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
   }
 
   /* Owner first: his credentials live in the environment, not in Redis. */
@@ -34,6 +46,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_credentials" }, { status: 401 });
   }
 
+  await clearRateLimit(limitKey);
   await users.update(user.id, { lastLoginAt: nowIso() });
   await activity.log({
     actorRole: "client",
