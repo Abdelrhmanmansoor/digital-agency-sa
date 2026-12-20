@@ -35,7 +35,7 @@ export default async function ActivatePage({
             padding: "28px 24px",
           }}
         >
-          <h1 style={{ fontSize: 20, margin: "0 0 6px" }}>تفعيل حسابك</h1>
+          <h1 style={{ color: "#FAFAF7", fontSize: 20, margin: "0 0 6px" }}>تفعيل حسابك</h1>
           <p style={{ color: "#8b8578", fontSize: 13, margin: "0 0 22px" }}>
             اختار باسورد لحسابك، وبعدها تدخل بلوحة العملاء في أي وقت.
           </p>

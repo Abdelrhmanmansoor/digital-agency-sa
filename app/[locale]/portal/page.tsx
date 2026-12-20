@@ -17,7 +17,7 @@ export default async function PortalHome({ params }: { params: Promise<{ locale:
   if (!kvConfigured()) {
     return (
       <div style={{ background: "#1a1410", border: "1px solid #5a4a2a", borderRadius: 12, padding: 20 }}>
-        <h1 style={{ fontSize: 18, margin: "0 0 8px" }}>النظام لسه مش متظبط</h1>
+        <h1 style={{ color: "#FAFAF7", fontSize: 18, margin: "0 0 8px" }}>النظام لسه مش متظبط</h1>
         <p style={{ color: "#cfcabd", fontSize: 14, margin: 0 }}>
           قاعدة البيانات لسه مش متوصلة. كلّم سليمان وأنا أظبطها.
         </p>
@@ -29,7 +29,7 @@ export default async function PortalHome({ params }: { params: Promise<{ locale:
 
   return (
     <div>
-      <h1 style={{ fontSize: 24, margin: "0 0 6px" }}>أهلاً {actor.name || actor.email}</h1>
+      <h1 style={{ color: "#FAFAF7", fontSize: 24, margin: "0 0 6px" }}>أهلاً {actor.name || actor.email}</h1>
       <p style={{ color: "#8b8578", fontSize: 14, margin: "0 0 26px" }}>
         {myProjects.length === 0
           ? "لسه مفيش مشاريع على حسابك."

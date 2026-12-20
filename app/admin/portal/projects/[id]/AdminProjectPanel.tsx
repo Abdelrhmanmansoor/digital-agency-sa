@@ -98,7 +98,7 @@ export default function AdminProjectPanel({
         <a href="/admin/portal" style={{ color: "#8b8578", fontSize: 13, textDecoration: "none" }}>
           ← كل المشاريع
         </a>
-        <h1 style={{ fontSize: 22, margin: "12px 0 6px" }}>{project.title}</h1>
+        <h1 style={{ color: "#FAFAF7", fontSize: 22, margin: "12px 0 6px" }}>{project.title}</h1>
         <p style={{ color: "#8b8578", fontSize: 13, margin: 0 }}>
           {clientName} · {clientEmail} · {STATUS_AR[project.status] ?? project.status}
         </p>

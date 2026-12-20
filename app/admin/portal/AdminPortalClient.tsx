@@ -136,7 +136,7 @@ export default function AdminPortalClient({
   if (!configured) {
     return (
       <div style={{ ...card, borderColor: "#5a4a2a" }}>
-        <h1 style={{ fontSize: 18, margin: "0 0 8px" }}>التخزين مش متظبط</h1>
+        <h1 style={{ color: "#FAFAF7", fontSize: 18, margin: "0 0 8px" }}>التخزين مش متظبط</h1>
         <p style={{ color: "#cfcabd", fontSize: 14, margin: 0 }}>
           ضيف UPSTASH_REDIS_REST_URL و UPSTASH_REDIS_REST_TOKEN في متغيرات Cloudflare، وبعدها الصفحة دي هتشتغل.
         </p>
@@ -147,7 +147,7 @@ export default function AdminPortalClient({
   return (
     <div style={{ display: "grid", gap: 18 }}>
       <div>
-        <h1 style={{ fontSize: 22, margin: "0 0 6px" }}>لوحة العملاء</h1>
+        <h1 style={{ color: "#FAFAF7", fontSize: 22, margin: "0 0 6px" }}>لوحة العملاء</h1>
         <p style={{ color: "#8b8578", fontSize: 13, margin: 0 }}>
           {clients.length} عميل · {projects.length} مشروع · {invoices.length} فاتورة
         </p>

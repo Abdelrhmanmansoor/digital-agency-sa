@@ -25,7 +25,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
 
   return (
     <div style={{ display: "grid", gap: 18, maxWidth: 520 }}>
-      <h1 style={{ fontSize: 22, margin: 0 }}>حسابي</h1>
+      <h1 style={{ color: "#FAFAF7", fontSize: 22, margin: 0 }}>حسابي</h1>
 
       <div style={card}>
         <div style={{ fontSize: 13, color: "#8b8578", marginBottom: 6 }}>الاسم</div>

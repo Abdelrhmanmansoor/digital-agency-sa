@@ -58,7 +58,7 @@ export default async function AdminActivityPage() {
         <a href="/admin/portal" style={{ color: "#8b8578", fontSize: 13, textDecoration: "none" }}>
           ← لوحة العملاء
         </a>
-        <h1 style={{ fontSize: 22, margin: "12px 0 6px" }}>النشاط والإيميلات</h1>
+        <h1 style={{ color: "#FAFAF7", fontSize: 22, margin: "12px 0 6px" }}>النشاط والإيميلات</h1>
         <p style={{ color: "#8b8578", fontSize: 13, margin: 0 }}>
           كل حدث بريدي اتسجل، وكل حركة على الحسابات. الإرسال مقفول لحد ما تفعّله.
         </p>

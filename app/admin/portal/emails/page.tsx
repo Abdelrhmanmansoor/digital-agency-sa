@@ -92,7 +92,7 @@ export default async function EmailDraftsPage() {
   return (
     <div style={{ display: "grid", gap: 22 }}>
       <div>
-        <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>مسودات الإيميلات</h1>
+        <h1 style={{ color: "#FAFAF7", fontSize: 22, margin: "0 0 8px" }}>مسودات الإيميلات</h1>
         <p style={{ color: "#8b8578", fontSize: 13, margin: 0, lineHeight: 1.9 }}>
           دي نفس القوالب اللي النظام بيستخدمها، ببيانات تجريبية. مفيش أي إيميل بيطلع منها لحد ما تقرر الكلام
           النهائي وتفعّل الإرسال.

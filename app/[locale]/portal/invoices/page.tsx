@@ -33,7 +33,7 @@ export default async function InvoicesPage({ params }: { params: Promise<{ local
 
   return (
     <div>
-      <h1 style={{ fontSize: 24, margin: "0 0 6px" }}>الفواتير</h1>
+      <h1 style={{ color: "#FAFAF7", fontSize: 24, margin: "0 0 6px" }}>الفواتير</h1>
       <p style={{ color: "#8b8578", fontSize: 14, margin: "0 0 24px" }}>
         {list.length === 0
           ? "لسه مفيش فواتير."

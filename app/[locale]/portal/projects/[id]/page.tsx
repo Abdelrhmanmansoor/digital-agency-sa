@@ -71,7 +71,7 @@ export default async function ProjectPage({
 
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
         <div>
-          <h1 style={{ fontSize: 24, margin: "0 0 8px" }}>{project.title}</h1>
+          <h1 style={{ color: "#FAFAF7", fontSize: 24, margin: "0 0 8px" }}>{project.title}</h1>
           <p style={{ color: "#8b8578", fontSize: 13, margin: 0 }}>
             بدأ {formatDate(project.startedAt, locale)}
             {project.dueAt ? ` · التسليم المتوقع ${formatDate(project.dueAt, locale)}` : ""}
