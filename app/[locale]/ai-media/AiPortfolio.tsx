@@ -6,6 +6,7 @@ import { SITE_URL, type Locale } from "@/lib/site";
 import { getWhatsAppLink } from "@/lib/utils";
 import { OPT_MEDIA, optSrcSet } from "@/lib/responsive";
 import { ProjectGallery, ShareButton } from "./ProjectGallery";
+import { GalleryController, type GalleryData } from "./GalleryController";
 import styles from "./AiPortfolio.module.css";
 import WorkIndex from "./WorkIndex";
 
@@ -128,6 +129,12 @@ export function PortfolioHero({ locale, details }: { locale: Locale; details: Ai
 
 export function PortfolioWork({ locale }: { locale: Locale }) {
   const t = copy[locale];
+  const galleries: GalleryData = Object.fromEntries(
+    AI_PROJECTS.map((project) => [project.id, {
+      title: project.title[locale],
+      samples: project.samples.map((s) => ({ file: s.file, video: s.video, alt: s.alt[locale] })),
+    }]),
+  );
   return (
     <section id="work" className={styles.work} data-own-spacing aria-labelledby="portfolio-title">
       <Container>
@@ -158,7 +165,6 @@ export function PortfolioWork({ locale }: { locale: Locale }) {
                 <div className={styles.projectMedia} data-reveal data-reveal-delay="120">
                   <ProjectGallery
                     id={project.id}
-                    title={project.title[locale]}
                     samples={project.samples.map((s) => ({ file: s.file, video: s.video, alt: s.alt[locale] }))}
                     locale={locale}
                   />
@@ -168,6 +174,7 @@ export function PortfolioWork({ locale }: { locale: Locale }) {
             );
           })}
         </div>
+        <GalleryController locale={locale} galleries={galleries} />
       </Container>
     </section>
   );

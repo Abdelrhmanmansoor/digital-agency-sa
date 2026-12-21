@@ -3,6 +3,38 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-21 — one island instead of forty-three on the AI media page
+
+The gallery page hydrated forty-three client components: twenty-one collections
+(three previews each with an image error handler, a share button, two pieces of
+state) plus the sticky index. Almost none of it does anything until someone taps.
+
+The previews and share buttons are now plain server markup that carries the
+collection id, the sample index, the share URL and the original image path as
+data attributes. A single client component, mounted once, answers every click on
+the page and adds the image fallback listeners. The viewer is still fetched only
+on the first open, so the dialog code is not in the first load either.
+
+Local mobile Lighthouse on the same box, three runs each side of the change:
+- total blocking time 1,807 / 953 / 1,023 -> 937 / 891 / 916 ms (median 1,023 -> 916)
+- largest contentful paint 1,397 / 1,410 / 1,370 -> 1,526 / 1,516 / 4,153 (one outlier; no LCP claim)
+- boot-up time unchanged at about 1.8-1.9 s
+
+Checked in a real headless Chrome on the built page: twenty-one preview grids in
+the server HTML, no dialog in the HTML, a preview click opens the viewer on the
+right sample (second preview of the third collection opened "2 / 8" with that
+sample's image), closing returns focus to the button that opened it, and the share
+button still falls back to a copy field when the clipboard is unavailable. The
+image fallback could not be exercised in that harness: a deliberately broken src
+did not raise an error event there, so that path is unchanged in intent rather
+than newly proven.
+
+Cost: the page's HTML grew by about 24 KB because the collection data now travels
+once as component props instead of being spread across twenty-one components.
+Next target remains chunk 1255 (React DOM, 700 ms of scripting) and the webpack
+runtime chunk (about 520 ms), which this change does not touch.
+
+
 ## 2026-12-20 (night) — the gallery viewer loads only when someone opens one
 
 /ar/ai-media carries twenty-one collections. Each one shipped its modal viewer,
