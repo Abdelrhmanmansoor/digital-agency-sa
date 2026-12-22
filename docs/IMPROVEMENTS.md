@@ -3,6 +3,29 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-22 — the home banner starts downloading with the page, not after it
+
+The home page's largest paint is the store banner image, and the browser could
+only find it after parsing the whole document: on a phone network the request
+started 93-229 ms after the paint clock began (one run measured 838 ms), which is
+most of the gap between the page's 33 ms time to first byte and its 1.6 s LCP.
+
+Both banner candidates are now preloaded in the document head with their
+breakpoint and their candidate set, so the browser starts the download while it
+is still reading the head and picks exactly the file the picture element will
+use. Desktop keeps its 828/1672 pair behind a min-width query; phones keep the
+828/1086 pair behind a max-width one.
+
+Checked on the built page in headless Chrome at 390x844: the banner arrives with
+initiator "link" (the preload), one request only, no duplicate download, and the
+home page paints unchanged. Local LCP 588 ms.
+
+Live baseline before this, five runs on /ar with cache state recorded: LCP 1,594
+/ 1,608 / 1,608 / 1,609 / 1,747 ms (median 1,608) and banner load delay 93 / 95 /
+115 / 187 / 229 ms (median 115). The five-run set after the deploy is reported
+separately once it lands.
+
+
 ## 2026-12-21 — one island instead of forty-three on the AI media page
 
 The gallery page hydrated forty-three client components: twenty-one collections

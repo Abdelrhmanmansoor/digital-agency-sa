@@ -388,6 +388,29 @@ export default function HomeExperience({ locale: rawLocale, showcase }: { locale
     <div className={styles.site}>
       {/* ═══ HERO — the banner is the background; its cream floor runs
           straight into the page, so there is no edge between them ═══ */}
+      {/* The banner is the first thing a visitor sees and the largest paint on
+          the page. Without these the browser only finds it after the whole
+          document has parsed, which cost 100-800 ms of discovery on a phone
+          network. Both candidates are declared with their breakpoint so the
+          browser fetches exactly the file the picture element will use. */}
+      <link
+        rel="preload"
+        as="image"
+        href="/opt/hero/hero-mobile-828.webp"
+        imageSrcSet="/opt/hero/hero-mobile-828.webp 828w, /hero/hero-mobile.webp 1086w"
+        imageSizes="100vw"
+        media="(max-width: 760px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/opt/hero/hero-desktop-828.webp"
+        imageSrcSet="/opt/hero/hero-desktop-828.webp 828w, /hero/hero-desktop.webp 1672w"
+        imageSizes="100vw"
+        media="(min-width: 761px)"
+        fetchPriority="high"
+      />
       <section className={styles.hero} data-own-spacing data-parallax>
         <picture className={styles.banner}>
           <source
