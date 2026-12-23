@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "../../tailwind-utilities.css";
 import { SITE_URL } from "@/lib/site";
 import { getWhatsAppLink, AGENCY_INFO } from "@/lib/utils";
 import { SIDRA_INFO, SIDRA_MESSAGES, SIDRA_FAQ } from "@/lib/sidra-data";

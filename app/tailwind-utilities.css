@@ -1,0 +1,8 @@
+/* Tailwind's utility layer, kept out of the public pages on purpose.
+   The marketing pages, the store, the blog and the portal are styled with CSS
+   modules and the design tokens in globals.css; the only places that use
+   utility classes are the admin dashboard and the SIDRA theme page. Shipping
+   the utilities to every visitor meant about a third of the render-blocking CSS
+   on a page that never uses a single class from it. Each of those two routes
+   imports this file; nothing else does. */
+@tailwind utilities;

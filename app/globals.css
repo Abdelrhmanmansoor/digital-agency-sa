@@ -1,6 +1,5 @@
 @tailwind base;
 @tailwind components;
-@tailwind utilities;
 
 /* Thmanyah stays declared for the admin, invoice and contract print views,
    which set it inline. Public pages never request these files. */

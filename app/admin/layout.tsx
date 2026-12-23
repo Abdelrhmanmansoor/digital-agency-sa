@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "../tailwind-utilities.css";
 import Link from "next/link";
 import { readSiteSettingsFresh } from "@/lib/site-settings";
 

@@ -3,6 +3,32 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-23 — the utility layer stops shipping to pages that never use it
+
+Every page loaded Tailwind's utility layer inside the global stylesheet, which is
+render-blocking. A scan of every public component found no utility class outside
+the admin dashboard and the SIDRA theme page: the marketing pages, store, blog,
+portal and invoice views are styled with CSS modules and the design tokens. The
+utilities were about a third of the render-blocking CSS on pages that use none
+of them.
+
+The utility layer now lives in its own file, imported only by the admin layout
+and the SIDRA page. The base layer (the reset every page depends on) and the
+component layer (btn-primary, btn-gold, btn-secondary and friends) stay global.
+
+Measured on the built pages:
+- global stylesheet: 63,196 -> 34,378 bytes raw, 13,619 -> 7,894 bytes over the
+  wire, so 5,725 bytes of render-blocking CSS leave every public page
+- the utility file is 28,818 bytes raw and appears only on /admin and
+  /ar/sidra-theme, which is where the utility classes are
+- btn-primary still computes its gold background, pill radius and padding on the
+  home page, and the home page renders pixel-for-pixel as before
+
+Live baseline before this, five runs on /ar: first contentful paint 1,533 / 1,542
+/ 1,381 / 1,489 / 1,464 ms (median 1,489), LCP 1,606 ms median, stylesheets
+46,237-46,332 bytes. The five-run set after the deploy is reported separately.
+
+
 ## 2026-12-22 — the home banner starts downloading with the page, not after it
 
 The home page's largest paint is the store banner image, and the browser could
