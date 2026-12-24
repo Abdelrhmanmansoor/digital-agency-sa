@@ -19,6 +19,7 @@
    Only keys listed in PROJECTS are accepted, so this cannot be used as an
    open screenshot proxy for arbitrary URLs. */
 
+import sharp from "sharp";
 import { PROJECTS } from "@/components/proposal/data";
 
 export const runtime = "nodejs";
@@ -75,7 +76,21 @@ async function capture(target: string, frame: { w: number; h: number }): Promise
       });
       const type = res.headers.get("content-type") ?? "";
       if (res.status === 200 && type.startsWith("image/") && res.body) {
-        return new Response(res.body, { headers: { "Content-Type": type, "Cache-Control": FRESH } });
+        /* The capture services answer with a JPEG at 150 KB for a card that is
+           painted 350 px wide on a phone. Re-encode to webp at the frame width
+           before it reaches the visitor; the CDN keeps the result for a day, so
+           this runs about once per card per day. If sharp cannot handle the
+           bytes, the original is served untouched. */
+        const raw = Buffer.from(await res.arrayBuffer());
+        try {
+          const webp = await sharp(raw)
+            .resize({ width: frame.w, withoutEnlargement: true })
+            .webp({ quality: 72, effort: 4 })
+            .toBuffer();
+          return new Response(webp, { headers: { "Content-Type": "image/webp", "Cache-Control": FRESH } });
+        } catch {
+          return new Response(raw, { headers: { "Content-Type": type, "Cache-Control": FRESH } });
+        }
       }
     } catch {
       /* try the next service */

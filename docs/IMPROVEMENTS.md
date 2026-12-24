@@ -3,6 +3,25 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-24 — the client showcases stop shipping 150 KB JPEGs
+
+The home page's work carousel asks the screenshot route for a 480 or 800 px
+frame, and the route passed the capture service's JPEG through untouched. Three
+cards alone put 156 KB on the page: sadena 67 KB, waggy 54, marent 35 — for a card
+painted 350 px wide on a phone.
+
+The route now re-encodes the capture to webp at the frame width before returning
+it. The CDN keeps each result for a day, so the work happens about once per card
+per day, not per visitor. If sharp cannot read the bytes the original is served
+untouched, so a capture can never break the page.
+
+Measured on the same phone viewport, live before and local after:
+- the three cards above: 67 / 54 / 35 KB -> 21 / 16 / 8 KB (156 -> 45 KB)
+- every image on the home page after scrolling through the showcase: 450 -> 338 KB
+- the showcase renders identically (before and after captures compared side by
+  side), and the route answers 200 image/webp with the same cache headers
+
+
 ## 2026-12-23 — the utility layer stops shipping to pages that never use it
 
 Every page loaded Tailwind's utility layer inside the global stylesheet, which is
