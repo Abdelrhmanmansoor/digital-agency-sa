@@ -3,6 +3,32 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-25 — a lost visitor gets a 404 that says 404
+
+The not-found page carried the home page's title and description and was
+indexable, in all three locales: a mistyped or dead URL answered with a page
+titled "تصميم متاجر سلة وزد في السعودية", which reads to a search engine as a
+second copy of the home page and to a visitor as a tab that says nothing about
+what happened.
+
+The page now sets its own title per locale, marks itself noindex, and resolves the
+locale on the server (next-intl first, the pathname the middleware records as a
+fallback) so the Arabic, English and French versions each render their own copy.
+Checked on the built site: /ar/does-not-exist answers 404 with
+"هذه الصفحة غير موجودة | Solimanx", /en/does-not-exist with "This page doesn't
+exist | Solimanx", /fr/nope with "Cette page n'existe pas | Solimanx", each with
+<meta name="robots" content="noindex">, and each renders its own headline and
+navigation in a real browser with no console errors.
+
+Why this and not something bigger: tonight's audit found the rest of the site
+clean. Seven public pages load with no 4xx, no failed requests, no broken images
+and no console errors; the sitemap's 1,734 URLs sample 35/35 at 200; /opt images
+and fonts already carry a one-year immutable cache; every page carries canonical
+and the full hreflang set; the reduced-motion and focus-visible styles are in
+place; and lang/dir are corrected before first paint by the script in the root
+layout. The remaining work worth doing is design, which needs his eye first.
+
+
 ## 2026-12-24 — the client showcases stop shipping 150 KB JPEGs
 
 The home page's work carousel asks the screenshot route for a 480 or 800 px

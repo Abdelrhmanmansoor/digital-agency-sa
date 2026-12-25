@@ -1,7 +1,7 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { headers } from "next/headers";
+import { getLocale } from "next-intl/server";
 import SiteShell from "@/components/layout/SiteShell";
 import { getWhatsAppLink } from "@/lib/utils";
 import styles from "./not-found.module.css";
@@ -53,8 +53,31 @@ const copy = {
   },
 } as const;
 
-export default function NotFound() {
-  const locale = useLocale();
+/* A server component, so the page a lost visitor lands on is in the HTML the
+   server sends: before this it was a client component, and the raw response was
+   a title with no content in it. The locale comes from next-intl when the
+   request has it and from the pathname the middleware records when it does not. */
+async function resolveLocale(): Promise<"ar" | "en" | "fr"> {
+  try {
+    const locale = await getLocale();
+    if (locale === "en" || locale === "fr") return locale;
+    if (locale === "ar") return "ar";
+  } catch {
+    /* no request context: fall through to the pathname */
+  }
+  const path = (await headers()).get("x-pathname") ?? "";
+  const segment = path.split("/")[1];
+  return segment === "en" || segment === "fr" ? segment : "ar";
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await resolveLocale();
+  const t = copy[locale];
+  return { title: `${t.title} | Solimanx`, robots: { index: false, follow: true } };
+}
+
+export default async function NotFound() {
+  const locale = await resolveLocale();
   const t = copy[locale as keyof typeof copy] ?? copy.en;
 
   return (
