@@ -15,7 +15,9 @@ export const OPT_GALLERY = [160, 400] as const;
 /* Category cards render at up to 280px. */
 export const OPT_CATEGORY = [280, 560] as const;
 /* The /ai-media page paints these from a 140px poster up to the 750px lightbox. */
-export const OPT_MEDIA = [160, 400, 800] as const;
+/* 240 covers a phone at 2x (the previews are painted about 117 px wide there),
+   so a 2x screen stops fetching the 400w file it cannot use. */
+export const OPT_MEDIA = [160, 240, 400, 800] as const;
 
 const PATH = /^\/(?:([a-z0-9-]+)\/)?([a-z0-9-]+)\.(?:webp|png|jpe?g)$/i;
 

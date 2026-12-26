@@ -3,6 +3,30 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-27 — the gallery stops sending desktop screens a file twice the size it needs
+
+The AI media previews were generated at 160, 400 and 800 px. A 1280 px desktop
+paints them about 190 px wide, and with no 240 px step the browser had to take
+the 400 px file: 42 KB where 19 KB was enough. The whole gallery page was sending
+1,026 KB of images to a desktop for a wall of thumbnails.
+
+There is now a 240 px variant for every gallery and portfolio sample (251 new
+files, 2.6 MB in the repo), and srcset offers it. Phones keep the 400 px file
+because their pixel density still needs it, so nothing gets softer where it was
+sharp: the desktop paints at 190 CSS px from a 240 px file, and the rendering is
+unchanged.
+
+Measured with Lighthouse, same machine, live before and local after:
+- desktop /ar/ai-media: images 1,026,469 -> 582,606 bytes
+- mobile /ar/ai-media: unchanged at about 950 KB, because mobile still takes 400w
+- desktop screenshot of the gallery compared before and after: identical framing,
+  same sharpness at the painted size
+
+Also tonight, while in the article template: BlogPosting structured data carried
+no image, which keeps an article out of most rich results. It now points at the
+site's 1200x630 share image, the same one its Open Graph tags already use.
+
+
 ## 2026-12-26 — the blog index stops shipping itself twice
 
 The blog index listed 127 articles, and every one of them was a React element

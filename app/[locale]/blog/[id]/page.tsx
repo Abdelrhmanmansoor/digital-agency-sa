@@ -86,6 +86,9 @@ export default async function BlogArticlePage({
         articleSection: cluster[lang],
         mainEntityOfPage: canonical,
         author: { "@type": "Organization", name: "Solimanx", url: SITE_URL },
+        /* Rich results want an image on the article itself; without one the post
+           is eligible for nothing beyond a plain blue link. */
+        image: { "@type": "ImageObject", url: OG_IMAGE.url, width: OG_IMAGE.width, height: OG_IMAGE.height },
         publisher: {
           "@type": "Organization",
           name: "Solimanx",
