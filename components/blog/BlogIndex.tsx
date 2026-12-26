@@ -1,56 +1,40 @@
-"use client";
+/* The blog index: every article in the server HTML, and one small client island
+   (BlogFilter) that hides cards when a topic is picked. Keeping the cards on the
+   server is what lets a crawler read the whole index; keeping the filter off the
+   cards is what stops the document from carrying the index twice. */
 
-import { useState } from "react";
 import Link from "next/link";
 import { CLUSTERS } from "@/lib/articles";
 import type { StoredPost } from "@/lib/blog-store";
-import type { ClusterId } from "@/lib/articles";
+import BlogFilter from "./BlogFilter";
 import styles from "./BlogIndex.module.css";
 
-/* Fifty articles need a way in. The filter is cluster-based rather than the
-   old four loose tags, and every article stays in the server HTML — the
-   filter hides cards rather than fetching, so crawlers see the full index. */
 export default function BlogIndex({ locale, posts }: { locale: string; posts: StoredPost[] }) {
-  const [active, setActive] = useState<ClusterId | "all">("all");
   const isRTL = locale === "ar";
   const lang = (locale === "ar" ? "ar" : locale === "fr" ? "fr" : "en") as "ar" | "en" | "fr";
 
-  const visible = active === "all" ? posts : posts.filter((a) => a.cluster === active);
-  const activeCluster = CLUSTERS.find((c) => c.id === active);
-
   const label = {
     all: isRTL ? "كل المقالات" : lang === "fr" ? "Tous" : "All articles",
-    count: (n: number) =>
-      isRTL ? `${n} مقالًا` : lang === "fr" ? `${n} articles` : `${n} articles`,
+    count: isRTL ? "{n} مقالًا" : lang === "fr" ? "{n} articles" : "{n} articles",
     read: isRTL ? "دقيقة" : lang === "fr" ? "min" : "min",
   };
 
   return (
     <>
+      <BlogFilter countTemplate={label.count} />
       <div
         role="group"
         aria-label={isRTL ? "تصفية حسب الموضوع" : "Filter by topic"}
         className={styles.filters}
       >
-        <button
-          type="button"
-          onClick={() => setActive("all")}
-          aria-pressed={active === "all"}
-          
-        >
+        <button type="button" data-filter="all" aria-pressed="true">
           {label.all}
           <span>{posts.length}</span>
         </button>
         {CLUSTERS.map((cluster) => {
           const n = posts.filter((a) => a.cluster === cluster.id).length;
           return (
-            <button
-              key={cluster.id}
-              type="button"
-              onClick={() => setActive(cluster.id)}
-              aria-pressed={active === cluster.id}
-              
-            >
+            <button key={cluster.id} type="button" data-filter={cluster.id} aria-pressed="false">
               {cluster[lang]}
               <span>{n}</span>
             </button>
@@ -58,17 +42,19 @@ export default function BlogIndex({ locale, posts }: { locale: string; posts: St
         })}
       </div>
 
-      {activeCluster && (
-        <p className={styles.blurb}>{isRTL ? activeCluster.blurbAr : activeCluster.blurbEn}</p>
-      )}
+      {CLUSTERS.map((cluster) => (
+        <p key={cluster.id} className={styles.blurb} data-blurb={cluster.id} hidden>
+          {isRTL ? cluster.blurbAr : cluster.blurbEn}
+        </p>
+      ))}
 
-      <p className={styles.count}>{label.count(visible.length)}</p>
+      <p className={styles.count} data-count>{label.count.replace("{n}", String(posts.length))}</p>
 
       <div className={styles.grid}>
-        {visible.map((article) => {
+        {posts.map((article) => {
           const cluster = CLUSTERS.find((c) => c.id === article.cluster);
           return (
-            <Link key={article.id} href={`/${locale}/blog/${article.id}`} className={styles.card}>
+            <Link key={article.id} href={`/${locale}/blog/${article.id}`} className={styles.card} data-cluster={article.cluster}>
               <article>
                 <div className={styles.top}>
                   <span className={styles.cluster}>{cluster ? cluster[lang] : ""}</span>
@@ -89,7 +75,6 @@ export default function BlogIndex({ locale, posts }: { locale: string; posts: St
           );
         })}
       </div>
-
     </>
   );
 }

@@ -3,6 +3,31 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-26 — the blog index stops shipping itself twice
+
+The blog index listed 127 articles, and every one of them was a React element
+inside a client component: the cards were in the HTML and again in the RSC
+payload, then hydrated so that eleven filter buttons could hide some of them.
+The document was 234 KB compressed and the page carried 334 KB of script; its
+first paint waited 2.1 s on a phone.
+
+The cards are now server HTML and the filter is one small island that toggles the
+`hidden` attribute on them. Every article is still in the document, so a crawler
+still sees the full index; nothing is fetched and nothing is re-rendered to filter.
+
+Measured on the same machine, live before and local after:
+- document 234,434 -> 63,021 bytes compressed (and 918,541 -> 361,862 raw)
+- script 334,222 -> 158,659 bytes
+- mobile Lighthouse on the page: 93 -> 99-100 score, LCP 2,056 -> 1,365-1,388 ms,
+  TBT 222 -> 40-70 ms
+
+Checked in a real browser on the built page: 127 cards present, the "orders"
+filter shows 12 and updates the count to "12 مقالًا", aria-pressed follows the
+active button, the topic blurb appears and disappears with it, "all" restores
+127, no console errors. The rendered page is pixel-identical before and after at
+the top and at the card grid.
+
+
 ## 2026-12-25 — a lost visitor gets a 404 that says 404
 
 The not-found page carried the home page's title and description and was
