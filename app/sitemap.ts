@@ -95,5 +95,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  /* Written in Arabic only: the other locales are canonical to this address. */
+  entries.push({ url: `${SITE_URL}/ar/wakalati-theme`, lastModified, changeFrequency: "weekly", priority: 0.9 });
+
   return entries;
 }
