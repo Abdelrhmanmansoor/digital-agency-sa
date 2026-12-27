@@ -100,6 +100,12 @@ export const SOLUTION_LINKS: NavLeaf[] = [
     badge: { ar: "جديد", en: "New", fr: "Nouveau" },
   },
   {
+    href: "/wakalati-theme",
+    label: { ar: "ثيم وكالتي لمنصة سلة", en: "Wakalati theme for Salla", fr: "Thème Wakalati pour Salla" },
+    hint: { ar: "شرح كامل وأدوات مجانية ومساعد CSS", en: "Full guide, free tools and a CSS assistant", fr: "Guide complet et outils gratuits" },
+    badge: { ar: "جديد", en: "New", fr: "Nouveau" },
+  },
+  {
     href: "/sidra-theme",
     label: { ar: "ثيم سِدرة لمنصة سلة", en: "SIDRA theme for Salla", fr: "Thème SIDRA pour Salla" },
     hint: { ar: "منتجنا الخاص: 46 مكوّنًا وتوثيق كامل", en: "Our own product: 46 blocks, fully documented", fr: "Notre produit : 46 blocs documentés" },
