@@ -3,6 +3,26 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-29 — the studio grid stops sending 3x phones an 800 px file for a 140 px card
+
+The /ai-media studio grid paints its cards 140 CSS px wide. On a 3x phone that
+needs 420 device pixels, which is just past the 400 px step, so the browser took
+the 800 px file and painted it at less than a third of its width. The 240 px step
+from 12-27 fixed the desktop; phones had nothing between 400 and 800.
+
+There is now a 480 px variant for every gallery and portfolio sample (252 new
+files), and srcset offers it. Nothing about the rendering changes: same crop,
+same framing, same sharpness at the painted size, only the file the browser
+picks is smaller.
+
+- per card: 48 KiB at 800w -> 27 KiB at 480w, 44% less
+- 38 cards in the grid: about 800 KiB off a full scroll on a 3x phone
+- live baseline at 390 px / DPR 3 before the change: /ar/ai-media pulled
+  3,525 KB of images, 38 of them 800w files
+- every 400 variant has a matching 480 (251/251 ai-media, 1/1 ai-portfolio), so
+  no srcset candidate can 404
+
+
 ## 2026-12-27 — the gallery stops sending desktop screens a file twice the size it needs
 
 The AI media previews were generated at 160, 400 and 800 px. A 1280 px desktop
