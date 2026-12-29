@@ -33,8 +33,8 @@ const OUT = join(PUBLIC, "opt");
 const PLAN: Record<string, { widths: number[]; quality: number }> = {
   /* The /ai-media gallery shows these from a 140px card up to a 750px
      lightbox, so 800w is the largest size actually painted. */
-  "ai-media": { widths: [160, 240, 400, 800], quality: 72 },
-  "ai-portfolio": { widths: [160, 240, 400, 800], quality: 72 },
+  "ai-media": { widths: [160, 240, 400, 480, 800], quality: 72 },
+  "ai-portfolio": { widths: [160, 240, 400, 480, 800], quality: 72 },
   categories: { widths: [280, 560], quality: 72 },
   hero: { widths: [828], quality: 78 },
   "": { widths: [208], quality: 90 }, // files at the root of public/

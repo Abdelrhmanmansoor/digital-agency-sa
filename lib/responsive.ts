@@ -14,10 +14,13 @@ import type { SyntheticEvent } from "react";
 export const OPT_GALLERY = [160, 400] as const;
 /* Category cards render at up to 280px. */
 export const OPT_CATEGORY = [280, 560] as const;
-/* The /ai-media page paints these from a 140px poster up to the 750px lightbox. */
-/* 240 covers a phone at 2x (the previews are painted about 117 px wide there),
-   so a 2x screen stops fetching the 400w file it cannot use. */
-export const OPT_MEDIA = [160, 240, 400, 800] as const;
+/* The /ai-media page paints these from a 140px poster up to the 750px lightbox.
+   240 covers a phone at 2x (the previews are painted about 117 px wide there),
+   so a 2x screen stops fetching the 400w file it cannot use.
+   480 is for the 3x phones: a 140px card needs 420 device pixels there, which
+   is just past 400, so without it the browser jumps to 800 and downloads a file
+   it paints at less than a third of its width. */
+export const OPT_MEDIA = [160, 240, 400, 480, 800] as const;
 
 const PATH = /^\/(?:([a-z0-9-]+)\/)?([a-z0-9-]+)\.(?:webp|png|jpe?g)$/i;
 
