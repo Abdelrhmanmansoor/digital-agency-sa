@@ -20,7 +20,11 @@ export const OPT_CATEGORY = [280, 560] as const;
    480 is for the 3x phones: a 140px card needs 420 device pixels there, which
    is just past 400, so without it the browser jumps to 800 and downloads a file
    it paints at less than a third of its width. */
-export const OPT_MEDIA = [160, 240, 400, 480, 800] as const;
+/* 600 is for the two places that paint these larger than a card: the lightbox
+   thumbnails at 200 CSS px and the hotel showcase at 46vw, which is about
+   179 px on a phone. Both need 540-600 device pixels at 3x, just past 480, so
+   without this step the browser takes the 800 file. */
+export const OPT_MEDIA = [160, 240, 400, 480, 600, 800] as const;
 
 const PATH = /^\/(?:([a-z0-9-]+)\/)?([a-z0-9-]+)\.(?:webp|png|jpe?g)$/i;
 

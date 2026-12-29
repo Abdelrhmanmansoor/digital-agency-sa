@@ -3,6 +3,25 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2026-12-30 — a 600 px step for the two places that paint the gallery larger than a card
+
+Last night's 480 step fixed the 140 px cards. Two other places on the same page
+paint these images larger than that: the lightbox thumbnails declare a 200 px
+box, and the hotel showcase paints 46vw, which is about 179 px on a phone. On a
+3x screen those need 600 and 537 device pixels, both past 480, so the browser
+still took the 800 file for all of them.
+
+There is now a 600 px variant for every gallery and portfolio sample (252 new
+files), and srcset offers it.
+
+- 35 distinct images on /ar/ai-media currently take the 800 file: 1,966 KiB
+  down to 1,392 KiB with the 600 step, 574 KiB saved, 29%
+- per image: 47.9 KiB at 800w -> 35.7 KiB at 600w, 16.4 KiB off each
+- the 140 px cards are unaffected: they need 420 device pixels and still take
+  the 480 file
+- every 400 variant has a matching 600, so no srcset candidate can 404
+
+
 ## 2026-12-29 — the studio grid stops sending 3x phones an 800 px file for a 140 px card
 
 The /ai-media studio grid paints its cards 140 CSS px wide. On a 3x phone that
