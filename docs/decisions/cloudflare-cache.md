@@ -152,3 +152,33 @@ and the reason both the switch and the rollback want a fresh quota.
   writes, still fails silently when the quota goes.
 - Paid KV: unlimited writes, part of the $5/month Workers plan. It works, but it
   is money for a cache we would not need.
+
+## Security fix: the wide edge cache rule (30 Dec)
+
+While applying the Cache Rule for HTML we found a rule already live on the zone,
+created 13 Dec during the Workers era: "Edge cache public pages", expression
+`starts_with(path, "/ar") or starts_with(path, "/en") or starts_with(path, "/fr")`,
+action `cache: true`, **with no exclusions**.
+
+That expression matches `/ar/portal`, the client portal. It was inert — see below —
+but it was one working cache away from serving one client's portal page to
+another. It has been replaced with a rule that excludes `/admin`, `/api/`,
+`/invoice/`, `/clients/`, `/_next/` and any path containing `/portal`, and sets an
+explicit 300 second edge TTL.
+
+**Do not reintroduce a prefix-only rule.** Any future cache rule on this zone must
+carry the exclusion list, because the portal, invoices and the admin panel all
+live under a locale prefix and a prefix match alone cannot tell them apart.
+
+### Why the rule is inert
+
+Cache Rules decide whether to store the response fetched from an origin. This site
+has no origin fetch: a Worker route answers every request, and Cloudflare does not
+put Worker-generated responses into the edge cache because a Cache Rule says so.
+Measured on 30 Dec: no `cf-cache-status` and no `Age` header on repeat requests
+before or after the rule, and 122 vs 126 Worker GET requests for the same
+100-request sweep. The Worker would have to cache its own responses through the
+Cache API, and nothing does.
+
+The rule stays because it is correctly scoped and does no harm. It is not a
+performance measure and should not be counted as one.
