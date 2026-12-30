@@ -182,3 +182,22 @@ Cache API, and nothing does.
 
 The rule stays because it is correctly scoped and does no harm. It is not a
 performance measure and should not be counted as one.
+
+## Sixth criterion (added 30 Dec, outranks the other five)
+
+The switch does not give every page a cache entry: the build produces 1,849
+prerendered pages and only 177 cache entries, and the switch ships those same 177
+rather than adding any. Its real gain is that a failed populate can no longer
+leave the cache empty, and that a render can no longer persist — which cuts both
+ways.
+
+So the CPU evidence decides it. Run three tail-instrumented 100-request sweeps at
+different times, each recording the GETs that reached the Worker, p50/p90/max CPU
+and how many ran over 25 ms.
+
+Baseline before the switch, measured 30 Dec: 122 GETs, p50 12 ms, p90 39 ms,
+max 258 ms, **32 of 122 over 25 ms**.
+
+**If the over-25 ms count rises above that baseline across the three sweeps,
+revert even if the five criteria pass.** A fragile deploy path once a day is
+survivable; every miss rendering inline forever is not.
