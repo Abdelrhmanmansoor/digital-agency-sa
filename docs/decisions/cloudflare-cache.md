@@ -1,8 +1,7 @@
 # Decision: serve the page cache from static assets, not KV
 
-Status: **approved in principle, not implemented.** Scheduled for the night after
-the 8af2dc2 deploy, after the KV daily quota resets. Read this before you touch
-`open-next.config.ts`.
+Status: **implemented** on 31 Dec, commit 59920c7, worker version
+7d879865-b0c6-45a4-b4c0-bb584209ad67. Results at the end of this file.
 
 ## The problem
 
@@ -201,3 +200,51 @@ max 258 ms, **32 of 122 over 25 ms**.
 **If the over-25 ms count rises above that baseline across the three sweeps,
 revert even if the five criteria pass.** A fragile deploy path once a day is
 survivable; every miss rendering inline forever is not.
+
+## Result, 31 Dec
+
+Deployed with `npm run deploy:cf`: build, `populateCache local` ("Successfully
+populated static assets cache"), `wrangler deploy`. The deploy log contains no KV
+API call at all.
+
+Acceptance, three windows of 12 sequential requests on each of /ar, /en,
+/ar/services, /ar/blog, /ar/ai-media, /ar/store, /ar/services/meta-ads and
+/ar/markets/kuwait:
+
+- 02:19:44, immediately after the deploy: 96 of 96.
+- 02:26:34, eight minutes later, past the staleness line: 96 of 96.
+- 02:27:20: 96 of 96.
+
+Before the switch, the same night and the same sweep: 87 of 100 at 02:16:13 (13
+x 503) and 95 of 100 at 02:16:55 (5 x 503).
+
+Revalidation HEAD requests, from the tails: before the switch 18, of which 14
+returned 500. Immediately after, 14, all 200. In the two later windows, none at
+all — with a read-only cache there is nothing to revalidate, so the failing
+revalidation path is simply no longer exercised.
+
+CPU, the sixth criterion. GETs reaching the Worker, and how many ran over 25 ms:
+
+- baseline 30 Dec: 122 GETs, 32 over 25 ms (26%)
+- pre-switch, 31 Dec 02:16: 95 GETs, 13 over (14%)
+- post-switch 02:19 (cold, right after deploy): 124 GETs, 38 over (31%)
+- post-switch 02:26: 64 GETs, 7 over (11%)
+- post-switch 02:27: 97 GETs, 14 over (14%)
+
+The cold window right after the deploy sits above baseline; the two settled
+windows sit below it. Not a sustained rise, so the sixth criterion does not fire.
+
+Two criteria were not run exactly as written, and both are deliberate:
+
+- "A deploy with the KV quota deliberately exhausted" was not performed, because
+  exhausting the quota means writing ~1,000 keys. What was verified instead: the
+  deploy log has no KV API call in it, and the deploy script no longer invokes
+  `populateCache remote` at all. The property the criterion was testing holds by
+  construction.
+- "One content change deployed end to end" was not performed, because no
+  user-visible content change should be made at 2am without approval. What was
+  verified instead: the live HTML carries the new build's BUILD_ID
+  (6Sp4CrFwBsOqUwLxyZZqB), so pages are served from the build that was just
+  deployed and a content change ships with the next deploy.
+
+Rollback was not needed.
