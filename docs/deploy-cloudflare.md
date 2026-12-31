@@ -11,29 +11,34 @@ push to `main` deploys nothing by itself.
 npm run deploy:cf
 ```
 
-That is `opennextjs-cloudflare build`, then `opennextjs-cloudflare deploy`, which
-populates the KV incremental cache **before** `wrangler deploy`. Use it, or run
-the two halves yourself in that order.
+That is `opennextjs-cloudflare build`, then `opennextjs-cloudflare populateCache
+local`, then `wrangler deploy`. The populate copies the build's cache entries
+into the Worker's own asset bundle, so they ship with the deploy. It is a local
+file copy of a couple of seconds and it writes nothing to KV.
 
-Do not run bare `wrangler deploy` after a build. It uploads the new Worker with
-an empty cache, and the first visitor to each page pays for the render inside
-their own request, which is what produced the 503s on 29 Dec. The populate step
-takes about 20 seconds for ~180 entries and is the difference between a warm
-site and a cold one.
+Do not run bare `wrangler deploy` after a build: it uploads the previous asset
+bundle, so the cache entries would be from the wrong build.
 
-## Why the cache matters here
+## Why the cache lives in the assets
 
-Every page carries `revalidate = 300`, so the whole site goes stale together
-every five minutes. `open-next.config.ts` serves a stale page from KV and hands
-the re-render to the Durable Object queue, off the request. A cold cache means
-those re-renders land in the request instead, and the Worker's CPU budget dies
-with them.
+The free plan allows 1,000 distinct-key KV writes a day. The site has about 180
+cache entries that used to revalidate every five minutes, plus 177 writes per
+deploy, so the allowance was gone by morning and deploys failed with error 10048.
+Entries in the asset bundle are written once at build time: no reads, no writes,
+no quota.
+
+**A page now updates when the site is deployed, not on a timer.** If the blog
+index sits still, that is the design. See `docs/decisions/cloudflare-cache.md`.
 
 ## Checking a deploy
 
 Requests must answer on `https://www.solimanx.com`, not on
 `digital-agency-sa.solimanx.workers.dev` (workers_dev is off on purpose) and not
-on the deployment URL (Vercel is not in the path any more). Check at least
-`/ar`, `/en`, `/ar/services`, `/ar/blog`, `/ar/store`, and post once to
-`/api/contact` with an invalid payload to prove the API answers without writing
-a lead.
+on a deployment URL (Vercel is not in the path). Check at least `/ar`, `/en`,
+`/ar/services`, `/ar/blog`, `/ar/store`, and post once to `/api/contact` with an
+invalid payload to prove the API answers without writing a lead.
+
+Also watch CPU: `wrangler tail digital-agency-sa --format json` while running a
+100-request sweep. A cached serve is single-digit to low-teens milliseconds;
+anything over 25 ms is doing real work. The 30 Dec baseline before the cache
+switch was 32 of 122 GETs over 25 ms, and a rise above that is a regression.

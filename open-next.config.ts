@@ -1,19 +1,19 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
 
-/* Stale pages are served from KV and revalidated by a Durable Object, never in
-   the request that a visitor is waiting on.
+/* Prerendered pages are served from the Worker's static assets, and the Durable
+   Object queue keeps any revalidation off the request.
 
-   Two failure modes came from doing this inline. Every page carries
-   `revalidate = 300`, so all ~1,800 pages go stale together; the default queue
-   is a dummy that throws ("Dummy queue is not implemented") and that was the
-   source of the 500s; and re-rendering a stale page inside the request is what
-   pushed the Worker past its CPU ceiling and produced the 503s. The Durable
-   Object queue runs the revalidation in its own invocation, where the budget is
-   not shared with a waiting visitor. */
+   KV was the wrong store here. The free plan allows 1,000 distinct-key writes a
+   day; the site has ~180 cache entries revalidating every five minutes, plus 177
+   writes per deploy, so the allowance is gone by morning and deploys fail with
+   10048. The entries now ship inside the asset bundle, written once at build
+   time: no reads, no writes, no quota, and a failed populate can no longer leave
+   the cache cold. The cost is that a page changes when the site is deployed, not
+   on a timer - see docs/decisions/cloudflare-cache.md. */
 export default defineCloudflareConfig({
-  incrementalCache: kvIncrementalCache,
+  incrementalCache: staticAssetsIncrementalCache,
   queue: doQueue,
   enableCacheInterception: true,
 });
