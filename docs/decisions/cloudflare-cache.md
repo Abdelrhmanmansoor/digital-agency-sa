@@ -248,3 +248,28 @@ Two criteria were not run exactly as written, and both are deliberate:
   deployed and a content change ships with the next deploy.
 
 Rollback was not needed.
+
+## The remaining CPU failures are cold renders (31 Dec, 03:18 EET)
+
+After the switch the site still failed on some requests. Measured, not assumed:
+
+- A crawl of 150 distinct sitemap URLs at concurrency 4: 1 x 503.
+- A second crawl of 150 different URLs: 9 x 503. Ten failures in 300 cold visits.
+- `wrangler tail` named the outcome on all ten: **`exceededCpu`**, killed at 10 to
+  25 ms. Not memory.
+- The same URL that failed cold returned 36 of 36 x 200 in three rounds of 12
+  parallel once it was warm.
+
+So the failure is the **first render of a page**, not the address, the page or the
+load: a visitor arriving on a deep service or blog page from search does one cold
+render, and about 3% of those exceed the free plan's 10 ms CPU ceiling. Repeat
+visits are served from cache and never fail, which is why repeated sweeps look
+clean and the site feels fine once you are clicking around.
+
+Workers analytics agrees: 966 `exceededResources` invocations out of 5,474 between
+00:25Z and 01:20Z, clustered in bursts (01:05Z 257 of 374), and zero across 726
+invocations from 01:09Z to 01:17Z while a repeated-URL sweep was running.
+
+**This is the case for the paid Workers plan** ($5/month, CPU 10 ms -> 30 s per
+invocation). It is CPU, so memory is not in play. A new deploy is required after
+upgrading, because a version uploaded before the upgrade keeps the old limit.
