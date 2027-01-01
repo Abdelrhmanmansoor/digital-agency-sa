@@ -17,9 +17,13 @@ and weight rather than a content hash; if a face is ever re-subset the name
 would keep pointing at the old bytes. So thirty days, which ends the
 revalidation without that risk.
 
-Expected after deploy: zero font requests on a repeat visit, against six
-conditional ones now. Verified with the same two-load test in the same browser
-profile.
+Verified after deploy (1 Jan, worker fd369fc2): the same two-load test in the
+same browser profile shows all six Plex files served from cache on the second
+load, duration 0 and no revalidation, against 19-29 ms conditional requests each
+before the change. The rule is a /fonts/* wildcard and the seven Thmanyah files
+picked it up too; they are family-and-weight names as well
+(thmanyahsans-Bold.woff2 and so on, referenced from app/globals.css), so they
+carry the same risk profile and the same thirty days.
 
 ## 2026-12-30 — a 600 px step for the two places that paint the gallery larger than a card
 
