@@ -3,6 +3,24 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2027-01-01 — the fonts stop being revalidated on every visit
+
+public/_headers has given the hashed assets a year since it was written, and the
+six Plex files were not in it. They were served with `max-age=0,
+must-revalidate`, so a returning visitor made six conditional requests before
+any Arabic text could paint: measured, all six re-requested on a second load of
+/ar in the same browser, 19-29 ms each on a fast link and about one round trip
+on a phone.
+
+They cannot take the year the hashed files take, because their names are family
+and weight rather than a content hash; if a face is ever re-subset the name
+would keep pointing at the old bytes. So thirty days, which ends the
+revalidation without that risk.
+
+Expected after deploy: zero font requests on a repeat visit, against six
+conditional ones now. Verified with the same two-load test in the same browser
+profile.
+
 ## 2026-12-30 — a 600 px step for the two places that paint the gallery larger than a card
 
 Last night's 480 step fixed the 140 px cards. Two other places on the same page
