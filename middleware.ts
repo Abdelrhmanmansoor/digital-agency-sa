@@ -15,6 +15,21 @@ const PORTAL_RE = /^\/(?:ar|en|fr)\/portal(?!\/(?:login|activate))/;
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  /* الموقع كان يخدم صفحة كاملة على http بمفتاح 200، فكل صفحة لها نسختان عند
+     جوجل، ووسوم hreflang في رد http كانت تشير إلى http نفسه. HSTS لا ينقذ
+     الزائر الأول لأنه لم يرَ الترويسة بعد. التحويل هنا يعمل مهما كان إعداد
+     المنطقة، و308 يحفظ الطريقة والجسم. */
+  /* صفحة فقط: لا نمسّ طلبات RSC ولا النداءات الداخلية، حتى لا يدخل العامل في
+     حلقة تحويل مع نفسه. */
+  const wantsDocument =
+    (request.method === "GET" || request.method === "HEAD") &&
+    (request.headers.get("accept") ?? "").includes("text/html");
+  if (wantsDocument && request.headers.get("x-forwarded-proto") === "http") {
+    const secure = request.nextUrl.clone();
+    secure.protocol = "https:";
+    return NextResponse.redirect(secure, 308);
+  }
+
   if (
     pathname.startsWith("/api") ||
     pathname.startsWith("/admin") ||

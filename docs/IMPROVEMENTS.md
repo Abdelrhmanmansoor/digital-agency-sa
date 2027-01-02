@@ -3,6 +3,31 @@
 One change per night, newest first. Each entry says what changed, why it matters,
 and the number that moved. Prices, claims and client names are never touched here.
 
+## 2027-01-02 — plain http stops serving a second copy of every page
+
+Found while checking redirect hygiene: `http://www.solimanx.com/ar` answered 200
+with the full page, not a redirect. Every page therefore existed twice for a
+crawler, and the hreflang alternates in that http response pointed at http URLs
+themselves. The canonical and the Open Graph tags are built from SITE_URL and
+were already https, so the two disagreed on the same response. HSTS does not save
+a first-time visitor, who has never seen the header.
+
+Middleware now answers a document request that arrives over http with a 308 to
+the same URL on https. It is limited to GET and HEAD requests that accept
+text/html, so RSC fetches and the Worker's own internal calls are untouched and
+there is no redirect loop to get into. 308 keeps the method and the body.
+
+The zone-level "Always Use HTTPS" setting is the better permanent fix and belongs
+to whoever holds the Cloudflare account; this holds the line whether or not that
+is on.
+
+Verified after deploy: `curl -I http://www.solimanx.com/ar` should answer 308 with
+a Location on https, and no page should answer 200 over http.
+
+Not touched, and it needs a decision: the apex `solimanx.com` also answers 200
+with a canonical pointing at www. That is a duplicate too, and redirecting apex
+to www changes how mail links and old links behave, so it is not a 2am change.
+
 ## 2027-01-01 — the fonts stop being revalidated on every visit
 
 public/_headers has given the hashed assets a year since it was written, and the
